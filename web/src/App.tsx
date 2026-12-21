@@ -30,8 +30,10 @@ export function App() {
     void game.warm().catch(() => {});
     sound.preload();
     const wake = () => sound.wake();
-    addEventListener("pointerdown", wake);
-    return () => removeEventListener("pointerdown", wake);
+    // Safari only lets sound restart on a finished tap, after a phone call for one.
+    const taps = ["pointerdown", "click"];
+    taps.forEach((t) => addEventListener(t, wake));
+    return () => taps.forEach((t) => removeEventListener(t, wake));
   }, []);
   // A new screen starts at its top.
   useEffect(() => { void scrollTo(0, 0); }, [game.stage]);
