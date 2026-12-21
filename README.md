@@ -10,6 +10,10 @@ Nobody can see who has left. Every five seconds the bank admits how many. In bet
 
 It runs on Solana devnet with play money, inside a MagicBlock Private Ephemeral Rollup. Without the private rollup there is no game: if the drawers or the withdrawals could be read, everyone would know when to leave.
 
+![The cockatoo says it's safe. The doors shut. It turns out the cockatoo left nine seconds earlier.](docs/round.gif)
+
+A real devnet round, 21 December 2026. [Its payout on Solana](https://explorer.solana.com/tx/wuoSreTmFnGRXe8Pi9JZZH2qKoptGhdb3tLapgHLWEaq2SeWzzWgHiU8PTENCS6Ds6adD2YYQVr4xwC3Li2v312?cluster=devnet) holds the whole round.
+
 ## Try it in 30 seconds
 
 1. Open the site and press **Put in $100**. There is no wallet, no sign-up and nothing to approve.
