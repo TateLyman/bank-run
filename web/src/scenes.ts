@@ -58,8 +58,18 @@ export const solo = (who: Who, side: -1 | 1 = 1) => (): Plan => {
 };
 
 /** Those who never got out, crushed together at the bottom of the dark. */
-export const trapped = (who: Who[]) => (): Plan => {
-  if (who.length === 1) return solo(who[0])();
+export const trapped = (who: Who[]) => (): Plan => clear(who.length === 1 ? solo(who[0])() : heap(who));
+/** On a wide screen, step aside until nobody's hat is behind the words. */
+function clear(plan: Plan): Plan {
+  if (!isWide()) return plan;
+  const { top, floor } = room();
+  const wide = (s: Sheet) => ((plan[s]!.h * (floor - top) * FIGURES[s].size[0]) / FIGURES[s].size[1] / stage.w) * 0.5;
+  const all = Object.keys(plan) as Sheet[];
+  const [left, right] = [Math.min(...all.map((s) => plan[s]!.x - wide(s))), Math.max(...all.map((s) => plan[s]!.x + wide(s)))];
+  const k = Math.min(1, 0.56 / (right - left));
+  return Object.fromEntries(all.map((s) => [s, { ...plan[s]!, h: plan[s]!.h * k, x: Math.max(0.49, left) + (plan[s]!.x - left) * k }]));
+}
+const heap = (who: Who[]): Plan => {
   const { top, floor } = room();
   const tall = Math.min(floor - top, stage.w * (isWide() ? 0.57 : 1) * (who.length > 3 ? 0.98 : 1.25));
   const out: Plan = {};

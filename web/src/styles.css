@@ -176,7 +176,8 @@ input[type="range"]::-moz-range-thumb { width: 16px; height: 34px; background: v
   .slam { font-size: min(8vw, 13dvh); }
   .run .slam { font-size: min(10vw, 15dvh); }
   .quote .slam { font-size: min(9vw, 20dvh); }
-  .huge { font-size: min(18vw, 40dvh); }
+  .said, .huge { background: none; }
+  .huge { font-size: min(16.4vw, 40dvh); }
   .said { font-size: min(3.6vw, 7dvh); }
   .said b { font-size: min(8.4vw, 19dvh); }
   .slip { width: fit-content; min-width: 30vw; }

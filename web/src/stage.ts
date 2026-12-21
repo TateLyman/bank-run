@@ -298,7 +298,7 @@ export class Stage {
       for (let i = 0; i < count; i++) {
         const kind = kinds[i % kinds.length];
         const hat = kind.includes(".");
-        const s: Scrap = { kind, x: Math.random() * this.w, y: -90, r: Math.random() * 360, turn: 0, h: hat ? this.w > 700 ? 130 : 86 : (kind === "paper4" ? 84 : 34) * (0.8 + Math.random() * 0.6), on: true, z: i % 3 ? 60 : -5 };
+        const s: Scrap = { kind, x: this.w * (this.w > this.h * 1.1 ? 0.5 + Math.random() * 0.5 : Math.random()), y: -90, r: Math.random() * 360, turn: 0, h: hat ? this.w > 700 ? 130 : 86 : (kind === "paper4" ? 84 : 34) * (0.8 + Math.random() * 0.6), on: true, z: i % 3 ? 60 : -5 };
         this.scraps.push(s);
         const at = Math.random() ** 1.5 * over;
         const long = hat ? 0.75 : 1.5 + Math.random() * 1.3;
