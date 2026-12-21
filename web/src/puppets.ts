@@ -90,8 +90,9 @@ export type Puppet = {
 };
 export type Scrap = { kind: string; x: number; y: number; r: number; turn: number; h: number; on: boolean; z: number };
 
-type Cut = { art: HTMLCanvasElement; rim?: HTMLCanvasElement; x: number; y: number; pivot: XY; name: string; behind: boolean; parent?: string };
-type Loaded = { size: XY; cuts: Cut[]; body: HTMLCanvasElement; bodyRim?: HTMLCanvasElement; whole: HTMLImageElement; wholeRim?: HTMLCanvasElement };
+type Cut = { art: HTMLCanvasElement; w: number; h: number; rim?: HTMLCanvasElement; x: number; y: number; pivot: XY; name: string; behind: boolean; parent?: string };
+/** `px` is how many pixels the art is wide, `rim` how many its edge gets in the dark. */
+type Loaded = { size: XY; px: number; rim: number; cuts: Cut[]; body: HTMLCanvasElement; bodyRim?: HTMLCanvasElement; whole: HTMLImageElement };
 
 const sheets = new Map<string, Loaded>();
 const loading = new Map<string, Promise<Loaded>>();
@@ -143,7 +144,7 @@ function cutUp(name: string, img: HTMLImageElement): Loaded {
     path(c, p.cut, k);
     c.clip();
     c.drawImage(img, 0, 0);
-    return { art, x: x / k, y: y / k, pivot: p.pivot, name: p.name, behind: !!p.behind, parent: p.on };
+    return { art, w: art.width / k, h: art.height / k, x: x / k, y: y / k, pivot: p.pivot, name: p.name, behind: !!p.behind, parent: p.on };
   });
   // Take each part out of whatever carries it, leaving the lip.
   const remove = (c: CanvasRenderingContext2D, p: Part, inset: number) => {
@@ -176,7 +177,32 @@ function cutUp(name: string, img: HTMLImageElement): Loaded {
       remove(carrier.art.getContext("2d")!, p, p.name.startsWith("jaw") ? 1.5 : lip / 2);
     }
   });
-  return { size, cuts, body, whole: img };
+  return { size, px: W, rim: RIM, cuts, body, whole: img };
+}
+
+/** The same parts at the size they are shown, so a frame costs copies, not
+ *  resampling. A few sizes are kept for each figure. */
+const small = new Map<string, Map<number, Loaded>>();
+function sized(name: string, factor: number): Loaded | undefined {
+  const full = sheets.get(name);
+  const f = Math.ceil(factor * 40) / 40;
+  if (!full || f > 0.9) return full;
+  let sizes = small.get(name);
+  if (!sizes) small.set(name, (sizes = new Map()));
+  let got = sizes.get(f);
+  if (!got) {
+    const fit = (art: HTMLCanvasElement) => {
+      const out = canvas(art.width * f, art.height * f);
+      const c = out.getContext("2d")!;
+      c.imageSmoothingQuality = "high";
+      c.drawImage(art, 0, 0, art.width * f, art.height * f);
+      return out;
+    };
+    got = { ...full, px: full.px * f, rim: Math.max(2, RIM * f), body: fit(full.body), bodyRim: undefined, cuts: full.cuts.map((q) => ({ ...q, art: fit(q.art), rim: undefined })) };
+    if (sizes.size > 3) sizes.delete(sizes.keys().next().value!);
+    sizes.set(f, got);
+  }
+  return got;
 }
 
 export function puppet(who: Who, sheet: Sheet = who as Sheet): Puppet {
@@ -189,8 +215,8 @@ const REACH: Record<string, number> = { jaw: 0.02, hat: 0.06, arm: 0.1 };
 const RIM = 9;
 /** A cut-out's own shape, a little larger. In the dark it is what separates a
  *  black hat from a black room. */
-function rimOf(art: HTMLCanvasElement | HTMLImageElement): HTMLCanvasElement {
-  const [w, h] = art instanceof HTMLImageElement ? [art.naturalWidth, art.naturalHeight] : [art.width, art.height];
+function rimOf(art: HTMLCanvasElement, RIM: number): HTMLCanvasElement {
+  const [w, h] = [art.width, art.height];
   const out = canvas(w + RIM * 2, h + RIM * 2);
   const c = out.getContext("2d")!;
   for (let i = 0; i < 16; i++) c.drawImage(art, RIM + Math.cos((i * Math.PI) / 8) * RIM * 0.8, RIM + Math.sin((i * Math.PI) / 8) * RIM * 0.8);
@@ -200,10 +226,17 @@ function rimOf(art: HTMLCanvasElement | HTMLImageElement): HTMLCanvasElement {
   return out;
 }
 
+/** Get a figure ready at the size it is about to be shown. */
+export function ready(p: Puppet, scale: number) {
+  const full = sheets.get(p.sheet);
+  if (full) sized(p.sheet, (p.h * scale * full.size[0]) / full.size[1] / full.px);
+}
+
 const rad = Math.PI / 180;
-function drawPuppet(c: CanvasRenderingContext2D, p: Puppet, dark: boolean) {
-  const art = sheets.get(p.sheet);
-  if (!p.on || !art) return;
+function drawPuppet(c: CanvasRenderingContext2D, p: Puppet, dark: boolean, scale: number) {
+  const full = p.on && sheets.get(p.sheet);
+  const art = full && sized(p.sheet, (p.h * scale * full.size[0]) / full.size[1] / full.px);
+  if (!art) return;
   const [w, h] = art.size;
   const k = p.h / h;
   c.save();
@@ -211,7 +244,8 @@ function drawPuppet(c: CanvasRenderingContext2D, p: Puppet, dark: boolean) {
   c.rotate(p.lean * rad);
   c.scale(p.flip ? -k : k, k);
   c.translate(-w / 2, -h);
-  const s = w / art.whole.naturalWidth;
+  const s = w / art.px;
+  const edge = art.rim * s;
   const part = (cut: Cut, rim = false) => {
     const pose = p.pose[cut.name];
     if (!pose.on) return;
@@ -224,15 +258,15 @@ function drawPuppet(c: CanvasRenderingContext2D, p: Puppet, dark: boolean) {
       c.translate(-q.pivot[0], -q.pivot[1]);
     }
     if (rim) {
-      cut.rim ??= rimOf(cut.art);
-      c.drawImage(cut.rim, cut.x - RIM * s, cut.y - RIM * s, cut.rim.width * s, cut.rim.height * s);
-    } else c.drawImage(cut.art, cut.x, cut.y, cut.art.width * s, cut.art.height * s);
+      cut.rim ??= rimOf(cut.art, art.rim);
+      c.drawImage(cut.rim, cut.x - edge, cut.y - edge, cut.w + edge * 2, cut.h + edge * 2);
+    } else c.drawImage(cut.art, cut.x, cut.y, cut.w, cut.h);
     c.restore();
   };
   if (dark) {
     art.cuts.forEach((q) => part(q, true));
-    art.bodyRim ??= rimOf(art.body);
-    c.drawImage(art.bodyRim, -RIM * s, -RIM * s, w + RIM * 2 * s, h + RIM * 2 * s);
+    art.bodyRim ??= rimOf(art.body, art.rim);
+    c.drawImage(art.bodyRim, -edge, -edge, w + edge * 2, h + edge * 2);
   }
   art.cuts.filter((q) => q.behind).forEach((q) => part(q));
   c.drawImage(art.body, 0, 0, w, h);
@@ -255,7 +289,7 @@ function drawScrap(c: CanvasRenderingContext2D, s: Scrap, dark: boolean) {
   c.rotate(s.r * rad);
   c.scale(k, k * Math.cos(s.turn * rad));
   if (dark && cut) {
-    cut.rim ??= rimOf(cut.art);
+    cut.rim ??= rimOf(cut.art, RIM);
     c.drawImage(cut.rim, -w / 2 - RIM, -h / 2 - RIM);
   }
   c.drawImage(pic, -w / 2, -h / 2);
@@ -269,10 +303,14 @@ export function paint(c: CanvasRenderingContext2D, w: number, h: number, scale: 
   const tone = PAPERS[paper];
   c.setTransform(scale, 0, 0, scale, 0, 0);
   c.globalCompositeOperation = "source-over";
+  c.save();
+  c.beginPath();
+  c.rect(0, 0, w, h);
+  c.clip();
   c.fillStyle = dark ? "#000" : "#fff";
   c.fillRect(0, 0, w, h);
   under?.(c);
-  const all = [...cast.map((p) => ({ z: p.z, draw: () => drawPuppet(c, p, dark) })), ...scraps.map((s) => ({ z: s.z, draw: () => drawScrap(c, s, dark) }))];
+  const all = [...cast.map((p) => ({ z: p.z, draw: () => drawPuppet(c, p, dark, scale) })), ...scraps.map((s) => ({ z: s.z, draw: () => drawScrap(c, s, dark) }))];
   all.sort((a, b) => a.z - b.z).forEach((x) => x.draw());
   // White becomes the light colour, black becomes the dark one.
   const [light, black] = dark ? [tone.ink, tone.paper] : [tone.paper, tone.ink];
@@ -282,5 +320,5 @@ export function paint(c: CanvasRenderingContext2D, w: number, h: number, scale: 
   c.globalCompositeOperation = "lighten";
   c.fillStyle = black;
   c.fillRect(0, 0, w, h);
-  c.globalCompositeOperation = "source-over";
+  c.restore();
 }

@@ -60,10 +60,10 @@ export function Live({ read, className, max = 400, tall = 1 }: { read: () => str
         else [...text].forEach((ch, i) => { if (ch !== was[i]) el.children[i].textContent = ch; });
         was = text;
       }
-      const box = getComputedStyle(el.parentElement!);
-      const room = el.parentElement!.clientWidth - parseFloat(box.paddingLeft) - parseFloat(box.paddingRight);
-      if (text.length !== length || room !== width) {
-        [length, width] = [text.length, room];
+      if (text.length !== length || innerWidth !== width) {
+        [length, width] = [text.length, innerWidth];
+        const box = getComputedStyle(el.parentElement!);
+        const room = el.parentElement!.clientWidth - parseFloat(box.paddingLeft) - parseFloat(box.paddingRight);
         el.style.fontSize = "100px";
         el.style.fontSize = `${Math.floor(Math.min(max, innerHeight * 0.2 * tall, (room / el.offsetWidth) * 100))}px`;
       }

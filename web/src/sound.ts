@@ -11,7 +11,10 @@ export type ShotName = "tick" | "paper-slap" | "thump" | "bell" | "stamp" | "coi
 /** These carry meaning, so they never vary. */
 const FIXED = new Set(["bell", "stamp", "slam", "payout"]);
 const LAYERS = ["crowd-calm", "crowd-worried", "crowd-panic"];
-const VOLUME = 0.9;
+const MUSIC = 0.7;
+const VOLUME = 1.25;
+/** The browser's limiter quietly adds about 2 dB. This takes it back off. */
+const TRIM = 0.74;
 
 class Mixer {
   muted = (() => { try { return localStorage.getItem("bank-run.muted") === "1"; } catch { return false; } })();
@@ -22,6 +25,7 @@ class Mixer {
   #c: AudioContext | null = null;
   #bus: Record<"music" | "crowd" | "effects" | "voices", GainNode> | null = null;
   #out: GainNode | null = null;
+  #end: AudioNode | null = null;
   #hall: ConvolverNode | null = null;
   #data = new Map<string, Promise<ArrayBuffer>>();
   #ready = new Map<string, { buffer: AudioBuffer; start: number }>();
@@ -57,9 +61,11 @@ class Mixer {
       const c = (this.#c = new Context({ latencyHint: "interactive" }));
       const limiter = new DynamicsCompressorNode(c, { threshold: -4, knee: 0, ratio: 20, attack: 0.001, release: 0.12 });
       this.#out = new GainNode(c, { gain: this.muted ? 0 : VOLUME });
-      this.#out.connect(limiter).connect(c.destination);
+      const trim = new GainNode(c, { gain: TRIM });
+      this.#out.connect(limiter).connect(trim).connect(c.destination);
+      this.#end = trim;
       const bus = (gain: number) => { const g = new GainNode(c, { gain }); g.connect(this.#out!); return g; };
-      this.#bus = { music: bus(0.75), crowd: bus(0.9), effects: bus(1), voices: bus(1) };
+      this.#bus = { music: bus(MUSIC), crowd: bus(0.62), effects: bus(1), voices: bus(1.1) };
       this.#hall = new ConvolverNode(c, { disableNormalization: false });
       const send = new GainNode(c, { gain: 0.16 });
       this.#bus.effects.connect(send);
@@ -131,7 +137,7 @@ class Mixer {
     const [now, g] = [this.#c.currentTime, this.#bus!.music.gain];
     g.cancelScheduledValues(now);
     g.setTargetAtTime(0.22, now, 0.02);
-    g.setTargetAtTime(0.75, now + seconds, 0.25);
+    g.setTargetAtTime(MUSIC, now + seconds, 0.25);
   }
 
   // ----------------------------------------------------------------- beds
@@ -204,6 +210,12 @@ class Mixer {
     gain.gain.setTargetAtTime(0.9, c.currentTime, 0.2);
     source.start();
     this.#loops.set("trapped", { source, gain });
+  }
+  /** What the speakers get, as a stream, to record and measure the real mix. */
+  tap(): MediaStream {
+    const d = new MediaStreamAudioDestinationNode(this.#c!);
+    this.#end!.connect(d);
+    return d.stream;
   }
   mute(muted: boolean) {
     this.muted = muted;

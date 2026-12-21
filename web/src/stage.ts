@@ -1,12 +1,13 @@
 // The one canvas every screen shares, and how the puppets behave on it.
 // Poses change in steps, twelve a second, and hold still between.
 import { gsap } from "gsap";
-import { FIGURES, PAPERS, SCRAPS, isLoaded, load, paint, puppet } from "./puppets.ts";
+import { FIGURES, PAPERS, SCRAPS, isLoaded, load, paint, puppet, ready } from "./puppets.ts";
 import type { Paper, Pose, Puppet, Scrap, Sheet, Who } from "./puppets.ts";
 
 export const WHO: Who[] = ["hoopoe", "crow", "cockatoo", "cat", "gossips", "hens"];
 const SHEETS: Record<Who, Sheet[]> = { hoopoe: ["hoopoe"], crow: ["crow"], cockatoo: ["cockatoo"], cat: ["cat"], gossips: ["gossips"], hens: ["hen2", "hen1"] };
 const STEP = 1 / 12;
+gsap.config({ nullTargetWarn: false });
 export const calmer = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** Where a figure stands: fractions of the width, heights in units of the room. */
@@ -22,7 +23,9 @@ export class Stage {
   h = 844;
   #scale = 1;
   #last = -1;
+  #fit = () => {};
   #dirty = true;
+  #shown = "";
   #idle = new Map<Who, gsap.core.Timeline>();
   #acts = new Set<gsap.core.Timeline>();
   #plan: { plan: () => Plan; room: () => { top: number; floor: number } } | null = null;
@@ -33,34 +36,60 @@ export class Stage {
 
   mount(c: HTMLCanvasElement) {
     this.canvas = c;
-    const fit = () => {
+    this.#fit = () => {
       this.w = c.clientWidth;
       this.h = c.clientHeight;
-      this.#scale = Math.min(devicePixelRatio || 1, 2, Math.sqrt(3.2e6 / (this.w * this.h)));
+      this.#scale = Math.min(devicePixelRatio || 1, 2, Math.sqrt(3.2e6 / (this.w * this.h))) * this.#ease;
       c.width = Math.round(this.w * this.#scale);
       c.height = Math.round(this.h * this.#scale);
       this.#place();
       this.draw();
     };
-    const watch = new ResizeObserver(fit);
+    const watch = new ResizeObserver(() => this.#fit());
     watch.observe(c);
-    fit();
+    this.#fit();
     gsap.ticker.add(this.#tick);
     return () => { watch.disconnect(); gsap.ticker.remove(this.#tick); };
   }
 
   #tick = (time: number) => {
+    this.#pace(time);
     const step = Math.floor(time / STEP);
     if (step === this.#last) return;
     this.#last = step;
     this.draw();
   };
+  /** On a slow phone, draw fewer pixels before dropping frames. */
+  #window = { from: 0, frames: 0 };
+  #ease = 1;
+  #pace(time: number) {
+    const w = this.#window;
+    w.frames++;
+    const span = time - w.from;
+    if (span < 2) return;
+    if (span < 2.5 && w.frames / span < 45 && this.#ease > 0.5 && !document.hidden) {
+      this.#ease *= 0.7;
+      this.#fit();
+    }
+    this.#window = { from: time, frames: 0 };
+  }
   touch() { this.#dirty = true; }
   draw() {
-    const c = this.canvas?.getContext("2d");
+    const c = this.canvas?.getContext("2d", { alpha: false });
     if (!c || (!this.#dirty && !gsap.globalTimeline.getChildren(true, true, false).length)) return;
+    // Most of the time everyone is holding still. Then there is nothing to do.
+    let pose = this.paper;
+    for (const p of this.cast.values()) {
+      pose += `|${p.on ? p.x + p.dx : ""},${p.y + p.dy},${p.h},${p.lean},${p.z}`;
+      for (const k in p.pose) { const q = p.pose[k]; pose += `,${q.on ? q.r.toFixed(1) : ""}`; }
+    }
+    for (const s of this.scraps) pose += s.on ? `|${s.x.toFixed(0)},${s.y.toFixed(0)},${s.r.toFixed(0)}` : "|";
+    if (pose === this.#shown && !this.#dirty) return;
+    this.#shown = pose;
     const t0 = performance.now();
-    paint(c, this.w, this.h, this.#scale, this.paper, [...this.cast.values()], this.scraps);
+    // Nothing below the ink block can be seen, so nothing there is drawn.
+    const floor = Math.min(this.h, (this.#plan?.room().floor ?? this.h) + 16);
+    paint(c, this.w, floor, this.#scale, this.paper, [...this.cast.values()], this.scraps);
     this.cost.frames++;
     this.cost.ms += performance.now() - t0;
     this.#dirty = false;
@@ -113,6 +142,7 @@ export class Stage {
       p.y = floor + at.sink * p.h;
       p.flip = !!at.flip;
       p.z = at.z;
+      ready(p, this.#scale);
     }
     this.#dirty = true;
   }

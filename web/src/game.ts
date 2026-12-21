@@ -66,6 +66,8 @@ export class Game {
   pressed: number | null = null;
   shouted = 0;
   watching = false;
+  /** When the rollup last answered, to notice a dead connection. */
+  heard = 0;
 
   #tee: Promise<bank.Rpc> | null = null;
   #teeSince = 0;
@@ -277,7 +279,7 @@ export class Game {
         const sent = performance.now();
         tee.accounts(ask).then(({ slot, data }) => {
           if (run !== this.#run || this.final) return;
-          const back = performance.now();
+          const back = (this.heard = performance.now());
           this.#clock = [...this.#clock.slice(-24), { rtt: back - sent, at: (back + sent) / 2, slot }];
           if (slot < this.#seenSlot) return;
           this.#seenSlot = slot;
@@ -382,6 +384,14 @@ export class Game {
     const tee = await this.warm();
     await this.#fire(tee, bank.shout(this.me.publicKey, this.id!, this.seat, run)).catch(() => this.#set({ shouted: this.shouted - 1 }));
   };
+
+  /** Ask for the sealed books with this browser's own valid login. */
+  async peek(): Promise<{ rollup: boolean; solana: boolean }> {
+    const { books } = bank.addressesOf(this.id!);
+    const tee = await this.warm();
+    const [rollup, solana] = await Promise.all([tee.account(books, "processed"), base.account(books)]);
+    return { rollup: !!rollup, solana: !!solana };
+  }
 
   // -------------------------------------------------------------- the money
 

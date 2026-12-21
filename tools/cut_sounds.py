@@ -13,6 +13,7 @@ import argparse
 import json
 import subprocess
 import sys
+import tempfile
 import urllib.parse
 from pathlib import Path
 
@@ -24,8 +25,8 @@ REPO = Path(__file__).resolve().parent.parent
 OUT = REPO / "web/public/sound"
 MANIFEST = REPO / "web/src/sounds.json"
 
-# key: (Internet Archive item, path inside the item). All CC0 1.0 on the item
-# page except the 1921 record, which is public domain by age.
+# key: (Internet Archive item, path inside the item). Every item page
+# states CC0 1.0; the 1921 record is also public domain in the US by age.
 TDC = "Designers-Choice-Collection-"
 SOURCES = {
     # birds and animals
@@ -38,7 +39,7 @@ SOURCES = {
     "hens-shriek": ("Red_Library_Animals_Birds", "R01-57-Chickens Clucking and Shrieking.wav"),
     "hens-house": ("Red_Library_Animals_Birds", "R01-60-Agitated Chickens in Hen House.wav"),
     "hens-excited": ("Red_Library_Animals_Birds", "R01-09-Chickens Agitated and Excited.wav"),
-    "hens-close": ("Red_Library_Animals_Birds", "R01-58-Close Chicken Vocals.wav"),
+    "hens-cluck": ("Red_Library_Animals_Birds", "R05-05-Chickens Clucking.wav"),
     "cats": ("GOLD_TAPE_12_Animals", "G12-36-Cat Meows.wav"),
     # crowds
     "crowd-calm": ("SSE_Library_CROWDS", "QUIET/CRWDQuiet_Courtroom pre trial murmuring_CS_USC.wav"),
@@ -70,8 +71,7 @@ SOURCES = {
     "bell": (TDC + "Bells", "BELLS/HANDBELL/BELLHand-Blue Snowball Microphone, CU_Ding_Nicholas Judy_TDC.wav"),
     "door-hall": (TDC + "Doors", "DOORS/WOOD/DOORWood-Samsung Galaxy Smartphone, CU_Close, Reverberant_Nicholas Judy_TDC.wav"),
     "glove": (TDC + "Cloth", "CLOTH/IMPACT/CLOTHImpt-Blue Snowball Microphone, CU_Glove Slap_Nicholas Judy_TDC.wav"),
-    **{f"page-{n}": (TDC + "Objects", f"OBJECTS/BOOK/OBJBook-Blue Snowball Microphone_Book, Page, Turn {n:02}_Nicholas Judy_TDC.wav") for n in range(1, 7)},
-    "magazine": (TDC + "Objects", "OBJECTS/BOOK/OBJBook-Samsung Galaxy Smartphone, CU_Magazine, Page Flip_Nicholas Judy_TDC.wav"),
+    **{f"page-{n}": (TDC + "Objects", f"OBJECTS/BOOK/OBJBook-Blue Snowball Microphone_Book, Page, Turn {n:02}_Nicholas Judy_TDC.wav") for n in (1, 4, 5, 6)},
     **{f"quarter-{n}": (TDC + "Objects", f"OBJECTS/COIN/OBJCoin-Samsung Galaxy Smartphone, CU_Quarter, Drop, Spin {n:02}_Nicholas Judy_TDC.wav") for n in range(1, 12)},
     **{f"penny-{n}": (TDC + "Objects", f"OBJECTS/COIN/OBJCoin-Samsung Galaxy Smartphone, CU_Penny, Drop, Spin {n:02}_Nicholas Judy_TDC.wav") for n in range(1, 10)},
     **{f"dime-{n}": (TDC + "Objects", f"OBJECTS/COIN/OBJCoin-Samsung Galaxy Smartphone_Dime, Drop, Spin {n:02}_Nicholas Judy_TDC.wav") for n in range(1, 11)},
@@ -80,7 +80,7 @@ SOURCES = {
     "carolina": ("JV-230-1921-QmXkoUs7tLhNTWr8orLGymit2Ht6Y3Jf677hsrgvNEoEVM.mp3", "JV-230-1921-QmXkoUs7tLhNTWr8orLGymit2Ht6Y3Jf677hsrgvNEoEVM.mp3"),
 }
 
-RAW = Path("raw-sounds")
+RAW = Path(tempfile.gettempdir()) / "bank-run-raw-sounds"
 ONLY: list[str] = []
 _cache: dict[str, np.ndarray] = {}
 _used: list[dict] = []  # trims taken for the clip being built
@@ -146,6 +146,10 @@ def cut(key, start, end, hp=None, lp=None, order=2, gain=0.0, out=0.03, drop=22.
     _used.append({"source": key, "from": round(start + s / SR, 3), "to": round(end, 3)})
     x = fade(x[s:], inn, out)
     return x / np.abs(x).max() * amp(gain)
+
+
+def source_part(key, start, end, hp):
+    return filt(source(key)[int(start * SR):int(end * SR)], hp)
 
 
 def mix(*layers):
@@ -320,21 +324,21 @@ VOICES = {
     }),
     "hens": (120, {
         "safe": [
-            [("hens-shriek", 16.41, 16.60, 0, 0), ("hens-shriek", 17.03, 17.24, 0.32, 0)],
-            [("hens-shriek", 3.92, 4.13, 0, 0), ("hens-shriek", 4.60, 4.79, 0.32, 0)],
+            [("hens-cluck", 16.36, 16.53, 0, 0), ("hens-cluck", 16.76, 16.93, 0.30, 0)],
+            [("hens-cluck", 4.60, 4.77, 0, 0), ("hens-cluck", 5.04, 5.18, 0.32, 0)],
             [("hens-excited", 4.16, 4.30, 0, 0), ("hens-excited", 4.47, 4.68, 0.31, 0)],
-            [("hens-shriek", 16.82, 17.00, 0, 0), ("hens-shriek", 16.62, 16.80, 0.30, 0)],
+            [("hens-cluck", 16.56, 16.73, 0, 0), ("hens-cluck", 4.79, 4.95, 0.29, 0)],
         ],
         "run": [
+            [("hens-cluck", 3.44, 3.76, 0, 0)],
+            [("hens-cluck", 12.745, 13.08, 0, 0)],
             [("hens-excited", 1.22, 1.78, 0, 0)],
-            [("hens-excited", 2.43, 2.80, 0, 0)],
-            [("hens-excited", 2.05, 2.41, 0, 0)],
             [("hens-shriek", 7.14, 7.62, 0, 0)],
         ],
         "trapped": [
-            [("hens-excited", 2.91, 3.16, 0, 0)],
-            [("hens-close", 4.36, 4.78, 0, 0)],
-            [("hens-close", 2.98, 3.62, 0, 0)],
+            [("hens-cluck", 7.375, 7.72, 0, 0)],
+            [("hens-cluck", 8.98, 9.34, 0, 0)],
+            [("hens-cluck", 5.21, 5.33, 0, 0), ("hens-cluck", 8.98, 9.34, 0.28, 0)],
         ],
     }),
 }
@@ -351,7 +355,9 @@ def voices():
         for word, takes in words.items():
             out = []
             for i, take in enumerate(takes):
-                parts = [(at, cut(k, a, b, hp=hp, gain=g, drop=15, inn=0.003, out=0.07 if at or len(take) == 1 else 0.05))
+                # the pond is loud, so a duck starts nearer its own peak
+                drop, soft = (8, 0.005) if who == "gossips" else (15, 0.003)
+                parts = [(at, cut(k, a, b, hp=hp, gain=g, drop=drop, inn=soft, out=0.07 if at or len(take) == 1 else 0.05))
                          for k, a, b, at, g in take]
                 # a call never runs into the next one
                 for j in range(len(parts) - 1):
@@ -361,6 +367,12 @@ def voices():
                 beats = [round(at + float(np.argmax(level(x, 5) > level(x, 5).max() / 4)) / SR, 3) for at, x in parts]
                 x = mix(*parts)
                 loud, ceiling = WORDS[word]
+                # short barks have tall peaks: soften those until the clip can
+                # come within 2 dB of its loudness target under the ceiling
+                for drive in (3, 6, 9):
+                    if lufs(x / np.abs(x).max() * amp(ceiling)) >= loud - 2:
+                        break
+                    x = squash(mix(*parts), drive)
                 name = f"{who}-{word}-{i + 1}"
                 f = one_shot(name, x, peak=ceiling, lufs_to=loud, kbps=96)
                 trims[name]["beats"] = beats
@@ -425,9 +437,9 @@ def thump():
 def paper_slap():
     at = [1.70, 2.90, 5.15]
     shot("paper-slap", [one_shot(f"paper-slap-{i + 1}", mix(
-        (0, cut("slaps", t, t + 0.35, hp=120, gain=-1, out=0.2)),
-        (0, cut("newspaper", 0.95, 1.27, hp=500, gain=-4, out=0.12)),
-        (0, cut("comic-drop", 0.0, 0.30, hp=300, gain=-5 - i, out=0.15)),
+        (0, cut("slaps", t, t + 0.12, hp=250, gain=-9, out=0.09)),
+        (0, cut("newspaper", 0.95, 1.27, hp=400, gain=-3, out=0.15)),
+        (0, cut("comic-drop", 0.0, 0.30, hp=120, gain=-1 - i, out=0.15)),
     ), peak=-4) for i, t in enumerate(at)])
 
 
@@ -493,14 +505,32 @@ def payout():
     shot("payout", [one_shot(f"payout-{n}", fade(squash(x, 2), out=0.35), peak=-4) for n, x in (("short", short), ("medium", medium), ("long", long))])
 
 
+def presence(x, gain):
+    """Lift what a phone speaker can play."""
+    return x + gain * signal.sosfilt(signal.butter(1, 1200, "hp", fs=SR, output="sos"), x)
+
+
+@builds("creak")
+def creak():
+    pieces = [(16.40, 18.90), (2.75, 5.20)]
+    shot("creak", [one_shot(f"creak-{i + 1}", squash(cut("door-creak", a, b, hp=150, out=0.5), 14 - 8 * i), peak=-6, lufs_to=-21, kbps=96) for i, (a, b) in enumerate(pieces)])
+
+
+@builds("knocks")
+def knocks():
+    pieces = [(0.18, 2.42), (3.18, 5.40)]
+    shot("knocks", [one_shot(f"knocks-{i + 1}", presence(cut("knocks", a, b, hp=80, out=0.15), 1.5), peak=-6, kbps=96) for i, (a, b) in enumerate(pieces)])
+
+
 @builds("hall")
 def hall():
     """Impulse for the mixer's reverb: a wooden door closing in a reverberant
     room. Not in the manifest; the mixer loads it by name. The door's own
-    weight below 250 Hz is cut and the top lifted so it colours less."""
-    x = cut("door-hall", 0.05, 1.22, hp=250, out=0.45, drop=6)
-    x = x + 0.8 * signal.sosfilt(signal.butter(1, 2500, "hp", fs=SR, output="sos"), x)
-    one_shot("hall", x, peak=-1.5, kbps=128)
+    weight below 300 Hz is cut and the top lifted so it colours less."""
+    x = presence(presence(source_part("door-hall", 0.05, 1.25, 300), 2.0), 0.8)
+    start = int(np.argmax(np.abs(x)) - 0.0005 * SR)
+    _used.append({"source": "door-hall", "from": round(0.05 + start / SR, 3), "to": 1.25})
+    one_shot("hall", fade(x[start:], 0.0002, 0.45), peak=-1.5, kbps=128)
 
 
 # ---- loops -----------------------------------------------------------------
@@ -524,10 +554,10 @@ def seamless(key, start, length, blend, hp, lp, treat=None):
     return y
 
 
-def thicken(x, shift, gain):
-    """Lay the loop over itself, turned round by `shift` of its length, so its
-    gaps never line up."""
-    return x + np.roll(x, int(len(x) * shift)) * amp(gain)
+def thicken(x, gain, *shifts):
+    """Lay the loop over itself, turned round by each part of its length in
+    `shifts`, so its gaps never line up."""
+    return x + sum(np.roll(x, int(len(x) * s)) for s in shifts) * amp(gain)
 
 
 def loop(name, file, x, loudness, kbps):
@@ -574,8 +604,9 @@ def crowds():
     court, room = court[:n], room[:n]
     loop("crowd-calm", "crowd-calm", court / court.std() + 0.8 * room / room.std(), -26, 64)
     loop("crowd-worried", "crowd-worried", seamless("crowd-worried", 15.23, 14.49, 0.5, 120, 8000), -24, 64)
-    loop("crowd-panic", "crowd-panic", thicken(seamless("crowd-panic", 1.86, 11.84, 0.4, 150, 8000), 0.43, -4), -22, 64)
-    loop("hens-under", "hens-under", thicken(seamless("hens-house", 8.54, 11.98, 0.3, 120, 8000), 0.41, -3), -27, 64)
+    # stops at 10 s: a shout just after that can be heard as a word
+    loop("crowd-panic", "crowd-panic", thicken(seamless("crowd-panic", 1.86, 7.74, 0.4, 150, 8000), -1, 0.35, 0.5), -22, 64)
+    loop("hens-under", "hens-under", thicken(seamless("hens-house", 8.54, 11.98, 0.3, 120, 8000), -3, 0.41), -27, 64)
 
 
 # ---- main ------------------------------------------------------------------

@@ -59,7 +59,7 @@ const Credits = () => (
   <section>
     <h2>Who made this</h2>
     <p>The animals were drawn by J. J. Grandville and cut in wood by his engravers for a book printed in 1842. They were not drawn for this game.</p>
-    <p>The piano is James P. Johnson, playing “Carolina Shout” in 1921. Every other sound is a recording too, from the USC and Sunset Editorial library kept by Craig Smith and from Joseph Sardin’s BigSoundBank.</p>
+    <p>The piano is James P. Johnson, playing “Carolina Shout” in 1921. Every other sound is a recording too, mostly from old Hollywood effects reels in the USC and Sunset Editorial library, kept by Craig Smith. The animals speak for themselves.</p>
     <p>The letters are Besley, by Owen Earl. <a href={`${REPO}/blob/main/CREDITS.md`}>Every source and licence</a></p>
   </section>
 );
@@ -120,13 +120,13 @@ function useQueue(who: Who[], known: boolean) {
   }, [here.join()]);
 }
 
-export function Lobby({ game }: { game: Game }) {
+export const Lobby = ({ game }: { game: Game }) => (game.error ? <Trouble game={game} /> : <Waiting game={game} />);
+function Waiting({ game }: { game: Game }) {
   const [copied, setCopied] = useState(false);
-  const { vault, seat, busy, error } = game;
+  const { vault, seat, busy } = game;
   const link = game.id === null ? "" : `${location.origin}/#table=${game.id}`;
   const cast = castFor(game.id ?? 0n);
-  useQueue(cast.slice(0, vault?.seated ?? 0), !!vault && !error);
-  if (error) return <Trouble game={game} />;
+  useQueue(cast.slice(0, vault?.seated ?? 0), !!vault);
   const share = async () => {
     try {
       if (navigator.share && matchMedia("(pointer: coarse)").matches) return await navigator.share({ title: "Bank Run", text: "Come and stand in a queue with me.", url: link });
@@ -170,14 +170,14 @@ export function Trouble({ game }: { game: Game }) {
 }
 
 /** A few seconds of real work while the queue gathers. */
-export function Dealing({ game }: { game: Game }) {
+export const Dealing = ({ game }: { game: Game }) => (game.error ? <Trouble game={game} /> : <Gathering game={game} />);
+function Gathering({ game }: { game: Game }) {
   const cast = castFor(game.id ?? 0n);
-  useQueue(game.id === null ? ["hoopoe"] : cast, !game.error);
+  useQueue(game.id === null ? ["hoopoe"] : cast, true);
   useEffect(() => {
     const id = setInterval(() => { sound.music(true); sound.crowd(0); }, 400);
     return () => clearInterval(id);
   }, []);
-  if (game.error) return <Trouble game={game} />;
   const [title, line] = game.watching && game.busy ? [game.busy, "Every finished round stays on the chain."]
     : !game.took.stake && game.phase < 0 ? ["Your $100 is going in", "So is everyone else’s."]
     : !game.txs.seal && game.phase < 2 ? ["The books are being sealed", "Nobody can see who leaves. Not even this page."]

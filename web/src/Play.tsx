@@ -33,7 +33,7 @@ function Fuse({ read, drawer }: { read: () => number; drawer: number | null }) {
   }, [drawer]);
   useEffect(() => {
     let id = requestAnimationFrame(function step() {
-      if (ref.current) ref.current.style.width = `${Math.min(100, (Math.max(0, read()) / 120) * 100)}%`;
+      if (ref.current) ref.current.style.transform = `scaleX(${Math.min(1, Math.max(0, read()) / 120).toFixed(4)})`;
       id = requestAnimationFrame(step);
     });
     return () => cancelAnimationFrame(id);
@@ -158,12 +158,12 @@ export function Play({ game }: { game: Game }) {
               <Slam words={cry.run ? "Run!" : "It’s safe!"} beats={cry.beats} />
               <small>{cry.seat === seat ? "You" : `${cap(nameOf(cast[cry.seat]))}${cry.seat < players.length ? "" : ", an NPC"}`}</small>
             </p>
-          ) : <p className="coach">{coach(game, second, shown, newcomer, nameOf(cast[Math.max(0, seat)]))}</p>}
+          ) : <p className="coach">{game.heard && performance.now() - game.heard > 3000 ? "The line has gone dead. Still trying. Your money stays where it is." : coach(game, second, shown, newcomer, nameOf(cast[Math.max(0, seat)]))}</p>}
         </div>
       </header>
       <div className="ink" data-below>
-        {seat < 0 ? <p className="under">You are watching this one from outside.</p> : <>
-          {out !== null && <p className="under loud">You are out{game.took.withdraw ? `, in ${game.took.withdraw} ms` : ""}. Nobody inside can tell.</p>}
+        {seat < 0 ? <><p className="under loud">You are a stranger here. You can watch.</p><Peek game={game} /></> : <>
+          {out !== null && <div className="loud"><p className="under">You are out{game.took.withdraw ? `, in ${game.took.withdraw} ms` : ""}. Nobody inside can tell.</p><Peek game={game} /></div>}
           {open && drawer !== null && <p className="stub">Your drawer<b>{drawer} s</b></p>}
           <div className="shouts">
             <button disabled={!open || left < 1} onClick={() => shout(false)}>It’s safe!</button>
@@ -175,6 +175,18 @@ export function Play({ game }: { game: Game }) {
       </div>
     </main>
   );
+}
+
+/** A real request for the sealed books, and the rollup's real answer. */
+function Peek({ game }: { game: Game }) {
+  const [said, setSaid] = useState("");
+  const ask = async () => {
+    setSaid("Asking the rollup");
+    const got = await game.peek().catch(() => null);
+    sound.play("knocks", { gain: 0.5 });
+    setSaid(!got ? "It did not even answer. Try again." : got.rollup ? "It let you in. That should not happen. Please tell us." : got.solana ? "Solana says the books exist. The rollup says “null”. That is all you get." : "The books are already closed.");
+  };
+  return <button className={said ? "peek told" : "peek"} onClick={ask} aria-live="polite">{said || "Try to read the books"}</button>;
 }
 
 /** One line of help at a time, tied to what just happened. */

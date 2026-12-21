@@ -37,8 +37,9 @@ export async function drawCard({ round, cast, me, pay }: { round: Round; cast: W
   const figures: Puppet[] = sheets.map((s, i) => {
     const p = puppet(who, s);
     const [w, h] = FIGURES[s].size;
-    const height = Math.min(1150, (W * 1.15 * h) / w);
-    return Object.assign(p, { x: W * (0.6 + (sheets.length > 1 ? (i ? -0.28 : 0.16) : 0)), y: H + height * 0.2, h: height, z: i });
+    // As wide as the sheet will take, hung from just under the words.
+    const height = Math.min(who === "hens" ? 1180 : 1700, (W * { hoopoe: 1.08, crow: 0.95, cockatoo: 0.98, cat: 1.06, gossips: 1.1, hens: 1 }[who] * h) / w);
+    return Object.assign(p, { x: W * { hoopoe: 0.56, crow: 0.52, cockatoo: 0.5, cat: 0.47, gossips: 0.54, hens: i ? 0.26 : 0.72 }[who], y: (lost ? 300 : 410) + height, h: height, z: i });
   });
   if (lost) figures.forEach((p) => { p.lean = 6; });
   paint(c, W, H, 1, paper, figures);
@@ -52,6 +53,6 @@ export async function drawCard({ round, cast, me, pay }: { round: Round; cast: W
   c.fillText("Bank Run", 48, H - 48);
   c.font = font(38, 600);
   c.textAlign = "right";
-  c.fillText("Get out last. But get out.", W - 48, H - 54);
+  c.fillText(/localhost|127/.test(location.host) ? "Get out last." : location.host, W - 48, H - 54);
   return new Promise((done, fail) => canvas.toBlob((b) => (b ? done(b) : fail(new Error("The card did not print."))), "image/png"));
 }

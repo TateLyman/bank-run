@@ -59,12 +59,18 @@ export function Reveal({ game }: { game: Game }) {
       case "shut":
         set(trapped(lost), "shut");
         lost.forEach((w) => stage.trap(w));
-        if (!calmer()) stage.rain(26, 2.6).slice(0, 16).forEach((d, i) => sound.play(i % 4 === 3 ? "felt" : "flutter", { delay: d, gain: 0.7 }));
+        if (!calmer()) stage.rain(26, 2.6).slice(0, 16).forEach((d, i) => sound.play(i % 4 === 3 ? "felt" : "flutter", { delay: d + 0.35, gain: 0.4 }));
         if (lost.length) {
           sound.trappedCrowd(true);
           sound.play("knocks", { delay: 0.7, muffled: true });
           after(1500, () => sound.voice(lost.includes("cat") ? "cat" : lost[0], "trapped", { muffled: true }));
         }
+        break;
+      case "verdict":
+        sound.play("stamp");
+        break;
+      case "cash":
+        sound.play("paper-slap");
         break;
       case "poster": {
         const { poster: p } = step;
@@ -146,7 +152,7 @@ function End({ game, round, cast, me, humans, pay, v, isVoid }: EndProps) {
         <header data-above>
           <p className="lede">{v.small} {v.big} {v.after}</p>
           {me >= 0 && <h1 className="share"><Live read={() => money(pay)} className="big" tall={0.9} /></h1>}
-          {me >= 0 ? <p className="what">{nobody ? "back, out of" : "out, for"} {money(Number(STAKE) / 100)} in. {record ? <a href={explorer("tx", record.signature)} target="_blank" rel="noreferrer">Paid on Solana</a> : "Being paid on Solana."}</p>
+          {me >= 0 ? <p className="what">You put in {money(Number(STAKE) / 100)}. {record ? <a href={explorer("tx", record.signature)} target="_blank" rel="noreferrer">Paid on Solana</a> : "Being paid on Solana."}</p>
             : <h1 className="line">That was someone else’s money.</h1>}
         </header>
         <div className="ink" data-below>

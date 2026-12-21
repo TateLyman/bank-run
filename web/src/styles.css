@@ -32,7 +32,7 @@ a:focus-visible, .switch:focus-visible { outline-offset: 2px; }
 .hero > .ink { position: relative; padding: 0 0 max(14px, env(safe-area-inset-bottom)); }
 /* Extra ink past the edge, so a jolt never shows a gap. */
 .hero > .ink::after { content: ""; position: absolute; inset: 0 -14px -14px; background: inherit; z-index: -1; }
-.hall h1 { font-size: min(36vw, 25dvh); line-height: 0.79; letter-spacing: -0.045em; margin-left: -0.05em; }
+.hall h1 { font-size: min(31.2vw, 25dvh); line-height: 0.79; letter-spacing: -0.045em; margin-left: -0.05em; }
 .hall h1 span { display: block; }
 .lede { font-size: 21px; font-weight: 600; line-height: 1.24; max-width: 24em; margin-top: 0.7em; text-wrap: pretty; }
 .hall .lede { max-width: 15.5em; }
@@ -41,7 +41,10 @@ h1.line { font-size: clamp(40px, 12.4vw, 92px); }
 .go:active { background: var(--paper); color: var(--ink); }
 .go:disabled { opacity: 1; }
 .under { padding: 0 var(--pad); font-size: 16px; font-weight: 600; }
-.under.loud { font-size: 20px; padding-top: 16px; }
+.loud, .loud .under { font-size: 19px; line-height: 1.2; }
+.loud { padding-top: 14px; }
+.peek.told { text-decoration: none; }
+.peek { display: block; width: 100%; min-height: 48px; padding: 6px var(--pad); font-size: 17px; font-weight: 600; line-height: 1.2; text-align: left; text-decoration: underline; text-underline-offset: 0.18em; }
 .second { display: block; width: 100%; min-height: 60px; padding: 12px var(--pad); font-size: 25px; font-weight: 800; line-height: 1.1; letter-spacing: -0.015em; text-align: left; text-decoration: none; }
 .hero > .ink > .second { border-bottom: 3px solid var(--paper); min-height: 68px; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; border-top: 3px solid var(--paper); }
@@ -66,12 +69,13 @@ h1.line { font-size: clamp(40px, 12.4vw, 92px); }
 .fuse { position: relative; height: clamp(24px, 4.2dvh, 44px); padding-top: env(safe-area-inset-top); box-sizing: content-box; overflow: hidden; }
 .fuse svg { display: block; width: 100%; height: 100%; }
 .fuse path { stroke: var(--ink); stroke-width: 1.7; fill: none; }
-.fuse i { position: absolute; inset: 0 auto 0 0; background: var(--ink); }
+.fuse i { position: absolute; inset: 0; background: var(--ink); transform: scaleX(0); transform-origin: 0 0; will-change: transform; }
 .row { display: flex; align-items: center; justify-content: space-between; padding: 0 var(--pad); font-size: 16px; font-weight: 600; min-height: 40px; }
 .row b { font-size: 1.12em; font-weight: 900; }
 .count { padding: 0 var(--pad); font-size: clamp(30px, 9.6vw, 72px); }
 .share { padding: 0 var(--pad) 0 calc(var(--pad) - 4px); line-height: 0.84; }
 .big span { letter-spacing: 0; margin: 0 -0.02em 0 -0.03em; }
+.big { contain: layout style; }
 .big i { display: inline-block; width: 0.575em; font-style: normal; text-align: center; }
 .big { display: inline-block; font-weight: 900; letter-spacing: -0.05em; line-height: 0.84; white-space: nowrap; padding: 0 0.05em 0.15em 0; margin-top: 0.05em; }
 .what { padding: 0 var(--pad); font-size: 16px; font-weight: 600; }
@@ -87,8 +91,8 @@ h1.line { font-size: clamp(40px, 12.4vw, 92px); }
 .shouts { position: relative; display: grid; grid-template-columns: 1.5fr 1fr auto; align-items: stretch; border-bottom: 3px solid var(--paper); }
 .shouts button { min-height: 60px; padding: 8px var(--pad); font-size: clamp(27px, 7.6vw, 44px); font-weight: 900; letter-spacing: -0.025em; text-align: left; }
 .shouts button + button { border-left: 3px solid var(--paper); }
-.outside .shouts button { min-height: 100px; font-size: clamp(30px, 9vw, 64px); }
-.outside .shouts { border-bottom: 0; border-top: 3px solid var(--paper); margin-top: 12px; }
+.outside .shouts button { min-height: 100px; font-size: clamp(28px, 8vw, 64px); white-space: nowrap; }
+.outside .shouts { border-bottom: 0; border-top: 3px solid var(--paper); margin-top: 4px; }
 .shouts button:active { background: var(--paper); color: var(--ink); }
 .shouts button:disabled { text-decoration: line-through; text-decoration-thickness: 3px; }
 .shouts p { align-self: center; white-space: nowrap; padding-right: var(--pad); font-size: 15px; font-weight: 600; }
@@ -170,7 +174,8 @@ input[type="range"]::-moz-range-thumb { width: 16px; height: 34px; background: v
   .play > .ink .withdraw { width: 100%; font-size: min(9.6vw, 17dvh); border-right: 3px solid var(--paper); padding-block: 1.6dvh 1dvh; }
   .play > .ink .shouts { grid-column: 2; grid-row: 1; border: 0; margin: 0; align-self: stretch; }
   .play > .ink .shouts button { font-size: min(3.4vw, 7dvh); white-space: nowrap; }
-  .under.loud { grid-column: 1; grid-row: 1; font-size: clamp(22px, 2.6vw, 40px); padding-block: 3dvh; }
+  .loud { grid-column: 1; grid-row: 1; padding-block: 2dvh; }
+  .loud .under { font-size: clamp(22px, 2.2vw, 36px); }
   .pair { border-top: 0; align-self: stretch; }
   .pair > *:first-child { border-left: 3px solid var(--paper); }
   .hero .proof { grid-column: 1 / -1; width: 100%; max-width: 40rem; }
