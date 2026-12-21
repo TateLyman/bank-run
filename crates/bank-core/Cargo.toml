@@ -4,4 +4,8 @@ version = "0.1.0"
 edition = "2021"
 description = "Bank Run round logic, shared by the on-chain program and the simulator"
 
+[features]
+borsh = ["dep:borsh"]
+
 [dependencies]
+borsh = { version = "1.5", default-features = false, features = ["derive"], optional = true }

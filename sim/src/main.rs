@@ -25,7 +25,7 @@ impl Rng {
         (0..12).map(|_| self.below(1 << 20) as f64 / (1u64 << 20) as f64).sum::<f64>() - 6.0
     }
     fn deal(&mut self, npc: [bool; SEATS]) -> Books {
-        let mut bytes = [0u8; 96];
+        let mut bytes = [0u8; 128];
         for c in bytes.chunks_mut(8) {
             c.copy_from_slice(&self.next().to_le_bytes());
         }

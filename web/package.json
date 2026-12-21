@@ -1,0 +1,20 @@
+{
+  "name": "bank-run-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@solana/web3.js": "1.98",
+    "tweetnacl": "^1.0.3"
+  },
+  "devDependencies": {
+    "@magicblock-labs/ephemeral-rollups-sdk": "^0.18.2",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
+  }
+}

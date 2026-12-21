@@ -14,7 +14,7 @@ fn rng(seed: u64) -> impl FnMut() -> u64 {
 
 fn deal(seed: u64, humans: usize) -> Books {
     let mut r = rng(seed + 1);
-    let mut bytes = [0u8; 96];
+    let mut bytes = [0u8; 128];
     for c in bytes.chunks_mut(8) {
         c.copy_from_slice(&r().to_le_bytes());
     }
@@ -23,9 +23,13 @@ fn deal(seed: u64, humans: usize) -> Books {
     Books::deal(&bytes, npc, SPS)
 }
 
+/// No NPCs, so nothing happens unless a test makes it happen.
 fn quiet(drawers: [u8; SEATS]) -> Books {
     let mut b = deal(0, SEATS);
     b.drawers = drawers;
+    b.npc = [false; SEATS];
+    b.due = [NEVER; SEATS];
+    b.speak = [NEVER; SEATS];
     b
 }
 
@@ -103,12 +107,54 @@ fn an_npc_reacts_to_the_statement_not_to_the_exit() {
     let mut b = quiet([20; SEATS]);
     b.npc[5] = true;
     b.line[5] = 13 * SPS;
+    b.due[5] = 13 * SPS;
     b.react[5] = 40;
     b.withdraw(0, 6 * SPS).unwrap();
     b.advance(10 * SPS);
     assert_eq!(b.exit[5], NEVER);
     b.advance(12 * SPS);
     assert_eq!(b.exit[5], 10 * SPS + 40);
+}
+
+#[test]
+fn a_shout_can_tip_an_npc_over() {
+    let mut b = quiet([20; SEATS]);
+    b.npc[5] = true;
+    b.line[5] = 10 * SPS;
+    b.due[5] = 10 * SPS;
+    b.react[5] = 30;
+    b.shout(0, true, 9 * SPS + 50).unwrap();
+    b.advance(12 * SPS);
+    assert_eq!(b.exit[5], 9 * SPS + 80);
+}
+
+#[test]
+fn shouts_are_capped_and_never_move_the_speaker() {
+    let mut b = quiet([20; SEATS]);
+    b.npc[5] = true;
+    b.line[5] = 90 * SPS;
+    b.due[5] = 90 * SPS;
+    for k in 0..3 {
+        b.shout(0, true, 100 + k).unwrap();
+        b.shout(1, true, 100 + k).unwrap();
+    }
+    assert_eq!(b.shout(0, true, 200), Err(Refused::HoarseVoice));
+    assert_eq!(b.nudge[5], -3 * SPS as i32);
+    b.hear(5, true, 300);
+    assert_eq!(b.nudge[5], -3 * SPS as i32);
+    assert_eq!(b.said, 7);
+}
+
+#[test]
+fn a_liar_who_has_left_says_safe() {
+    let mut b = quiet([20; SEATS]);
+    b.npc[5] = true;
+    b.liar[5] = true;
+    b.line[5] = 8 * SPS;
+    b.due[5] = 8 * SPS;
+    b.gloat[5] = 150;
+    b.advance(10 * SPS);
+    assert_eq!(b.shouts[0], Shout { slot: 9 * SPS + 50, seat: 5, run: false });
 }
 
 /// The property everything rests on: crank timing cannot change a round.
@@ -127,6 +173,9 @@ fn outcome_does_not_depend_on_ticks() {
             while t < slot {
                 eager.advance(t);
                 t += 1 + (r() % 300) as u32;
+            }
+            if slot % 3 == 0 {
+                assert_eq!(eager.shout(seat, slot % 2 == 0, slot), lazy.shout(seat, slot % 2 == 0, slot));
             }
             assert_eq!(eager.withdraw(seat, slot), lazy.withdraw(seat, slot));
         }

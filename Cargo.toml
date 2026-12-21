@@ -1,8 +1,12 @@
 [workspace]
-members = ["crates/bank-core", "sim"]
+members = ["crates/bank-core", "programs/bank-run", "sim"]
+default-members = ["crates/bank-core", "sim"]
 resolver = "2"
 
 [profile.release]
 overflow-checks = true
 lto = "fat"
 codegen-units = 1
+
+[profile.release.package.bank-run]
+opt-level = "s"
