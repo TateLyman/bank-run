@@ -143,6 +143,7 @@ export class Stage {
     this.#place();
     this.#dirty = true;
     if (!calmer()) for (const who of WHO) if (this.of(who).length) this.#breathe(who);
+    this.draw();
   }
   /** Move the same people to new places without resetting them. */
   replan(plan: () => Plan) {

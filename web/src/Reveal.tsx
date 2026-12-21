@@ -1,6 +1,6 @@
 // The end of a round: the doors, the dark, then who left when and what they
 // were shouting at the time.
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { drawCard } from "./card.ts";
 import { NEVER, SEATS } from "./chain.ts";
 import type { Round } from "./chain.ts";
@@ -43,8 +43,8 @@ export function Reveal({ game }: { game: Game }) {
   const [beats, setBeats] = useState<number[]>([0]);
   const [dark, setDark] = useState(0);
 
-  // What each step does to the stage and the sound.
-  useEffect(() => {
+  // What each step does to the stage and the sound, before the words are painted.
+  useLayoutEffect(() => {
     const later: ReturnType<typeof setTimeout>[] = [];
     const after = (ms: number, f: () => void) => later.push(setTimeout(f, ms));
     switch (step.kind) {
@@ -122,7 +122,7 @@ export function Reveal({ game }: { game: Game }) {
       <header data-above aria-live="polite">
         {step.kind === "shut" && <h1 className="huge">Shut.</h1>}
         {step.kind === "verdict" && <h1 className="said"><span>{v.small}</span> <b>{v.big}</b> <span>{v.after}</span></h1>}
-        {step.kind === "cash" && <h1 className="said"><span>The bank had</span> <b>{cash} s</b> <span>of cash. The clock burnt {Math.round(round.shut / 100)}. {round.exits === SEATS ? "All six" : NUMBER[round.exits]} of you leaving burnt {5 * round.exits}.</span></h1>}
+        {step.kind === "cash" && <h1 className="said"><span>The bank had</span> <b>{cash} s</b> <span>of cash. The clock burnt {Math.round(round.shut / 100)}. {round.exits === SEATS ? "All six" : NUMBER[round.exits]} of you leaving burnt {cash - Math.round(round.shut / 100)}.</span></h1>}
         {p && <div className="poster" key={at}>
           <h1 className={p.line.length > 34 ? "line long" : "line"}>{p.line}</h1>
           {p.then && <p className="lede then">{p.then}</p>}
