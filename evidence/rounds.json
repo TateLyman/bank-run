@@ -1,0 +1,6141 @@
+{
+ "what": "Our own test runs. Every player here is a script of ours, and every empty seat is an NPC. Nobody else played these.",
+ "program": "H8KgAGRT6q1HK63KjN4QcFLKS7Y8kvsVE3UXtkZMpre7",
+ "cluster": "devnet",
+ "rollup": "https://devnet-tee.magicblock.app",
+ "measuredFrom": "a cloud machine behind a proxy, so times include its distance from the rollup",
+ "summary": {
+  "rounds": 104,
+  "humansInAll": 132,
+  "payoutsMatchedStakesExactly": 104,
+  "replayMatchedByteForByte": 104,
+  "paidAutomatically": 104,
+  "withdrawalConfirmedMs": {
+   "median": 491,
+   "p95": 1116,
+   "of": 91
+  },
+  "withdrawalLandedSlots": {
+   "median": 27,
+   "p95": 29,
+   "of": 91
+  },
+  "vrfMs": {
+   "median": 510,
+   "p95": 510,
+   "of": 104
+  },
+  "stakeMs": {
+   "median": 1081,
+   "p95": 3826,
+   "of": 104
+  },
+  "shutToPaidOnSolanaMs": {
+   "median": 3397,
+   "p95": 3848,
+   "of": 104
+  },
+  "roundSeconds": {
+   "median": 38,
+   "p95": 50.64,
+   "of": 104
+  },
+  "attemptsThatFailed": 1
+ },
+ "failures": [
+  {
+   "at": "2026-12-21T22:33:33.557Z",
+   "why": "transaction 42KHp7poSy4q3yMs8nkSqjFi6Q9wzmxx3TzdeN2qbHRBoccN4XXmwpL8TvHRvhKkHqujmNa2QZYkCVfi4p8VtZ6A did not land in 45 s"
+  }
+ ],
+ "rounds": [
+  {
+   "table": "129968847366599",
+   "at": "2026-12-21T22:32:39.000Z",
+   "humans": 1,
+   "stakeTx": "5WcLTdPVjYYfhevXFAJ9NKSVsJ2MdaF39JaaWAMrvbur8hj9RGMkRy4gTtFTyzAmvUESozoiG1c3B53QcZE3dxbu",
+   "sealTx": "43N9rAP5ZkGrpK6PHTtoScia7zNoiYm9VaNbnK55XHBJCAVN1RGbVgF4y16CU8Xo7eKrd9PycGiN9dPWUcMhWXA4",
+   "payoutTx": "3d2bVrvPYvNFVh3ba8aXdCeRSVHkuo35mrV48bZuVbdTqDDB52vbiqtzcFMmVQY2v4bV2iwmBFk5bqymcWoWQ4Cp",
+   "automaticPayout": true,
+   "drawers": [
+    20,
+    2,
+    8,
+    3,
+    8,
+    11
+   ],
+   "exits": [
+    21.99,
+    19.7,
+    25.57,
+    25.83,
+    21.14,
+    null
+   ],
+   "shut": 27,
+   "statements": [
+    0,
+    0,
+    0,
+    1,
+    3
+   ],
+   "duePerSeat": [
+    96.3,
+    62.03,
+    176.06,
+    183.36,
+    82.25,
+    0
+   ],
+   "paidToHumans": [
+    96.3
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 1157,
+   "dealMs": 1400,
+   "withdrawals": [
+    {
+     "ms": 966,
+     "slots": 28
+    }
+   ],
+   "shutToPaidMs": 3079,
+   "vrfMs": 510
+  },
+  {
+   "table": "62684096560975",
+   "at": "2026-12-21T22:32:41.000Z",
+   "humans": 1,
+   "stakeTx": "4NqUvdXQYsd6319aLWc2sCpqXgwM2LdaE84BKGxMP5yNDKzApgk6moD7husJeErumBAwJvXYSBGgRTNrC6NqtoMm",
+   "sealTx": "2NoaYo6CDWPNts4xXP2XkuB7Fv9XRYrjkvHBAQtekxBVj5dbTB1pJGvpGqt9C4VouBDueUqab62ygtvEGHBtajTW",
+   "payoutTx": "5P2YNKNEbPQiyjpxtSttBgkyaGWtLrAc7DTg5QPZg3G4CgMoLhDUq3vSEupGBo4scQr6GHt9faaH5y23MU2r6V4o",
+   "automaticPayout": true,
+   "drawers": [
+    4,
+    0,
+    0,
+    13,
+    8,
+    18
+   ],
+   "exits": [
+    null,
+    20.88,
+    13.1,
+    null,
+    29.68,
+    null
+   ],
+   "shut": 29.68,
+   "statements": [
+    0,
+    0,
+    1,
+    1,
+    2
+   ],
+   "duePerSeat": [
+    0,
+    114.55,
+    17.74,
+    0,
+    467.71,
+    0
+   ],
+   "paidToHumans": [
+    0
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 1051,
+   "dealMs": 735,
+   "withdrawals": [],
+   "shutToPaidMs": 3138,
+   "vrfMs": 510
+  },
+  {
+   "table": "135579271672159",
+   "at": "2026-12-21T22:32:46.000Z",
+   "humans": 1,
+   "stakeTx": "2NamgixJ8u2diYD4DtpUo7VgQ6DexmzpCorUh9GpRGzLDuV6JHBnNXMqpgkzsCq986WhmS8ECp8DyuqSKqALzcBg",
+   "sealTx": "4wSrhXtEEhTBzEcRCXx556fmofkJXkU5EiosC1wxVzbTsZiPv1CFtr48r7QGAE1fpkrfd5LcWsy7Lfa5gyoZxopM",
+   "payoutTx": "XnsA5yScM7ke7jtKP6WqDNpPawheA5HmCmj38orw4B4qxdsJSnxLf21iiU1xcs8M5vAipYkFBPBN47FH3KGpxnQ",
+   "automaticPayout": true,
+   "drawers": [
+    15,
+    2,
+    4,
+    11,
+    8,
+    0
+   ],
+   "exits": [
+    null,
+    null,
+    31.08,
+    null,
+    null,
+    29.59
+   ],
+   "shut": 31.08,
+   "statements": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    1
+   ],
+   "duePerSeat": [
+    0,
+    0,
+    329.39,
+    0,
+    0,
+    270.61
+   ],
+   "paidToHumans": [
+    0
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 1096,
+   "dealMs": 728,
+   "withdrawals": [],
+   "shutToPaidMs": 2951,
+   "vrfMs": 510
+  },
+  {
+   "table": "93197522563788",
+   "at": "2026-12-21T22:32:52.000Z",
+   "humans": 3,
+   "stakeTx": "SuSNGseoDFnUNd4GZMLR2MVRTo2YNhYnPLx1NzwC9PKnUPsPwYbNSc6dTaWuLsMwUUqr2Qxtyq4WWbuKTgJZuyP",
+   "sealTx": "3scWXVqhsS8dyLGsKSwG68CncGUv59zn2hsA2B3187AGQSgCPnokkYqzcrgXJt4qVXQLsK2bFtKAC5Q6YrUBjRu9",
+   "payoutTx": "3kA42N6bGN78dCmCo57nLZbogtXejBexzabyAxjok5LAvmtyjwUY6F7GSFvRfpeP5ZRG1qyzDqMYX465WQf6R4C8",
+   "automaticPayout": true,
+   "drawers": [
+    11,
+    7,
+    19,
+    1,
+    4,
+    9
+   ],
+   "exits": [
+    null,
+    21.3,
+    27.86,
+    25.92,
+    21.53,
+    30.64
+   ],
+   "shut": 30.64,
+   "statements": [
+    0,
+    0,
+    0,
+    0,
+    2,
+    4
+   ],
+   "duePerSeat": [
+    0,
+    52.42,
+    153.43,
+    114.95,
+    54.72,
+    224.48
+   ],
+   "paidToHumans": [
+    0,
+    52.42,
+    153.43
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 4397,
+   "dealMs": 754,
+   "withdrawals": [
+    {
+     "ms": 472,
+     "slots": 26
+    },
+    {
+     "ms": 492,
+     "slots": 27
+    }
+   ],
+   "shutToPaidMs": 7090,
+   "vrfMs": 510
+  },
+  {
+   "table": "208969585029567",
+   "at": "2026-12-21T22:32:55.000Z",
+   "humans": 1,
+   "stakeTx": "4aLpt2sxamYjRvzLiCavJd374AJPFpFUQ5UCWEfqEaXZ822i386QsXQRQJyVPMyP5zU851NwzqJYeidVAjAEUzwc",
+   "sealTx": "5ibTmgAX5qkwgatxweefhRZYAT6aD54VyHd3jVk5vMqMMkPmBdizGZy9zQP31fc3k4JAJ7UiWg8XLN5LbL3ob3Vv",
+   "payoutTx": "uu3LxzfciV4oDs1EuMrdBR2k6JTwFzdarScS1ZbANE5jLy6dkbuUzSU1yMRuAaTr719Mtc5e4gdiPDkEbQpzfLq",
+   "automaticPayout": true,
+   "drawers": [
+    8,
+    14,
+    8,
+    6,
+    16,
+    16
+   ],
+   "exits": [
+    35.39,
+    42.05,
+    40.83,
+    32.42,
+    38.35,
+    40.69
+   ],
+   "shut": 42.05,
+   "statements": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    3
+   ],
+   "duePerSeat": [
+    69.8,
+    139.15,
+    123.67,
+    49.15,
+    96.25,
+    121.98
+   ],
+   "paidToHumans": [
+    69.8
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 1158,
+   "dealMs": 716,
+   "withdrawals": [
+    {
+     "ms": 483,
+     "slots": 25
+    }
+   ],
+   "shutToPaidMs": 3601,
+   "vrfMs": 510
+  },
+  {
+   "table": "77895544772047",
+   "at": "2026-12-21T22:32:56.000Z",
+   "humans": 1,
+   "stakeTx": "4MBagKcvxuWy6cJYuufLDHofvDxAzEWFy2iP1mqWEgyLvL9orbEBtF8jNarsYxQod4FdMa6bMRC8i5eGBdkGRE3x",
+   "sealTx": "4Vh3NDpECX12aRF52jbsnG29QsDjoR5Thy6PiKieju3Y1KVTwHFertWv1GrERVsF5yNt5EiGi5YEWkbRnVKWwBRx",
+   "payoutTx": "3TTAg7ZcTRZgQ92ehqRZKK8u4wf5QW1D6UnfP8XUPQhBKcMdauRskLSjtwcm8pJDsBbyFnUBMgWPn1ubnfdS4uUP",
+   "automaticPayout": true,
+   "drawers": [
+    8,
+    2,
+    4,
+    20,
+    20,
+    1
+   ],
+   "exits": [
+    39.43,
+    32.45,
+    31.77,
+    null,
+    null,
+    23.42
+   ],
+   "shut": 39.43,
+   "statements": [
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    3
+   ],
+   "duePerSeat": [
+    299.32,
+    137.29,
+    126.14,
+    0,
+    0,
+    37.25
+   ],
+   "paidToHumans": [
+    299.32
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 883,
+   "dealMs": 1178,
+   "withdrawals": [
+    {
+     "ms": 489,
+     "slots": 26
+    }
+   ],
+   "shutToPaidMs": 3608,
+   "vrfMs": 510
+  },
+  {
+   "table": "110739592474907",
+   "at": "2026-12-21T22:33:01.000Z",
+   "humans": 1,
+   "stakeTx": "3aQVySzT2yEEzVeC3AeGHP3LjXRfY4gwkub5y8fkBTHpJiNR41CptZSZa1f9jHhYMyo1MVKQ4pHe7371KWpbkN3g",
+   "sealTx": "62tHzWmUiHe3XSJRWnw6UM7sVkS3JESvfy5HyKx7eAQo4NGWf8pudBjUBhgaiZJLns9UCs552Mfo72E8uLXANctw",
+   "payoutTx": "u8dmWLeRnrPqM8yuVHWtqc42qUr1Tr7XHz1GxptaCgUbubS2WYZN6YBiVuJEuVkQc9sxL3eAuBJj3Rg6nQzRbfx",
+   "automaticPayout": true,
+   "drawers": [
+    10,
+    20,
+    16,
+    5,
+    11,
+    9
+   ],
+   "exits": [
+    32.08,
+    45.62,
+    42.48,
+    43.87,
+    45.49,
+    41.27
+   ],
+   "shut": 45.62,
+   "statements": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    4
+   ],
+   "duePerSeat": [
+    32.53,
+    133.05,
+    100.02,
+    113.77,
+    131.53,
+    89.1
+   ],
+   "paidToHumans": [
+    32.53
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 1081,
+   "dealMs": 743,
+   "withdrawals": [
+    {
+     "ms": 968,
+     "slots": 30
+    }
+   ],
+   "shutToPaidMs": 3373,
+   "vrfMs": 510
+  },
+  {
+   "table": "55399103915061",
+   "at": "2026-12-21T22:33:09.000Z",
+   "humans": 2,
+   "stakeTx": "2LUB8ktpnyUBKmGs5FaErU7uX6yjVx8hEqFatwhTeTJpBHJDm1PPqaUXtW5CaKJB3SsU2puqAza6euigVBZSKToK",
+   "sealTx": "5YV82DijC3doHZNjUYjfVnFcX37x3qGfSWHXwUdWafW6TXGhNTXRdG145kM5rLBg4ixjKcbSQyy4S6eBVFHc4Aes",
+   "payoutTx": "2nZeYwVfB3geKND9ZbPjN4DYzLDJKR2EFwquo9U8eBMRhx68F9gGNsUv6emmYxXtKtiLe2JodUmHnjuyLDF2iysR",
+   "automaticPayout": true,
+   "drawers": [
+    2,
+    16,
+    12,
+    18,
+    20,
+    13
+   ],
+   "exits": [
+    null,
+    38.82,
+    28.67,
+    41.01,
+    39.1,
+    30.29
+   ],
+   "shut": 56,
+   "statements": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    2,
+    4,
+    5,
+    5,
+    5
+   ],
+   "duePerSeat": [
+    0,
+    152.17,
+    45.27,
+    189.55,
+    156.61,
+    56.4
+   ],
+   "paidToHumans": [
+    0,
+    152.17
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 3240,
+   "dealMs": 732,
+   "withdrawals": [
+    {
+     "ms": 492,
+     "slots": 26
+    }
+   ],
+   "shutToPaidMs": 3147,
+   "vrfMs": 510
+  },
+  {
+   "table": "234265777220902",
+   "at": "2026-12-21T22:33:09.000Z",
+   "humans": 2,
+   "stakeTx": "wuV4ViJREawCG9ANbKarGp9zdGYQbcQSSnbMBEyJ36kspQM551rUh796tMC9ZJAEzAsPKjdh9P8h1MV2PkA63aG",
+   "sealTx": "2pzb1s5ukXyFFva76rZ3iXwmpzhEdWLuaMaA3wDLktJfc1VZenXnE1gpL1WCwXcGD66GfuTnZenzjXvQCE1rHCrH",
+   "payoutTx": "63tMbM73M75bHhoTaZPHXBQzG1zuxSQ3DJgXLohXxXG1RHv5PX6PS19vW7PWHJd4PteMwptpD3kAnBJNjUCiQwp9",
+   "automaticPayout": true,
+   "drawers": [
+    10,
+    10,
+    1,
+    1,
+    2,
+    0
+   ],
+   "exits": [
+    18.17,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "shut": 19,
+   "statements": [
+    0,
+    0,
+    0
+   ],
+   "duePerSeat": [
+    600,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "paidToHumans": [
+    600,
+    0
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 3349,
+   "dealMs": 718,
+   "withdrawals": [
+    {
+     "ms": 489,
+     "slots": 27
+    }
+   ],
+   "shutToPaidMs": 3649,
+   "vrfMs": 510
+  },
+  {
+   "table": "95267726922093",
+   "at": "2026-12-21T22:33:36.000Z",
+   "humans": 1,
+   "stakeTx": "SAqFVtUDrwHm2Xw1aXUop3TJDL5sgkicnXqMZ5MfkamrAy7dEmCCSJX3CBWi7yUYLXm5geJ9mWfQp1rz5XV21Sv",
+   "sealTx": "2EQsk8YHn2RKPEMcpzft3mUgbXdRtyKm1uR434bBHGjVThGzmNiHgmm6jL4YPvSaUKQS5vLL9r6pPKsdAUCKG31Z",
+   "payoutTx": "53mQrfe2ZRXJBNbwrTtmyHer5BUiSUdGoGKUWrQrhyaqrNTRrNbLRaJFh6Ncmrr5QXHKxzeEPzw8FZrvjZZsH2rd",
+   "automaticPayout": true,
+   "drawers": [
+    13,
+    13,
+    9,
+    6,
+    5,
+    14
+   ],
+   "exits": [
+    17.49,
+    29.8,
+    26.19,
+    25.93,
+    21.13,
+    30.59
+   ],
+   "shut": 30.59,
+   "statements": [
+    0,
+    0,
+    0,
+    1,
+    2,
+    5
+   ],
+   "duePerSeat": [
+    19.49,
+    164.31,
+    98.02,
+    94.19,
+    41.53,
+    182.46
+   ],
+   "paidToHumans": [
+    19.49
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 1436,
+   "dealMs": 750,
+   "withdrawals": [
+    {
+     "ms": 488,
+     "slots": 26
+    }
+   ],
+   "shutToPaidMs": 3459,
+   "vrfMs": 510
+  },
+  {
+   "table": "129687807082974",
+   "at": "2026-12-21T22:33:37.000Z",
+   "humans": 1,
+   "stakeTx": "4VjMswfNij3XNcW3zhCrxMCCkWWb5UJqd9avHUAooRNaxPKUFHV4oBv6AJKhGPB2YQSJhA1qoNSQqYhSTwKG4Pk5",
+   "sealTx": "2jytEctsnvdPss5unmmCNQFnYHp42b4CzCaXLkjLfvHEMU7j2jMsMmqsV2bzcYCWYTQbgJJ3tHHQJBALMdydsYRr",
+   "payoutTx": "3wFMEBYHqHjUCPhmc8c2Vodi6a8yUR3fFvspNpeusT22czw4yfHGF1X44jSn4Jn4tc3BFncWX41KMi9hGAHDfq4q",
+   "automaticPayout": true,
+   "drawers": [
+    18,
+    11,
+    1,
+    13,
+    10,
+    5
+   ],
+   "exits": [
+    null,
+    null,
+    33.66,
+    null,
+    46.65,
+    34.41
+   ],
+   "shut": 46.65,
+   "statements": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    2,
+    2,
+    2
+   ],
+   "duePerSeat": [
+    0,
+    0,
+    103.77,
+    0,
+    382.89,
+    113.34
+   ],
+   "paidToHumans": [
+    0
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 1065,
+   "dealMs": 736,
+   "withdrawals": [],
+   "shutToPaidMs": 3384,
+   "vrfMs": 510
+  },
+  {
+   "table": "250669934687122",
+   "at": "2026-12-21T22:33:44.000Z",
+   "humans": 1,
+   "stakeTx": "4SBujVmzpvw2sEayRuFu8DGvzkHwsjLcVyxJQFzfBsjZpUajsVfjS2qz2EvRUEguPqDSuQMaesx6fS6XdQQuGER8",
+   "sealTx": "4UhsKxRdy2NC2sf9upm2ujVpMvrc1NyGZPE2qmQjVdZPrVKq3Y85mtsF13cuWHE1N5DpQpiGugfJ4jXPEPzbhinJ",
+   "payoutTx": "YgyUwp7zXaHfmcSBqxizAKmxA99UUv5p6i9ZKQpVNLFBhJg5DE7vnYmYvBuoCEspJSZiYwdRU5vr43eEe7QpcHr",
+   "automaticPayout": true,
+   "drawers": [
+    13,
+    0,
+    8,
+    19,
+    16,
+    20
+   ],
+   "exits": [
+    42.14,
+    20.47,
+    35.61,
+    40.08,
+    29.73,
+    35.75
+   ],
+   "shut": 42.14,
+   "statements": [
+    0,
+    0,
+    0,
+    0,
+    1,
+    2,
+    2,
+    4
+   ],
+   "duePerSeat": [
+    190.53,
+    10.6,
+    97.13,
+    155.88,
+    47.19,
+    98.67
+   ],
+   "paidToHumans": [
+    190.53
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 1038,
+   "dealMs": 728,
+   "withdrawals": [
+    {
+     "ms": 479,
+     "slots": 27
+    }
+   ],
+   "shutToPaidMs": 3439,
+   "vrfMs": 510
+  },
+  {
+   "table": "55229334492323",
+   "at": "2026-12-21T22:33:46.000Z",
+   "humans": 1,
+   "stakeTx": "3mtdenXGpLDFSK7NwHRcFVLbnusJ69om92HYLgVJ55SmgASXYvuQDJaCYciEpr6wJ5mJRTVcb3eSuGYEfBWiPRcT",
+   "sealTx": "65TWvyWoAGnJw5gYVze3FpZmeraLHaYJRBL88emoc5ingKXiPWbcY9JhoTMuhibE5RUko21A5aEHN255joJcK8yy",
+   "payoutTx": "3Sj3vQurrLPEtb9uLhjLXkrRsS5dpxY1Lf9VuQNDKnKL7UPBYmu3kb6VozgifW8q2hKtpbf3wUpfmWhSCCAsimsW",
+   "automaticPayout": true,
+   "drawers": [
+    14,
+    11,
+    4,
+    8,
+    15,
+    12
+   ],
+   "exits": [
+    null,
+    37.25,
+    22.43,
+    24.09,
+    40.42,
+    36.85
+   ],
+   "shut": 40.42,
+   "statements": [
+    0,
+    0,
+    0,
+    0,
+    2,
+    2,
+    2,
+    4
+   ],
+   "duePerSeat": [
+    0,
+    164.36,
+    21.6,
+    28.75,
+    227.88,
+    157.41
+   ],
+   "paidToHumans": [
+    0
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 1408,
+   "dealMs": 764,
+   "withdrawals": [],
+   "shutToPaidMs": 3337,
+   "vrfMs": 510
+  },
+  {
+   "table": "82823818766461",
+   "at": "2026-12-21T22:33:47.000Z",
+   "humans": 1,
+   "stakeTx": "ri9CSNS5hYv4ris1UjDbMGpFfXQhAzLceCT476tvf6NCwnt3P52gAF3CzC2xJhR1TTgZw9gocxxxZSg9o1wTYHb",
+   "sealTx": "2gUaVnZw27CBsoQD8Aw8dzXY4fCDz2qUnHe3Gi9gpMbb79KTNY7YpUuUvEZeH81DeyNoE6xcFSj3vbCpbfvUcnq5",
+   "payoutTx": "5yrK1PYoEigg14gaLzyAD93pj15tp47679H53izncNDLTNZdEPUogEzGFjCC3Bh7Wp2vt51mWw2bFsa4FL6bWksb",
+   "automaticPayout": true,
+   "drawers": [
+    12,
+    8,
+    0,
+    17,
+    2,
+    2
+   ],
+   "exits": [
+    null,
+    25.93,
+    null,
+    null,
+    28.22,
+    21.42
+   ],
+   "shut": 28.22,
+   "statements": [
+    0,
+    0,
+    0,
+    0,
+    1
+   ],
+   "duePerSeat": [
+    0,
+    209.16,
+    0,
+    0,
+    293.44,
+    97.4
+   ],
+   "paidToHumans": [
+    0
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 1073,
+   "dealMs": 742,
+   "withdrawals": [],
+   "shutToPaidMs": 3411,
+   "vrfMs": 510
+  },
+  {
+   "table": "112795570028289",
+   "at": "2026-12-21T22:33:48.000Z",
+   "humans": 2,
+   "stakeTx": "216CJg8mcPqa6WF68kDJBozJ1aZhzSZfU8812XWqMYEhA8R4iH6cKRpTAU3AkpRrgyyrhQvb7ZTY1Uf9WSDfzCTN",
+   "sealTx": "dNiekptWgzwJJYS5RegqN5uKKEPDKoCXKfcDqCWzvs1qaXEZ4YLfLjhDDshdA8Pts3tTvHPiVNWyGipHjqZ3kF1",
+   "payoutTx": "1PTvS5ZJD9nfvGTFGgoQLFDVs7o2ZzVviZYBKYYfGfUgPdwPXKuhNseFXrdaougaC4KF8gjNKvbQgj2vFhRUsAw",
+   "automaticPayout": true,
+   "drawers": [
+    0,
+    12,
+    8,
+    1,
+    2,
+    18
+   ],
+   "exits": [
+    18.98,
+    null,
+    null,
+    20.72,
+    12.49,
+    null
+   ],
+   "shut": 26,
+   "statements": [
+    0,
+    0,
+    1,
+    2,
+    3
+   ],
+   "duePerSeat": [
+    230.07,
+    0,
+    0,
+    326.79,
+    43.14,
+    0
+   ],
+   "paidToHumans": [
+    230.07,
+    0
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 3586,
+   "dealMs": 741,
+   "withdrawals": [
+    {
+     "ms": 495,
+     "slots": 28
+    }
+   ],
+   "shutToPaidMs": 2976,
+   "vrfMs": 510
+  },
+  {
+   "table": "12257553828353",
+   "at": "2026-12-21T22:33:56.000Z",
+   "humans": 1,
+   "stakeTx": "2fLM9rmyxmmZhRofmRvxRzYN9AuES5e5qiLgDTT7DiUSi8RtVUpjGihc5iPPfWKBLqWVcioSzz9s3yaggk5WancC",
+   "sealTx": "3EzF9Ajj5ukye9uRhyWtfQimek1wxwUvzszjHMNNb8984kSwNF92t1VgmoeR92AJF45LU5u1TSzXaYjMk3bVxXn6",
+   "payoutTx": "2hYvTuxVFq9Z6jJfiqCY6TLyWC5WVnFC62jJHNcdGbtCa8NXw5NKBSP2qqXBYSj2LXsF2oSbrZCvKo5zEBEZDgRV",
+   "automaticPayout": true,
+   "drawers": [
+    9,
+    16,
+    10,
+    11,
+    14,
+    13
+   ],
+   "exits": [
+    40.89,
+    43.25,
+    41.12,
+    34.85,
+    45.45,
+    35.5
+   ],
+   "shut": 45.45,
+   "statements": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    2,
+    5
+   ],
+   "duePerSeat": [
+    101.75,
+    127.36,
+    104.06,
+    53.69,
+    155.34,
+    57.8
+   ],
+   "paidToHumans": [
+    101.75
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 1110,
+   "dealMs": 758,
+   "withdrawals": [
+    {
+     "ms": 483,
+     "slots": 27
+    }
+   ],
+   "shutToPaidMs": 3354,
+   "vrfMs": 510
+  },
+  {
+   "table": "154817496640034",
+   "at": "2026-12-21T22:34:13.000Z",
+   "humans": 2,
+   "stakeTx": "4a2f6rXXsqe6K4B7hq9Hkq3pdEP2UE88iHJjHXMnm4J1HQeSjtNHvmU7hz8XiZ8KspSrKr3hzQxH3TkhQeVHNUCy",
+   "sealTx": "38bRfUFVGPecqkw3DRXZKo9G3sKVQsEdmrwyA3z4LqHiCWrk9yQ2KzFyF5fGd8KrgKHYatgngG6rmXBPXmxpdmyz",
+   "payoutTx": "2Tc7NhTqjnfLKDXYJjwD3zpWGywXkTdciRB4m9NiP6JTRntCWD6BYw62BCFvs4MVZyiXkkLo4LZXztizFKYNUJQD",
+   "automaticPayout": true,
+   "drawers": [
+    1,
+    19,
+    3,
+    5,
+    6,
+    3
+   ],
+   "exits": [
+    18.1,
+    null,
+    25.57,
+    null,
+    null,
+    20.94
+   ],
+   "shut": 25.57,
+   "statements": [
+    0,
+    0,
+    0,
+    1,
+    2
+   ],
+   "duePerSeat": [
+    88.56,
+    0,
+    352.78,
+    0,
+    0,
+    158.66
+   ],
+   "paidToHumans": [
+    88.56,
+    0
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 3435,
+   "dealMs": 1357,
+   "withdrawals": [
+    {
+     "ms": 485,
+     "slots": 26
+    }
+   ],
+   "shutToPaidMs": 3315,
+   "vrfMs": 510
+  },
+  {
+   "table": "21744415166955",
+   "at": "2026-12-21T22:34:27.000Z",
+   "humans": 1,
+   "stakeTx": "2bTswFnmoxtuBg81YcQmP1DyaMaRUyBig4Ggt5Gx3d3CN235hydemafs7eYAdk2xMo4SxCmr55zoQ3NFjn8KqSQC",
+   "sealTx": "39PRy4Wv3YkuGYDURekxGSXtBoQ7BWCtkUqACSjLK3CnNNuzpiPjJPkSrEv8nrjpBa4wQ6WwBqarkRfCpPpoPaWV",
+   "payoutTx": "2yQbQQD2Rb1FyfrSMyQGQVRhkzukcyH5YMwjCL8cekNXxk5ddKNxo6SYNiCTXGHYmaGoXuKo8bBihRTYyZ33wMid",
+   "automaticPayout": true,
+   "drawers": [
+    13,
+    2,
+    1,
+    8,
+    16,
+    2
+   ],
+   "exits": [
+    30.78,
+    22.26,
+    30.91,
+    null,
+    null,
+    null
+   ],
+   "shut": 30.91,
+   "statements": [
+    0,
+    0,
+    0,
+    0,
+    1,
+    1
+   ],
+   "duePerSeat": [
+    261.94,
+    71.65,
+    266.41,
+    0,
+    0,
+    0
+   ],
+   "paidToHumans": [
+    261.94
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 1404,
+   "dealMs": 736,
+   "withdrawals": [
+    {
+     "ms": 487,
+     "slots": 27
+    }
+   ],
+   "shutToPaidMs": 3260,
+   "vrfMs": 510
+  },
+  {
+   "table": "244921806661189",
+   "at": "2026-12-21T22:34:28.000Z",
+   "humans": 1,
+   "stakeTx": "51RNAJPV5y9DLFo7jqaSbsBViXznnnQJaygjuM8RxYVSEZJ4y4wKFecTK1s8UCbHLcEysCdo4xzG52bJZUhbFgix",
+   "sealTx": "dhzXBWKjFL5Eanv2ar6za9xEktjkAKy9XkCRb6N6NVMDMDf7b6svfZBCY6XVpZjCJCEhCDsNLP5nWsoHJvPkB1p",
+   "payoutTx": "3NiGAncEp6GCQZRUjyEMn4uATALjhC1nbaJyCp5rUMADpNWavpKc3k9orLS48Vv8MnJdR94PfyYFUPZxREbdFZGx",
+   "automaticPayout": true,
+   "drawers": [
+    0,
+    2,
+    20,
+    16,
+    8,
+    9
+   ],
+   "exits": [
+    21.7,
+    25.96,
+    null,
+    null,
+    30.36,
+    25.74
+   ],
+   "shut": 35,
+   "statements": [
+    0,
+    0,
+    0,
+    0,
+    1,
+    3
+   ],
+   "duePerSeat": [
+    67.72,
+    138.71,
+    0,
+    0,
+    259.5,
+    134.07
+   ],
+   "paidToHumans": [
+    67.72
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 797,
+   "dealMs": 718,
+   "withdrawals": [
+    {
+     "ms": 468,
+     "slots": 25
+    }
+   ],
+   "shutToPaidMs": 3641,
+   "vrfMs": 510
+  },
+  {
+   "table": "223006597432575",
+   "at": "2026-12-21T22:34:34.000Z",
+   "humans": 1,
+   "stakeTx": "26fJvDQiJ4S4YwEwn186oVPCUCvZ4eaGoyD33iZGbZT6TYwXg2ZfvfUnoj5XRpvjVESjkDeM4FgbsNnCAV5eEKPp",
+   "sealTx": "3pqGHatyrtMwMRYQpbJg7iieZDk4jtVDT2XsgjK9ENL4M93VGMMFo5hbh8YvQTVnfdHaZobMRpcCaFRVtazaY6gz",
+   "payoutTx": "58g2bfDeq1pi7jd22xwg8zNvt23Q7TYtRE13gb16X1ARRxwL1oxmfVc85CJJvkPYMHCBi4xEQ2vYSJi4F3W2NTdy",
+   "automaticPayout": true,
+   "drawers": [
+    17,
+    12,
+    5,
+    3,
+    20,
+    13
+   ],
+   "exits": [
+    28.85,
+    47.29,
+    31,
+    21.34,
+    null,
+    47.39
+   ],
+   "shut": 47.39,
+   "statements": [
+    0,
+    0,
+    0,
+    0,
+    1,
+    2,
+    3,
+    3,
+    3
+   ],
+   "duePerSeat": [
+    35.02,
+    252.83,
+    46.68,
+    10.48,
+    0,
+    254.99
+   ],
+   "paidToHumans": [
+    35.02
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 998,
+   "dealMs": 710,
+   "withdrawals": [
+    {
+     "ms": 962,
+     "slots": 27
+    }
+   ],
+   "shutToPaidMs": 3049,
+   "vrfMs": 510
+  },
+  {
+   "table": "194441485370335",
+   "at": "2026-12-21T22:34:37.000Z",
+   "humans": 3,
+   "stakeTx": "3LbeppVfJj4fvZMinvyoDB4vGEtgKEjLmrFfW4Mw8KGciTEUcD1Jkqa7fkm8VJWdUeDrTNHtVvvNvhCVfJTXAgtu",
+   "sealTx": "2ZCGitirAmYDwtz2cbTAiTXGzUtb8nTjgnzMtypNUkCaEKWszp1V5uqUj6cLDdnVUPmjy5CqLJVuugrcXU5na4iL",
+   "payoutTx": "3ijig3XHnXijrFoJ1ahdPJyqWgwBjQPQiWsTs6VopZkM8kH6aZp3cx55LZt6pXbW9EXGJAw2XVc3upH48cabaB7R",
+   "automaticPayout": true,
+   "drawers": [
+    0,
+    18,
+    4,
+    16,
+    11,
+    4
+   ],
+   "exits": [
+    19.89,
+    null,
+    null,
+    null,
+    31.01,
+    33.3
+   ],
+   "shut": 38,
+   "statements": [
+    0,
+    0,
+    0,
+    1,
+    1,
+    1,
+    3
+   ],
+   "duePerSeat": [
+    40.63,
+    0,
+    0,
+    0,
+    240.09,
+    319.28
+   ],
+   "paidToHumans": [
+    40.63,
+    0,
+    0
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 4165,
+   "dealMs": 729,
+   "withdrawals": [
+    {
+     "ms": 478,
+     "slots": 26
+    }
+   ],
+   "shutToPaidMs": 3278,
+   "vrfMs": 510
+  },
+  {
+   "table": "267121721157544",
+   "at": "2026-12-21T22:34:40.000Z",
+   "humans": 1,
+   "stakeTx": "52bBEjRudijGzuGQNfJbKt59DtWsDjYoRS8AqF44LSp6HwF71aRoYCepyiMgEU54xUtijJ6abd3rZdPrikGnt6kr",
+   "sealTx": "epZDgj8vXyWQJZhc6KuWC8VYK1ksiw7eYWuGP3XNhNzqbHKan8GgPrjwnLzU6iWmRpWW8UdxW4HwNe49yKdi5ek",
+   "payoutTx": "4CQC9mHCUwpMsSxbHdQAVeamEeNUwTfzKZ9yc3VQxoKhdTUr7jt72TPaHP6xadbohwMRus33csdTZkXjA8ceWget",
+   "automaticPayout": true,
+   "drawers": [
+    20,
+    13,
+    9,
+    4,
+    18,
+    10
+   ],
+   "exits": [
+    24.65,
+    37.14,
+    31.06,
+    30.9,
+    42.33,
+    35.61
+   ],
+   "shut": 42.33,
+   "statements": [
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    3,
+    5
+   ],
+   "duePerSeat": [
+    24.79,
+    127.79,
+    62.51,
+    61.23,
+    215.68,
+    108
+   ],
+   "paidToHumans": [
+    24.79
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 1017,
+   "dealMs": 737,
+   "withdrawals": [
+    {
+     "ms": 477,
+     "slots": 26
+    }
+   ],
+   "shutToPaidMs": 4314,
+   "vrfMs": 510
+  },
+  {
+   "table": "216598943906050",
+   "at": "2026-12-21T22:34:42.000Z",
+   "humans": 1,
+   "stakeTx": "34vZE5BQH1wcuFfS7Ga7o3aZsmTqjGJvuDEcJ3CFJ3o5dYJDwakKbbADbGtjC9n9Rw7uYZPd3RTPyco9Usqbw5uR",
+   "sealTx": "3jgYrRUrBkZfUQqBYjbymodWTXKVk2rSaKe5k5FhZpxeZJ7CoJPwakUkH43uWGihwJw5UCnaAYPoCvejFY6owmMb",
+   "payoutTx": "4VfNkJCbn3CYr34ccuCiJfByUoaDkwPSevHyUx6eNGnhjWTXeysd9c2fhXvq9N3phPHPRKS2BjDANPgBS9tdeFRu",
+   "automaticPayout": true,
+   "drawers": [
+    16,
+    16,
+    20,
+    4,
+    6,
+    19
+   ],
+   "exits": [
+    null,
+    40.3,
+    39.1,
+    28.11,
+    19.23,
+    40.8
+   ],
+   "shut": 56,
+   "statements": [
+    0,
+    0,
+    0,
+    1,
+    1,
+    2,
+    2,
+    3,
+    5,
+    5,
+    5
+   ],
+   "duePerSeat": [
+    0,
+    186.03,
+    164.84,
+    44.03,
+    9.64,
+    195.46
+   ],
+   "paidToHumans": [
+    0
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 1086,
+   "dealMs": 737,
+   "withdrawals": [],
+   "shutToPaidMs": 3800,
+   "vrfMs": 510
+  },
+  {
+   "table": "211427075700714",
+   "at": "2026-12-21T22:34:48.000Z",
+   "humans": 1,
+   "stakeTx": "2q1J2EdFAipTh4s6uUKwiJ8BSY5gUdCcHXFfeT2SRVKWdspA2GTVMTRPwJ92yVYggxvRjRmg2ajt4dLxNMDPrihr",
+   "sealTx": "3Vu4PMYCHRsdzTG2CkPmcXgpdYdM7dHDpi98sbhZCd7cUMTCdArpCbr94aP13eat9gFAVkgH9QuMyKNgCbXX2rdy",
+   "payoutTx": "BPAcnix2SYxN8cT88nfoeUAQViBbFET4GNPT71tj8ebr5CayJsYMpaS2UdmaYYikjGSWEbFx6552Q4R2b4wu7fv",
+   "automaticPayout": true,
+   "drawers": [
+    3,
+    3,
+    19,
+    20,
+    5,
+    8
+   ],
+   "exits": [
+    null,
+    24.21,
+    42.02,
+    null,
+    28.81,
+    30.57
+   ],
+   "shut": 42.02,
+   "statements": [
+    0,
+    0,
+    0,
+    0,
+    1,
+    2,
+    3,
+    3
+   ],
+   "duePerSeat": [
+    0,
+    41.03,
+    372.38,
+    0,
+    82.28,
+    104.31
+   ],
+   "paidToHumans": [
+    0
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 800,
+   "dealMs": 722,
+   "withdrawals": [],
+   "shutToPaidMs": 3456,
+   "vrfMs": 510
+  },
+  {
+   "table": "166812151770108",
+   "at": "2026-12-21T22:34:52.000Z",
+   "humans": 2,
+   "stakeTx": "2v17WiZbhwfHNer8BnLDtFei9tVAKpYwE5ALwqRpv76wrMysbuai2iWfwSWwZDMzYzCmoLtSa85BHkNDgzkoKrX1",
+   "sealTx": "4g9X5JNueq2vGdXWDgT7YhoijiDDRTdqxeqUp8LxMGzHt8iCpibJuruz2g24RU3n5dP9q5dHao9CF6KdjK7txh2Y",
+   "payoutTx": "3bH8q6gjKqkrSZDYA5VC9F4xNxymsCHxjatz9GjXo15qP8kzg273QNhFwyo59b2xcfVCLAngDzFGA1XDc4UUaCxA",
+   "automaticPayout": true,
+   "drawers": [
+    7,
+    11,
+    4,
+    8,
+    1,
+    19
+   ],
+   "exits": [
+    16.38,
+    26.71,
+    24.72,
+    25.4,
+    20.84,
+    null
+   ],
+   "shut": 26.71,
+   "statements": [
+    0,
+    0,
+    0,
+    1,
+    3
+   ],
+   "duePerSeat": [
+    27.7,
+    195.87,
+    143.69,
+    160.16,
+    72.58,
+    0
+   ],
+   "paidToHumans": [
+    27.7,
+    195.87
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 2943,
+   "dealMs": 1156,
+   "withdrawals": [
+    {
+     "ms": 472,
+     "slots": 25
+    },
+    {
+     "ms": 503,
+     "slots": 29
+    }
+   ],
+   "shutToPaidMs": 3619,
+   "vrfMs": 510
+  },
+  {
+   "table": "244609281125571",
+   "at": "2026-12-21T22:35:13.000Z",
+   "humans": 1,
+   "stakeTx": "36bKS3rBN3G28TSnCumB9do9SCH2eQDEk2YddZ8uwyxgFsPiWirFzNL5ZBbnpbKyrrTgWZkpiJGK1LcE6ot2eW6K",
+   "sealTx": "5mewEMQcPp6gfEXj26ZJA4DKPsHYWG4jjMozuac3p9Pgtoxe4diq89sov3xCYKwPTdDNbU7oXJTtrxrYhPp5ukts",
+   "payoutTx": "3Lw9nyDDYJZhUX3sgMV9xMzWQkaY21LZgmeXAhMPm2vik4GTu79oMqAx7nruRco1arh3e4g3ch8zcSUpKYyVoSfr",
+   "automaticPayout": true,
+   "drawers": [
+    19,
+    16,
+    12,
+    6,
+    11,
+    1
+   ],
+   "exits": [
+    16.8,
+    35.9,
+    31.26,
+    20.89,
+    25.38,
+    17.67
+   ],
+   "shut": 35.9,
+   "statements": [
+    0,
+    0,
+    0,
+    2,
+    3,
+    4,
+    5
+   ],
+   "duePerSeat": [
+    14.06,
+    293.28,
+    168.58,
+    33.62,
+    73.25,
+    17.21
+   ],
+   "paidToHumans": [
+    14.06
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 789,
+   "dealMs": 730,
+   "withdrawals": [
+    {
+     "ms": 480,
+     "slots": 26
+    }
+   ],
+   "shutToPaidMs": 3620,
+   "vrfMs": 510
+  },
+  {
+   "table": "2343003751925",
+   "at": "2026-12-21T22:35:13.000Z",
+   "humans": 1,
+   "stakeTx": "41pj3XQLGmgvKqao8Q62Db6rUaGqvBKN3uxmjcPMiAY6PyFrf1EKPsnVZwj67EiejjHmjKFiDsmYXEcyXNF7BnyU",
+   "sealTx": "5ErsbZwSWvW63HYqd9dwUpmEGEyygURCZzJ52p5nSLXTNnH7cGdqFwrd5ELB79VvGuz9v3bfB57CupCQkuoVQksH",
+   "payoutTx": "3U8U4eyCei5BNVxYTeosD3v6bfj9ELfkBbco7ynXSTMvfLHNnAJ1tm2EBCiuPzJcASGCSKGa27qy9aLe29y9RwtV",
+   "automaticPayout": true,
+   "drawers": [
+    3,
+    6,
+    3,
+    6,
+    19,
+    0
+   ],
+   "exits": [
+    null,
+    17.07,
+    null,
+    20.65,
+    null,
+    20.28
+   ],
+   "shut": 22,
+   "statements": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "duePerSeat": [
+    0,
+    116.87,
+    0,
+    250.3,
+    0,
+    232.83
+   ],
+   "paidToHumans": [
+    0
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 1024,
+   "dealMs": 718,
+   "withdrawals": [],
+   "shutToPaidMs": 3392,
+   "vrfMs": 510
+  },
+  {
+   "table": "113098230195995",
+   "at": "2026-12-21T22:35:15.000Z",
+   "humans": 1,
+   "stakeTx": "2H4Lt5F9ux13k2DYGPsKx8KNLEteTcpA59cQE3VaUadYWBzY1jQSo5nrwoeR5WdQvapXJBKUSKJDhVNGex5UAajG",
+   "sealTx": "2LqUnKjnG1qbXpCqPHBoUjzhaU45W9vSMMy4eccSA6GZFUTa5dN7c6bWmibHbnzwEQfrhejM5HJ2Pd4BERXMQWuF",
+   "payoutTx": "5nb8aB41EobrqpDQ47Z9cRP9kp6CxP3yGuNGL5qk1h71Eg7GgkdvHTFX2iwBaeVqQ2YiugboQrjufHzstXffZvGF",
+   "automaticPayout": true,
+   "drawers": [
+    14,
+    10,
+    10,
+    4,
+    9,
+    10
+   ],
+   "exits": [
+    null,
+    30.81,
+    22.16,
+    25.55,
+    29.15,
+    30.61
+   ],
+   "shut": 32,
+   "statements": [
+    0,
+    0,
+    0,
+    0,
+    1,
+    3
+   ],
+   "duePerSeat": [
+    0,
+    170.66,
+    45.66,
+    80.7,
+    136.73,
+    166.25
+   ],
+   "paidToHumans": [
+    0
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 1004,
+   "dealMs": 711,
+   "withdrawals": [],
+   "shutToPaidMs": 3388,
+   "vrfMs": 510
+  },
+  {
+   "table": "254858855458132",
+   "at": "2026-12-21T22:35:17.000Z",
+   "humans": 1,
+   "stakeTx": "5GRtUakZcEjAC5KT88RmZiYLfQzqnufREGF58XhtTtk8GJTpJehLvrdZYwhU7bXWUs5qszP4wfe8zVh6t8aaNUqa",
+   "sealTx": "3MJ2YhEii3RtmFuSmgEhWszXL5Q3tffGJ2CESF2DyAykxW3dJ4Uopkn7kAzkhsV7185GAaHjuSuW7MkehqgDsSaM",
+   "payoutTx": "2RzrxVP8Y7wrNkAkzzLv1jy9zNEFx1EqqgovHxNynYWMp6Ht24oPttTmn6RyXKDSkEH4bthGA11hVseRSdxLhn7D",
+   "automaticPayout": true,
+   "drawers": [
+    1,
+    19,
+    2,
+    5,
+    6,
+    0
+   ],
+   "exits": [
+    null,
+    null,
+    null,
+    16.1,
+    null,
+    null
+   ],
+   "shut": 28,
+   "statements": [
+    0,
+    0,
+    0,
+    1,
+    1
+   ],
+   "duePerSeat": [
+    0,
+    0,
+    0,
+    600,
+    0,
+    0
+   ],
+   "paidToHumans": [
+    0
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 1333,
+   "dealMs": 715,
+   "withdrawals": [],
+   "shutToPaidMs": 3742,
+   "vrfMs": 510
+  },
+  {
+   "table": "24720810726800",
+   "at": "2026-12-21T22:35:19.000Z",
+   "humans": 1,
+   "stakeTx": "G2QdcgBwLh7Nw1LmL4vCdbM6WcaMMzDobaK3arnxTte2kVzfMb9SdrfPaE1Cft3xASEai3nCLuXdiak9o36A1ep",
+   "sealTx": "3E3Gvz9b71kx8RCwhzHkkWv5NgBScGjxqr4b8JqrdA2wBVyKrn4wzLTRVZgUhrvBkxKkXEQzTSiVqw1aN5UMRudk",
+   "payoutTx": "5soBk9hqtKqCsQUz5R5uToQBtSfaHP4fzD6xf3b3gjSPnGpH4mT47H6nyPiKuBy5baQRu76aeKv85tsskh9AN2eh",
+   "automaticPayout": true,
+   "drawers": [
+    15,
+    4,
+    8,
+    15,
+    6,
+    20
+   ],
+   "exits": [
+    28.07,
+    28.05,
+    23.71,
+    null,
+    31.11,
+    40.25
+   ],
+   "shut": 43,
+   "statements": [
+    0,
+    0,
+    0,
+    0,
+    1,
+    3,
+    4,
+    4
+   ],
+   "duePerSeat": [
+    72.79,
+    72.58,
+    37.05,
+    0,
+    109.82,
+    307.76
+   ],
+   "paidToHumans": [
+    72.79
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 809,
+   "dealMs": 733,
+   "withdrawals": [
+    {
+     "ms": 483,
+     "slots": 27
+    }
+   ],
+   "shutToPaidMs": 3144,
+   "vrfMs": 510
+  },
+  {
+   "table": "56157859262564",
+   "at": "2026-12-21T22:35:27.000Z",
+   "humans": 1,
+   "stakeTx": "5SQXWiSXByfVnSxcR38hFCKhj4wMexcCwNNAPS8u9JqheH3JRdJP5DScdnhP5FHc6CwCvmMqZcjnJvoJXKqMvk9h",
+   "sealTx": "4hakWuCgpzGnozzLprs8iFGXpzoBuo9QfRqPVaaJiC7289vd1PgeJQ5udakdPH7S9rT7yVupuXFKyDkeUhAj9hLM",
+   "payoutTx": "2akkMxP5uoAcFE6AGbdUdAJbVfyLM2rrF3ozP3Hsyoob1ibYrTvFdjr4AEV2KuL7TVdTaSUBsc8QfpK7DQb3vvYY",
+   "automaticPayout": true,
+   "drawers": [
+    0,
+    11,
+    7,
+    16,
+    0,
+    8
+   ],
+   "exits": [
+    27.63,
+    null,
+    null,
+    null,
+    18.91,
+    29.87
+   ],
+   "shut": 29.87,
+   "statements": [
+    0,
+    0,
+    0,
+    1,
+    1
+   ],
+   "duePerSeat": [
+    232.08,
+    0,
+    0,
+    0,
+    50.91,
+    317.01
+   ],
+   "paidToHumans": [
+    232.08
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 1255,
+   "dealMs": 731,
+   "withdrawals": [
+    {
+     "ms": 483,
+     "slots": 27
+    }
+   ],
+   "shutToPaidMs": 3115,
+   "vrfMs": 510
+  },
+  {
+   "table": "200762919710780",
+   "at": "2026-12-21T22:35:44.000Z",
+   "humans": 2,
+   "stakeTx": "7JuyQ13cD3WMkUDDMDyzfdEN6sHetLEHXUcqXLZbymNfb4rcLoLcttrvi8yCk7sisiSZ6hYnvXD3mLjJNCakw9x",
+   "sealTx": "2cpiJphEcTLzHSR1Riuujk8dHvDBkGmoqc1AzV8xKCvFzoLWqjGTrSqJa5qBo1Ms2n9drWteEs4YT2nEFWyW2WD9",
+   "payoutTx": "3tfWx4rgXXmArhXCPEmrcgJHQrLPAJrrRRvib3BebvFcHEoFYTN2ukYLs1rF7jVNu9dicXQJ1gaJhPgGeSYwCXxg",
+   "automaticPayout": true,
+   "drawers": [
+    17,
+    7,
+    3,
+    20,
+    18,
+    7
+   ],
+   "exits": [
+    32.87,
+    32.86,
+    21.71,
+    40.88,
+    39.08,
+    25.94
+   ],
+   "shut": 40.88,
+   "statements": [
+    0,
+    0,
+    0,
+    0,
+    1,
+    2,
+    4,
+    5
+   ],
+   "duePerSeat": [
+    86.11,
+    86,
+    16.38,
+    206.05,
+    172.06,
+    33.4
+   ],
+   "paidToHumans": [
+    86.11,
+    86
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 3027,
+   "dealMs": 738,
+   "withdrawals": [
+    {
+     "ms": 487,
+     "slots": 28
+    },
+    {
+     "ms": 1130,
+     "slots": 27
+    }
+   ],
+   "shutToPaidMs": 3600,
+   "vrfMs": 510
+  },
+  {
+   "table": "52990213922530",
+   "at": "2026-12-21T22:35:53.000Z",
+   "humans": 1,
+   "stakeTx": "4mqcRPEcuA6LWesCw56JDpud5xt25pNxUhr1n89qxunWNcX7JtXNXcjEfx1KJqtnotLrPXEh71Q5YXoLgCkj4MEF",
+   "sealTx": "4WyWtQ11s7WhbPc9KPfqBSDemLssTsaFRNdqwnYMSeqMMdxsLGpz9mgCxromPX7vBLrfm1MVyotiajc44Wd1JV6H",
+   "payoutTx": "AS78gK27aSe184wYozZ7hPEA78G8YxCvSmX738zCY2qymBEHBLAF4RMs4xk5PMCpuyJ4cJ1LESTNFFSrrC6ULhY",
+   "automaticPayout": true,
+   "drawers": [
+    19,
+    6,
+    20,
+    10,
+    17,
+    20
+   ],
+   "exits": [
+    null,
+    36.41,
+    45.84,
+    43.9,
+    50.04,
+    43.38
+   ],
+   "shut": 67,
+   "statements": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    3,
+    4,
+    5,
+    5,
+    5
+   ],
+   "duePerSeat": [
+    0,
+    53.53,
+    134.49,
+    113.13,
+    190.99,
+    107.86
+   ],
+   "paidToHumans": [
+    0
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 1003,
+   "dealMs": 1210,
+   "withdrawals": [],
+   "shutToPaidMs": 3701,
+   "vrfMs": 510
+  },
+  {
+   "table": "103653104358432",
+   "at": "2026-12-21T22:36:03.000Z",
+   "humans": 1,
+   "stakeTx": "H2T3j4fq6TJRP8tHyAN1dTGMVDFzLuULxNid4NyhRkM6j7knJfTiXtzDXwkiYx17H7kEtraHeoiwHVgR372j5CT",
+   "sealTx": "52h7AarYPpHJtkeLS4BSDBRdsjmmMU8LDMoWcabL9io7vTzfgUs2RW2htTnDxBUsRs9tzpAgsZqyjd8gqqx1cRkF",
+   "payoutTx": "5Pm5Qv16krUmAa5Q8ArHBTS8XphfbNMWC5dnFSMX8yG8DaDSod4t6uCL5pJGpeKVhrhsLbLbAvaxtNKrRrxZguEJ",
+   "automaticPayout": true,
+   "drawers": [
+    8,
+    19,
+    17,
+    3,
+    1,
+    9
+   ],
+   "exits": [
+    null,
+    null,
+    39.83,
+    18.9,
+    34.22,
+    36.86
+   ],
+   "shut": 39.83,
+   "statements": [
+    0,
+    0,
+    0,
+    1,
+    1,
+    1,
+    2
+   ],
+   "duePerSeat": [
+    0,
+    0,
+    257.63,
+    13.06,
+    140.36,
+    188.95
+   ],
+   "paidToHumans": [
+    0
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 990,
+   "dealMs": 738,
+   "withdrawals": [],
+   "shutToPaidMs": 3193,
+   "vrfMs": 510
+  },
+  {
+   "table": "275558058935445",
+   "at": "2026-12-21T22:36:04.000Z",
+   "humans": 1,
+   "stakeTx": "663tKxc7j4nRTjcDuQoeQnZnn4zogBEzkC7pRLX9uV9YteC555apQthbENSmkAdwxofAHUcx363Mdr77mEAhhbCY",
+   "sealTx": "jNayaxVRGKNuujkWySL2M43ccb1JvD5JRbtz8M946eAnGaw911nb9B9meywRuctM3JcRRu1nSdTvrFPJuZ25qmU",
+   "payoutTx": "23PAAFeSv8tUyUjfk4LxAS5iYheTpL9uWrmmDSb4ghC67TWot6McKEPfXdy9s4xGVbP3po8TWwkURYbPdVjsCQMt",
+   "automaticPayout": true,
+   "drawers": [
+    6,
+    8,
+    15,
+    20,
+    17,
+    1
+   ],
+   "exits": [
+    35.44,
+    31.08,
+    36.41,
+    39.47,
+    40.89,
+    27.63
+   ],
+   "shut": 40.89,
+   "statements": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    2,
+    5
+   ],
+   "duePerSeat": [
+    93.96,
+    55.57,
+    104.67,
+    144.55,
+    166.54,
+    34.71
+   ],
+   "paidToHumans": [
+    93.96
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 1438,
+   "dealMs": 758,
+   "withdrawals": [
+    {
+     "ms": 481,
+     "slots": 27
+    }
+   ],
+   "shutToPaidMs": 2744,
+   "vrfMs": 510
+  },
+  {
+   "table": "128422602878543",
+   "at": "2026-12-21T22:36:06.000Z",
+   "humans": 1,
+   "stakeTx": "5Qugja8kkmYuWD7hRCNiy6rTDhFiteaSUrt5YCzsFLfjaooEqZZCVrNrJDiH2Js2QS3L62hyTfJv3gWrN1rozZ8J",
+   "sealTx": "5GMRqyhrp2iTUr2aTUkHrTGfkTR9QCTiywkQTgZMukMnSy8Zqz4zk6Lioenwzc1n3zzDNYBUkdbLhAffUg3FzbNz",
+   "payoutTx": "5VWjzCBcjConbFvpFu1zCSSPyjNPBQJ262BnPs1SrXMDXX2JD2pkNEoxfkcAq7RU6JHTVAhB5Y33dhad1UR9YWSx",
+   "automaticPayout": true,
+   "drawers": [
+    13,
+    15,
+    14,
+    11,
+    19,
+    13
+   ],
+   "exits": [
+    24.69,
+    41.68,
+    31.06,
+    25.57,
+    30.25,
+    35.77
+   ],
+   "shut": 41.68,
+   "statements": [
+    0,
+    0,
+    0,
+    0,
+    1,
+    2,
+    4,
+    5
+   ],
+   "duePerSeat": [
+    30.87,
+    250.75,
+    77.31,
+    35.51,
+    69.56,
+    136
+   ],
+   "paidToHumans": [
+    30.87
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 1226,
+   "dealMs": 739,
+   "withdrawals": [
+    {
+     "ms": 477,
+     "slots": 26
+    }
+   ],
+   "shutToPaidMs": 3474,
+   "vrfMs": 510
+  },
+  {
+   "table": "136632096497064",
+   "at": "2026-12-21T22:36:12.000Z",
+   "humans": 3,
+   "stakeTx": "2FnDjF4KfSnd1x7Mp9YowZsvr2iQN9UqjgKcDj37Q3f4g9YJMR6eLa3co2HmBsaCuKxfd89tZZxZnnhecjMyXUs",
+   "sealTx": "5QC9USRGNCRm4wyYBgThNugXE7gBdMKJ1PrpxvLzGoRqadfrjwM2uSohiybqXgRHxfvK3iVyojgkL4PVyjdRnwNe",
+   "payoutTx": "22BAkSPBnF3CTjHvFRx6QZEciydRzYZzqHzYFS8L1TuVg2YMVNjnFirz3kpExwCuBZfTigXKna8mXK6DHhSGbmz8",
+   "automaticPayout": true,
+   "drawers": [
+    18,
+    7,
+    9,
+    13,
+    16,
+    4
+   ],
+   "exits": [
+    34.65,
+    18.82,
+    24.54,
+    30.31,
+    null,
+    25.24
+   ],
+   "shut": 42,
+   "statements": [
+    0,
+    0,
+    0,
+    1,
+    2,
+    3,
+    5,
+    5
+   ],
+   "duePerSeat": [
+    272.05,
+    23.67,
+    68.43,
+    159.27,
+    0,
+    76.58
+   ],
+   "paidToHumans": [
+    272.05,
+    23.67,
+    68.43
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 3826,
+   "dealMs": 723,
+   "withdrawals": [
+    {
+     "ms": 477,
+     "slots": 27
+    },
+    {
+     "ms": 498,
+     "slots": 28
+    },
+    {
+     "ms": 489,
+     "slots": 28
+    }
+   ],
+   "shutToPaidMs": 3719,
+   "vrfMs": 510
+  },
+  {
+   "table": "212776547687324",
+   "at": "2026-12-21T22:36:13.000Z",
+   "humans": 1,
+   "stakeTx": "32p43V79FzaKHcHMT2WWhZ3q7JWaP8uZWcHhMd8J7UUdioB7oi6TLCD82M2TSEpff4rz88yfCN7UjHUnnNQjDGry",
+   "sealTx": "DuTS9sXvuv3hAytqcqRU9Vet7ryoyBicEWqksaob4cxZuSaCmKCYx7cASJqJAfibX6BiF8C29Fh981aGbeBzbCT",
+   "payoutTx": "2PrNRCtq1VwpZ7YLMZgAPyrGxY6axKU6gA6kekpHwgq4N98k6KMpGTUZHrC7Lv3w3xpdzNGXyXFjHrQkiQde7Tdv",
+   "automaticPayout": true,
+   "drawers": [
+    4,
+    9,
+    20,
+    3,
+    6,
+    20
+   ],
+   "exits": [
+    null,
+    28.31,
+    35.48,
+    33.89,
+    31.5,
+    35.63
+   ],
+   "shut": 37,
+   "statements": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    3
+   ],
+   "duePerSeat": [
+    0,
+    62.74,
+    154.79,
+    128.85,
+    96.17,
+    157.45
+   ],
+   "paidToHumans": [
+    0
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 842,
+   "dealMs": 746,
+   "withdrawals": [],
+   "shutToPaidMs": 3692,
+   "vrfMs": 510
+  },
+  {
+   "table": "51222821962588",
+   "at": "2026-12-21T22:36:20.000Z",
+   "humans": 1,
+   "stakeTx": "iQnnaDgPQ2QJABWJ4Km5Af5nr7JTwsrjb9pQya8PywYbYusMp1QKPWfkrRDHtr7Q7X5kePRdZp4vLCCxkciCDXc",
+   "sealTx": "5ZZGXFTGQcEHv4Mxa2iMS2sMDecziRkW82X7MpCGTDMmyJnAAtqsSDsMbsMgegGtqQH1krRT2bmPSAwGz1c16iK6",
+   "payoutTx": "jvScPQcYNNrQ7dcC5j1q6BRrRwVMW5gxSXjpKVtTwwJWcsuVsCAGniFFJZu9KCuVngkS4dfpo92DPgXSkE7wB2q",
+   "automaticPayout": true,
+   "drawers": [
+    20,
+    18,
+    17,
+    20,
+    0,
+    7
+   ],
+   "exits": [
+    42.06,
+    46.1,
+    51.1,
+    50.38,
+    11.29,
+    33.7
+   ],
+   "shut": 51.1,
+   "statements": [
+    0,
+    0,
+    1,
+    1,
+    1,
+    1,
+    2,
+    2,
+    3,
+    4
+   ],
+   "duePerSeat": [
+    84.53,
+    121.99,
+    184.21,
+    174.01,
+    0.43,
+    34.83
+   ],
+   "paidToHumans": [
+    84.53
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 1146,
+   "dealMs": 719,
+   "withdrawals": [
+    {
+     "ms": 506,
+     "slots": 28
+    }
+   ],
+   "shutToPaidMs": 3439,
+   "vrfMs": 510
+  },
+  {
+   "table": "10020553841451",
+   "at": "2026-12-21T22:36:23.000Z",
+   "humans": 1,
+   "stakeTx": "5XBkAQpK2ZHVmP26FmUruwiokqdTjNLmFVsr2kwNC2XZwZBLdZbMNUZpWPoFEYLW5h3v8ysyAXEC2fFCh1VCYub2",
+   "sealTx": "5GKkqwtuSBpFwZ5jYTCELDK4q651unEzsMkCWPUS3nqphQWr6YUASD51HvDqGccJf83H4XvrvT7Npx87eCRWnbF3",
+   "payoutTx": "3UrHLRpYG1kzJDmgeeuFjdwgP4AyDhoq9GGepAArSzTa8gB5cXqoRXVBAUNU9YTFjtMfgtzVJU3Q95uSL5Up3ysx",
+   "automaticPayout": true,
+   "drawers": [
+    20,
+    17,
+    20,
+    6,
+    12,
+    1
+   ],
+   "exits": [
+    15.4,
+    29.64,
+    29.54,
+    21.14,
+    25.67,
+    22.47
+   ],
+   "shut": 29.64,
+   "statements": [
+    0,
+    0,
+    0,
+    1,
+    3
+   ],
+   "duePerSeat": [
+    13.61,
+    186.87,
+    184.34,
+    48.35,
+    105.12,
+    61.71
+   ],
+   "paidToHumans": [
+    13.61
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 1000,
+   "dealMs": 722,
+   "withdrawals": [
+    {
+     "ms": 492,
+     "slots": 27
+    }
+   ],
+   "shutToPaidMs": 3083,
+   "vrfMs": 510
+  },
+  {
+   "table": "136499017488644",
+   "at": "2026-12-21T22:36:38.000Z",
+   "humans": 1,
+   "stakeTx": "3rt18vSXNo5CKGGcPVML8F8MTUYiY82MwCbokLRTBQoKa4EaeeVp9cCGbpRUnKLU16aigJZv5s5HfzDSQBcurbZw",
+   "sealTx": "2BXVpy6UNtVY3KEHhhp6PGWupLQbAVoP4anwWbEEZj8B2suvZNY9sEhkhwkw6yapnPndjpwp4DKrP79KeC3gmDLy",
+   "payoutTx": "53FArZ4Kj2j6Z7umQmG8wis6UxyY5NQQdNfvgvY2Lyr9LW5gaiX4qnNY2rty5vzk9GDY51dPQbbZM8U8BT6zgUTK",
+   "automaticPayout": true,
+   "drawers": [
+    0,
+    12,
+    2,
+    6,
+    12,
+    2
+   ],
+   "exits": [
+    21.84,
+    null,
+    25.95,
+    null,
+    null,
+    null
+   ],
+   "shut": 25.95,
+   "statements": [
+    0,
+    0,
+    0,
+    0,
+    1
+   ],
+   "duePerSeat": [
+    200.45,
+    0,
+    399.55,
+    0,
+    0,
+    0
+   ],
+   "paidToHumans": [
+    200.45
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 1065,
+   "dealMs": 722,
+   "withdrawals": [
+    {
+     "ms": 484,
+     "slots": 27
+    }
+   ],
+   "shutToPaidMs": 3265,
+   "vrfMs": 510
+  },
+  {
+   "table": "36001303564363",
+   "at": "2026-12-21T22:36:41.000Z",
+   "humans": 1,
+   "stakeTx": "2Jv1koAyZz4Bro86a9GnFAt3bzWYtea78dvB1L2w6RUfxaeRhuvJo5hynuzvV5ywN85vEJRAChvwkkYStruyzEsq",
+   "sealTx": "34xVdddW3GVvuGqsUZ3Qmc1VRx1EN89us2Byz34kLU28Kyv9ptEtv1Ng2PuGGQv58qjBEPqQASZpBJnSNfb5SHV7",
+   "payoutTx": "4EfeeLPw7yG2JbEgKt5AnTcEqA3pEVYQDYMd51hz75gGK7M8a6kUnRUxqCf1D1rQ266TZY7i1nWrpUUcg34nJo6H",
+   "automaticPayout": true,
+   "drawers": [
+    19,
+    0,
+    4,
+    2,
+    5,
+    10
+   ],
+   "exits": [
+    25.67,
+    20.73,
+    null,
+    null,
+    16.6,
+    null
+   ],
+   "shut": 25.67,
+   "statements": [
+    0,
+    0,
+    0,
+    1,
+    2
+   ],
+   "duePerSeat": [
+    374.97,
+    159.46,
+    0,
+    0,
+    65.57,
+    0
+   ],
+   "paidToHumans": [
+    374.97
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 1123,
+   "dealMs": 726,
+   "withdrawals": [
+    {
+     "ms": 499,
+     "slots": 26
+    }
+   ],
+   "shutToPaidMs": 2975,
+   "vrfMs": 510
+  },
+  {
+   "table": "223390888293587",
+   "at": "2026-12-21T22:36:55.000Z",
+   "humans": 2,
+   "stakeTx": "5oa7s8VA9oDdqsqx6YQxAyQLUhEJR88vVnw1g31Foh1rUG2SpEJf1ZP9p5voFJ1ja8xMGstoifvVq9qZxBhTFwtJ",
+   "sealTx": "4YBA2GiMN28hPpXC7SNKapB9qFJp6Mf3nSbLQpSRtdR3UpYWoHUvGRXkZShYRENrepoF9afAfUhBxVp9sYKpgMd4",
+   "payoutTx": "2WeFgoL1SM2edr8uf3MQKdQv2zy5soWbSRmtEisPK2BRCCXuZuqxoDNTf73KRj7X3yaAjX9fDu82yzND8Xzmebqt",
+   "automaticPayout": true,
+   "drawers": [
+    1,
+    19,
+    20,
+    15,
+    0,
+    14
+   ],
+   "exits": [
+    null,
+    17.65,
+    50.42,
+    46.43,
+    19.54,
+    null
+   ],
+   "shut": 50.42,
+   "statements": [
+    0,
+    0,
+    0,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    3
+   ],
+   "duePerSeat": [
+    0,
+    5.12,
+    341.58,
+    245.6,
+    7.7,
+    0
+   ],
+   "paidToHumans": [
+    0,
+    5.12
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 3148,
+   "dealMs": 743,
+   "withdrawals": [
+    {
+     "ms": 489,
+     "slots": 27
+    }
+   ],
+   "shutToPaidMs": 3461,
+   "vrfMs": 510
+  },
+  {
+   "table": "153172085413591",
+   "at": "2026-12-21T22:36:56.000Z",
+   "humans": 1,
+   "stakeTx": "39gZaPexrxwKExViPqUd7dfkbgrieMNRkfHNJSNuFUWCeC4RbYyj4eSrKSBiYwbVBshHwEQWhYoYcYSCScAQeB7k",
+   "sealTx": "2dZYHDu5NiGwJ1zdXoYXins1anC8HLxPDett2oNyZVuCYVpMcJz65GfXA5DyQQX884HVouyWdoae2VCGBhz69f7a",
+   "payoutTx": "35TFGRWGGcE8u4cDk2akCgQB8gZuvwhf6yPnQVQrGuCPQHrpc44qyESpG67vEnqjSpkRfdhZHs4hhPDpNcztgqcw",
+   "automaticPayout": true,
+   "drawers": [
+    6,
+    14,
+    5,
+    8,
+    18,
+    13
+   ],
+   "exits": [
+    null,
+    38.22,
+    43.15,
+    28.37,
+    40.41,
+    40.93
+   ],
+   "shut": 43.15,
+   "statements": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    2
+   ],
+   "duePerSeat": [
+    0,
+    109.22,
+    177.49,
+    33.15,
+    136.49,
+    143.65
+   ],
+   "paidToHumans": [
+    0
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 789,
+   "dealMs": 733,
+   "withdrawals": [],
+   "shutToPaidMs": 3232,
+   "vrfMs": 510
+  },
+  {
+   "table": "6790776576230",
+   "at": "2026-12-21T22:36:59.000Z",
+   "humans": 1,
+   "stakeTx": "5AZc6MCrJqVbTrydHT8ugb7gK8waBQevn9QMP99fmSCMcYFuLbayQnxQkRWuCicAogCD2UnygcKiPnsSAKTTvhUb",
+   "sealTx": "3RYhkubKCoiU78vX2xs6PGT3qvX3ZttSUV9zMjDAx1kUhZTkawGrxVnF7wG6LTR8MNAzfgjVMXyHMm8kmwqvYqjU",
+   "payoutTx": "5WXRSuqTsvHkNYxJpN1apSdgXMFuqo9aMyn83xFTgNBXLHq8YWRjbSaDDSxiQDtk1CPUDXC2JRjy2NBtBQawEMny",
+   "automaticPayout": true,
+   "drawers": [
+    17,
+    2,
+    17,
+    11,
+    4,
+    0
+   ],
+   "exits": [
+    32.71,
+    35.35,
+    null,
+    null,
+    35.68,
+    31.25
+   ],
+   "shut": 35.68,
+   "statements": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    2
+   ],
+   "duePerSeat": [
+    130.07,
+    177.42,
+    0,
+    0,
+    184.16,
+    108.35
+   ],
+   "paidToHumans": [
+    130.07
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 1064,
+   "dealMs": 736,
+   "withdrawals": [
+    {
+     "ms": 499,
+     "slots": 28
+    }
+   ],
+   "shutToPaidMs": 3848,
+   "vrfMs": 510
+  },
+  {
+   "table": "151487029819885",
+   "at": "2026-12-21T22:37:02.000Z",
+   "humans": 1,
+   "stakeTx": "Vh7PF3xhUoXvHFqepnzmT16HKbWnAMosH6Pj1DpSrMZxzQngfMbsvFE228J2M38ZVWXM7bvap8qgETiLF6FXrwu",
+   "sealTx": "sw249JFQRq3rtM2dGhwJ1jnsFKurSXAXpFV42Y5nfEsVCbH62xx23fsEFwGzjXCVrHr7kUrY6EHr1fyekhY6Vzo",
+   "payoutTx": "35EnHsoy1E27BAmDX9ZhNewC7LRHfPBQFE9pYuFRAZp28QtdLWc8ZwhzuhpmA34Ye5N6TFhvdwwZFfsizXbB2dqD",
+   "automaticPayout": true,
+   "drawers": [
+    14,
+    12,
+    4,
+    13,
+    2,
+    10
+   ],
+   "exits": [
+    null,
+    null,
+    36.58,
+    null,
+    37.54,
+    40.37
+   ],
+   "shut": 40.37,
+   "statements": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    2
+   ],
+   "duePerSeat": [
+    0,
+    0,
+    167.01,
+    0,
+    185.24,
+    247.75
+   ],
+   "paidToHumans": [
+    0
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 1046,
+   "dealMs": 756,
+   "withdrawals": [],
+   "shutToPaidMs": 2937,
+   "vrfMs": 510
+  },
+  {
+   "table": "215151989793845",
+   "at": "2026-12-21T22:37:11.000Z",
+   "humans": 1,
+   "stakeTx": "5EaGmvVm1cit1gov9o7myhEcAJ6dRshCmouonvte7xMCLq2CxhNJq81g7bs6CKkvJVEkYEbvMNBtGbU9y8uyebk2",
+   "sealTx": "TU94vbYGtrs6p8BH6d5zLVk3xz35Mk5LJjTyqacppPc3GMnXnPLjaj6kf22PJ4mbqsihzwRQzsKxH98Bw9UhLXR",
+   "payoutTx": "5EX1WwcQjEevodkuY2SXw2U3z27ziTB3gZoiWJWAYriTDmGB9WaWb8fwQoKSS6Kn8STv7JYtY95wzv8Gp7AqU4Ww",
+   "automaticPayout": true,
+   "drawers": [
+    19,
+    13,
+    14,
+    17,
+    5,
+    3
+   ],
+   "exits": [
+    27.19,
+    41.01,
+    40.99,
+    33.36,
+    35.34,
+    35.84
+   ],
+   "shut": 41.01,
+   "statements": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    2,
+    4
+   ],
+   "duePerSeat": [
+    30.8,
+    159.44,
+    159.09,
+    69.79,
+    87.9,
+    92.98
+   ],
+   "paidToHumans": [
+    30.8
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 1107,
+   "dealMs": 720,
+   "withdrawals": [
+    {
+     "ms": 476,
+     "slots": 27
+    }
+   ],
+   "shutToPaidMs": 2971,
+   "vrfMs": 510
+  },
+  {
+   "table": "231070979003185",
+   "at": "2026-12-21T22:37:12.000Z",
+   "humans": 1,
+   "stakeTx": "4XUZsosbohoam5XiUdrsoxCmAes9gKzmoq23Met7WKRAVCgccWp9cfQDsmPd8F2bCZ6F3hg89LLr1ybkw9LQjVrd",
+   "sealTx": "5vbPXKiBCrpSaijnZBja1byLb2Fk5nKL6CdHe7ga1euW2Sfo9NXQLmJFENaXi5eFbad4B6GE2C3y9x3hHH8oQUVD",
+   "payoutTx": "3uqSkU9TbcKcdEjPEmw1prdwWbv9MfGBZSLs1hZSnsXCY7HuvmMCxqeyYciLkj4wMcjtuDmG2DYVPxcgsgnafLVd",
+   "automaticPayout": true,
+   "drawers": [
+    3,
+    20,
+    11,
+    18,
+    9,
+    1
+   ],
+   "exits": [
+    27.67,
+    null,
+    35.41,
+    35.34,
+    39.71,
+    30.47
+   ],
+   "shut": 39.71,
+   "statements": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    2
+   ],
+   "duePerSeat": [
+    49.77,
+    0,
+    133.48,
+    132.43,
+    211.14,
+    73.18
+   ],
+   "paidToHumans": [
+    49.77
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 1063,
+   "dealMs": 739,
+   "withdrawals": [
+    {
+     "ms": 492,
+     "slots": 29
+    }
+   ],
+   "shutToPaidMs": 3116,
+   "vrfMs": 510
+  },
+  {
+   "table": "132570047912897",
+   "at": "2026-12-21T22:37:25.000Z",
+   "humans": 1,
+   "stakeTx": "4Hr8Njws4Pj4KqHCVw4yqPAZXVVSX3HFb1ZgvRiZnYGY1n3KkWFo4Zmcr7WsMRaQX8WdhN8bJs8jchBc18spmys3",
+   "sealTx": "3sg52PDX8joD3NzmzSLx6z1XBxrXBbJVn9FJBDeNeAsCAvjXn1AhKWX9qtUPskzHQbwZD8twfXVyufTVBG7bVR3y",
+   "payoutTx": "4s2YWQK4SU21CtNDuu5d6hEKS6PYo8mbtAXjAAqEtngoqAcWKFPZ2D3p5pfTFtqzQcDaQvaScASGnfRw7dgb6ar6",
+   "automaticPayout": true,
+   "drawers": [
+    12,
+    7,
+    1,
+    8,
+    13,
+    14
+   ],
+   "exits": [
+    null,
+    30.35,
+    17.23,
+    29.93,
+    32.46,
+    null
+   ],
+   "shut": 35,
+   "statements": [
+    0,
+    0,
+    0,
+    1,
+    1,
+    2
+   ],
+   "duePerSeat": [
+    0,
+    178.67,
+    18.55,
+    168.98,
+    233.8,
+    0
+   ],
+   "paidToHumans": [
+    0
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 863,
+   "dealMs": 728,
+   "withdrawals": [],
+   "shutToPaidMs": 3719,
+   "vrfMs": 510
+  },
+  {
+   "table": "70713714423797",
+   "at": "2026-12-21T22:37:32.000Z",
+   "humans": 2,
+   "stakeTx": "2Q7aeJgpiYmEynAe1vhud95WER4BTLnMuFJPyjDGSBDifx91F7tMnEfZc9UKfbnd1HAVAQ62azMYFGeakfDgBNW9",
+   "sealTx": "2wF3jAdxJvY44jTPn91AUS5xCXf1fKbudoXQZMyMFzsgEUSTbrVrnWPPfJ5mt1yRv548QG2yKok52bs88EEnKQnM",
+   "payoutTx": "qqU71Lz2jGVsWYo7yAuF1neE2tX1TbfvyzsfSEKAY7z2supR9YhF4NG4bEba3nNKabk2y3R8zmtSdsbeV1gosuU",
+   "automaticPayout": true,
+   "drawers": [
+    2,
+    14,
+    8,
+    9,
+    13,
+    19
+   ],
+   "exits": [
+    26.54,
+    35.27,
+    35.98,
+    40.93,
+    42.39,
+    null
+   ],
+   "shut": 42.39,
+   "statements": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    3
+   ],
+   "duePerSeat": [
+    30.51,
+    95.18,
+    103.07,
+    172.62,
+    198.62,
+    0
+   ],
+   "paidToHumans": [
+    30.51,
+    95.18
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 3271,
+   "dealMs": 719,
+   "withdrawals": [
+    {
+     "ms": 967,
+     "slots": 29
+    },
+    {
+     "ms": 498,
+     "slots": 27
+    }
+   ],
+   "shutToPaidMs": 3005,
+   "vrfMs": 510
+  },
+  {
+   "table": "149524641654112",
+   "at": "2026-12-21T22:37:31.000Z",
+   "humans": 1,
+   "stakeTx": "2XaBmLSQizzFhsZKy5jDxPJoypMwuMfhTqyKdc82oqSW2CvJaB93TacNfwAprpNGdHhbM9LqwymePZsn7e67RxbT",
+   "sealTx": "23fdRB4DZBtHLZykYvT52EQTpneqe4rBaTB2aVNXHxy2eAXja7S77mgnuZ1cSVqWAkeHd8usa3A5mBma6t3Jz6yd",
+   "payoutTx": "v1dcUUPZBs8ZjwZhHKydVpZStu9JF7ReFxdyVUY1QKxGrkCZWtCWzD4M9oRd5GSU5QQTYjBawQe81VcbkKwPxit",
+   "automaticPayout": true,
+   "drawers": [
+    5,
+    10,
+    17,
+    8,
+    1,
+    10
+   ],
+   "exits": [
+    25.98,
+    27.32,
+    null,
+    25.54,
+    21.6,
+    20.88
+   ],
+   "shut": 27.32,
+   "statements": [
+    0,
+    0,
+    0,
+    0,
+    2
+   ],
+   "duePerSeat": [
+    148.08,
+    181.09,
+    0,
+    138.3,
+    70.75,
+    61.78
+   ],
+   "paidToHumans": [
+    148.08
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 819,
+   "dealMs": 1229,
+   "withdrawals": [
+    {
+     "ms": 490,
+     "slots": 27
+    }
+   ],
+   "shutToPaidMs": 3553,
+   "vrfMs": 510
+  },
+  {
+   "table": "179664383336883",
+   "at": "2026-12-21T22:37:36.000Z",
+   "humans": 1,
+   "stakeTx": "2CWGATCZh5K9AajcE4PyKwzvEzd8oKLDvSKeUqhpc2sinkcobDFh8bGv3DkANu3V3g2zqtCXaQfLxgGDi975QPyo",
+   "sealTx": "3pXX3qBWtK64AeM7MYCgJZesy3GqNkZJPn6PvcEvszdgt2YGmNW7MF1hvCCn3ww8RhCEbjuAbTEfaLhwuX9H9zKo",
+   "payoutTx": "3xyAEVZTF836mWV4juWpfE1cDPv1NY6U5Nnvqwm5KNG7NDbpSmF3SpQKbBxBBMYv7M6EKpYEfwv4wvv4aL7CZHhA",
+   "automaticPayout": true,
+   "drawers": [
+    2,
+    13,
+    3,
+    9,
+    7,
+    10
+   ],
+   "exits": [
+    26.28,
+    25.74,
+    null,
+    30.58,
+    null,
+    null
+   ],
+   "shut": 30.58,
+   "statements": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    2
+   ],
+   "duePerSeat": [
+    159.84,
+    147.1,
+    0,
+    293.06,
+    0,
+    0
+   ],
+   "paidToHumans": [
+    159.84
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 821,
+   "dealMs": 730,
+   "withdrawals": [
+    {
+     "ms": 532,
+     "slots": 28
+    }
+   ],
+   "shutToPaidMs": 3082,
+   "vrfMs": 510
+  },
+  {
+   "table": "94946647836637",
+   "at": "2026-12-21T22:37:46.000Z",
+   "humans": 3,
+   "stakeTx": "2xDWYpXRx6f8BwJ4nnhxGUZyQKwyrJm1tXuSiRmQMFK5emDE5ir87Gtm1TCyiNHLrnnWUjyfqtQZHeD251tJPaJg",
+   "sealTx": "3GBqPfKkA5PUjAzPQxQi5zbZ4b2ZD3Ztq4v9yCgB2DCLedhXS2U3hq7Lze3sGgnv5XLfSyPwdVL1jVBq6Xgf45vw",
+   "payoutTx": "4BZmBgrnDhNFxYCYY2vDz2v5mcEFRuEuUYtW34MuSegHnuQ1f6DCTw7dGmyLVXB5LsZ59XJ7uJqFBAeP5QyrpiYG",
+   "automaticPayout": true,
+   "drawers": [
+    3,
+    11,
+    4,
+    11,
+    9,
+    10
+   ],
+   "exits": [
+    null,
+    null,
+    29.91,
+    33.69,
+    29.47,
+    null
+   ],
+   "shut": 33.69,
+   "statements": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    2
+   ],
+   "duePerSeat": [
+    0,
+    0,
+    168.91,
+    271.9,
+    159.19,
+    0
+   ],
+   "paidToHumans": [
+    0,
+    0,
+    168.91
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 4002,
+   "dealMs": 754,
+   "withdrawals": [
+    {
+     "ms": 492,
+     "slots": 27
+    }
+   ],
+   "shutToPaidMs": 3353,
+   "vrfMs": 510
+  },
+  {
+   "table": "19268571198866",
+   "at": "2026-12-21T22:37:52.000Z",
+   "humans": 1,
+   "stakeTx": "Z9x7ovJPJA13n13SP5h7WK663TEyeLrcXMGJCpPYDLsE3ZUqVWJFT7WPXrD79gf1mT5QMTmFzVEQjNMTxabEo1D",
+   "sealTx": "4aaWbyZc54yDCT2dmexYYvs9mjG5P4ksJmG4STuYjLKRDVFCXBrtLfhirsuUdWrKDfguv2QYrhkW954pLxcspX1q",
+   "payoutTx": "2jrSEvfcefKhNkn7ePK5SPTRhUPBkuQci6e7U9rcm7xVg6YLbePUmAcPSb99qJNYGABJokuFEyiKY3LDGNqDD5K1",
+   "automaticPayout": true,
+   "drawers": [
+    5,
+    4,
+    11,
+    13,
+    8,
+    20
+   ],
+   "exits": [
+    18.52,
+    37.52,
+    null,
+    39.52,
+    40.92,
+    40.44
+   ],
+   "shut": 40.92,
+   "statements": [
+    0,
+    0,
+    0,
+    1,
+    1,
+    1,
+    1,
+    3
+   ],
+   "duePerSeat": [
+    7.04,
+    118.7,
+    0,
+    146.11,
+    167.96,
+    160.19
+   ],
+   "paidToHumans": [
+    7.04
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 1017,
+   "dealMs": 729,
+   "withdrawals": [
+    {
+     "ms": 499,
+     "slots": 28
+    }
+   ],
+   "shutToPaidMs": 3575,
+   "vrfMs": 510
+  },
+  {
+   "table": "265055985880283",
+   "at": "2026-12-21T22:37:58.000Z",
+   "humans": 1,
+   "stakeTx": "4seZDER3tpWH4yUVb9LEng7YQuwMxPWXEq3RvXShRV93ThDeQqLwyq513ynmgPY2KjdbGpg4a6gTe5qJD4WW5kjf",
+   "sealTx": "3oU59T8Yjq8Uz4ketMCNTUK4AL6ghe9vrfGFMfvsdpUQTo7Y83PcPpDELkGHj95K9bDcHQiEfArLDYxis4PsPy1S",
+   "payoutTx": "2qEHuyAFSeLFP4xduyWv3KCQBicHcFSuica9DysrD7XW5VLxTRZBifjv3HLou4UbuwDes1rD5DbPgu2X6F6kLN2H",
+   "automaticPayout": true,
+   "drawers": [
+    17,
+    15,
+    11,
+    6,
+    8,
+    9
+   ],
+   "exits": [
+    37.47,
+    35.65,
+    35.88,
+    29.1,
+    34.01,
+    32.54
+   ],
+   "shut": 37.47,
+   "statements": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    3
+   ],
+   "duePerSeat": [
+    140.49,
+    115.1,
+    118.1,
+    51.09,
+    95.33,
+    79.89
+   ],
+   "paidToHumans": [
+    140.49
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 1334,
+   "dealMs": 760,
+   "withdrawals": [
+    {
+     "ms": 490,
+     "slots": 27
+    }
+   ],
+   "shutToPaidMs": 3553,
+   "vrfMs": 510
+  },
+  {
+   "table": "12143432429403",
+   "at": "2026-12-21T22:38:10.000Z",
+   "humans": 1,
+   "stakeTx": "RHHz6u8BF2ZAh5FReK38puBZc2HTcae8LAy2WN66ikcRGwArAhv681ca9bSsXq5YTkarWL7zDNBqzeNPxofti7K",
+   "sealTx": "2BhxoQTXQKerKB1or1SoNT8LG5Xvrvhu1pzdwkMhr4w7HaGCcuzu4sQy4XcqBZ5eeJN2B64VhzeapWmPgCRqi1nu",
+   "payoutTx": "413vp5axCuzoWoXt3xzZYqoTdPyq7bPiYEp7GbEA2UtLvmiqrnQLJ5EeKkXAiPMDwYiKUbY7gmafYUbogfukGRhP",
+   "automaticPayout": true,
+   "drawers": [
+    4,
+    17,
+    15,
+    14,
+    8,
+    20
+   ],
+   "exits": [
+    38.03,
+    46.41,
+    43.25,
+    46.15,
+    40.77,
+    47.5
+   ],
+   "shut": 47.5,
+   "statements": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    3
+   ],
+   "duePerSeat": [
+    55.48,
+    123.05,
+    92.81,
+    120.32,
+    73.28,
+    135.06
+   ],
+   "paidToHumans": [
+    55.48
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 1354,
+   "dealMs": 732,
+   "withdrawals": [
+    {
+     "ms": 480,
+     "slots": 27
+    }
+   ],
+   "shutToPaidMs": 3700,
+   "vrfMs": 510
+  },
+  {
+   "table": "146054842075557",
+   "at": "2026-12-21T22:38:14.000Z",
+   "humans": 2,
+   "stakeTx": "3ePXHLYumcqQasQ5foYqmfVDjiEjUchMXtijDfDhpe9cJ4cfeMvy2Ftj5We33dBiPp7GrPY8QRD3EyRcMnfMCfHV",
+   "sealTx": "4nTev6vkjwNvtMjgCF6AeZA5iyXbe17SSiSHuuayJgCvQF7MHhSpEhsepTcwdBVe7fYeWoZHUzmbtQBkFpFK1BmA",
+   "payoutTx": "4bs7Eu4SMwhYiZreTQrHcTZfHQhTHdv9w4wxTBAxcoxNgwTx1KXweyB21unpw1k3uzvSBwwVncC9KQYQ8vXsRvvm",
+   "automaticPayout": true,
+   "drawers": [
+    3,
+    8,
+    17,
+    14,
+    4,
+    3
+   ],
+   "exits": [
+    37.42,
+    null,
+    null,
+    null,
+    27,
+    36.14
+   ],
+   "shut": 37.42,
+   "statements": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1
+   ],
+   "duePerSeat": [
+    280.24,
+    0,
+    0,
+    0,
+    75.95,
+    243.81
+   ],
+   "paidToHumans": [
+    280.24,
+    0
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 3167,
+   "dealMs": 740,
+   "withdrawals": [
+    {
+     "ms": 491,
+     "slots": 27
+    }
+   ],
+   "shutToPaidMs": 3737,
+   "vrfMs": 510
+  },
+  {
+   "table": "58061366169025",
+   "at": "2026-12-21T22:38:22.000Z",
+   "humans": 1,
+   "stakeTx": "2huhXtFevGXUT38LCF53hceATtafoQNkmCJH4m6SrKt64XW9PSg6YpEsVuHuiLNhcSPb3jTqSmyaJ1NnAyv41zUN",
+   "sealTx": "4SJC2SWd8NZQzLUpFrvbgfRBGTwQedbgDrRceLWqCf3G7MkUAEyBEZNhVUdsg2xKojPdSdarh8UX7bAsh2N9qPxS",
+   "payoutTx": "4mVrHjtGLRxBGFrs2FMDBGk4HgY36XnsgZVkSWjt9TxvcPVwSz84hNTeHh9CHgJ5Tsdk91a3wokxwA3gkCDdoQCZ",
+   "automaticPayout": true,
+   "drawers": [
+    17,
+    5,
+    20,
+    11,
+    7,
+    11
+   ],
+   "exits": [
+    37.07,
+    40.28,
+    41,
+    35.17,
+    35.49,
+    38.74
+   ],
+   "shut": 41,
+   "statements": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    4
+   ],
+   "duePerSeat": [
+    89.1,
+    124.21,
+    133.37,
+    72.19,
+    74.85,
+    106.28
+   ],
+   "paidToHumans": [
+    89.1
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 792,
+   "dealMs": 741,
+   "withdrawals": [
+    {
+     "ms": 512,
+     "slots": 28
+    }
+   ],
+   "shutToPaidMs": 3270,
+   "vrfMs": 510
+  },
+  {
+   "table": "138099417476150",
+   "at": "2026-12-21T22:38:25.000Z",
+   "humans": 1,
+   "stakeTx": "2j8HgUbDynvUKk8J5qwKCiM7NbZdjFVfiLPPPCd2DTRuMK2sSiCisK9ZXFcePT3hykeWPqqmLmPNSM1NaURVoVuc",
+   "sealTx": "5wbhsept44kaEvUzh9pm6u7bpSwEbPvvvocLYeiSBEHXbw2UCc3zyRjQ9PCmiJdExuYAk4pHqArQcj5Xidyw5mwX",
+   "payoutTx": "caJ7uA9XuwnzXimVQnP3iRsN3Sv8WFgHHEj5cxnduk288uTZ589T52RDr4GqZKBMqqn7Tqk9HDn4Gzp86pyE8dx",
+   "automaticPayout": true,
+   "drawers": [
+    13,
+    15,
+    20,
+    0,
+    12,
+    20
+   ],
+   "exits": [
+    32.11,
+    35.94,
+    43.71,
+    23.35,
+    27.49,
+    40.76
+   ],
+   "shut": 43.71,
+   "statements": [
+    0,
+    0,
+    0,
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "duePerSeat": [
+    63.71,
+    100,
+    218.82,
+    17.81,
+    34.22,
+    165.44
+   ],
+   "paidToHumans": [
+    63.71
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 1400,
+   "dealMs": 736,
+   "withdrawals": [
+    {
+     "ms": 481,
+     "slots": 27
+    }
+   ],
+   "shutToPaidMs": 3473,
+   "vrfMs": 510
+  },
+  {
+   "table": "66002876346665",
+   "at": "2026-12-21T22:38:31.000Z",
+   "humans": 1,
+   "stakeTx": "56yhzjnqtobxqN8RDvqGUXRM3neJpzY4XqGrQh2qEPb2HUd55jLUNUHpt6EWDFrR87ieoBVvJ3VtFMGBKayDCURN",
+   "sealTx": "2fmFxWboj5M4sHiidzqcBXYwRymNU3QM4wQXj7ppj6fa6drDsux6KriJoo9UJ9Yd1yRwPpuUNBQdBurdQpcS9sA5",
+   "payoutTx": "4Mqjz1fo3ByCNoL5NtouA9upJLVNToM3G7uDMP5BdQoTNPRjn3WaNTQjpiLc41nr75B2JdPydQ1FZcDqN8gRabzJ",
+   "automaticPayout": true,
+   "drawers": [
+    11,
+    14,
+    19,
+    6,
+    10,
+    17
+   ],
+   "exits": [
+    28.11,
+    40.4,
+    40.42,
+    36.81,
+    37.31,
+    45.51
+   ],
+   "shut": 45.51,
+   "statements": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    3,
+    5
+   ],
+   "duePerSeat": [
+    26.71,
+    113.99,
+    114.22,
+    78.56,
+    82.92,
+    183.6
+   ],
+   "paidToHumans": [
+    26.71
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 1352,
+   "dealMs": 1222,
+   "withdrawals": [
+    {
+     "ms": 1152,
+     "slots": 28
+    }
+   ],
+   "shutToPaidMs": 3615,
+   "vrfMs": 510
+  },
+  {
+   "table": "239161763781617",
+   "at": "2026-12-21T22:38:32.000Z",
+   "humans": 1,
+   "stakeTx": "3pbEn3f5QH55WjwuRzaCrE4dud3igKBphLCwZzFeGRdikigwnLtisW1CHm21trLH4JEeSGZjtRRjckw8EeAN1mPt",
+   "sealTx": "fmxdPJdSk8PfoJnSVTP4wt3W1Coon2VoMuxecLZMAPzSuApDHwxLYcKY5geSx6yR9B2G1B27Y4AatFvSdTnoyib",
+   "payoutTx": "3AVRGMFDNuuTURmXBrjnrDa7ZsR6K8FDxM2UiDn23oUmGuN8XaoHYHgHskQyUeE5BxXCT9xH1mkz5LV6odVZckJj",
+   "automaticPayout": true,
+   "drawers": [
+    2,
+    18,
+    12,
+    1,
+    6,
+    2
+   ],
+   "exits": [
+    null,
+    null,
+    30.69,
+    26.51,
+    null,
+    25.89
+   ],
+   "shut": 30.69,
+   "statements": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    2
+   ],
+   "duePerSeat": [
+    0,
+    0,
+    290.82,
+    161.9,
+    0,
+    147.28
+   ],
+   "paidToHumans": [
+    0
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 899,
+   "dealMs": 728,
+   "withdrawals": [],
+   "shutToPaidMs": 3615,
+   "vrfMs": 510
+  },
+  {
+   "table": "69026900320913",
+   "at": "2026-12-21T22:38:41.000Z",
+   "humans": 1,
+   "stakeTx": "585tWkDQ88aJu2Fub8wsqdoKCdyzCSYbmjRxex8ofwpGBLFegfRb1JnMqf6nwfEs8Wq23FT5KxkNRjbkZ9zssWLK",
+   "sealTx": "4AS8izqNJidyZWsawNbsJ74uvUVYKDTQ9NYPTwKpyUS4rP1SUWHqT7TSDnDo3MBfhZBDwCuNBG1Bq5PodQw3Zgc3",
+   "payoutTx": "3Aqg1fEv2TRQJEwnERR6BxrsgZN1LVQF3J37p7pYyXnQSucK16tKCtoT4m2vC1kbBpKDZzZkM3Exfmvb9xTEjGC8",
+   "automaticPayout": true,
+   "drawers": [
+    13,
+    3,
+    19,
+    8,
+    18,
+    18
+   ],
+   "exits": [
+    31.88,
+    32.11,
+    45.69,
+    41.06,
+    38.24,
+    35.71
+   ],
+   "shut": 45.69,
+   "statements": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    2,
+    4,
+    5
+   ],
+   "duePerSeat": [
+    47.45,
+    48.83,
+    200.22,
+    130.57,
+    98.23,
+    74.7
+   ],
+   "paidToHumans": [
+    47.45
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 907,
+   "dealMs": 728,
+   "withdrawals": [
+    {
+     "ms": 485,
+     "slots": 27
+    }
+   ],
+   "shutToPaidMs": 2967,
+   "vrfMs": 510
+  },
+  {
+   "table": "174347412615496",
+   "at": "2026-12-21T22:38:42.000Z",
+   "humans": 1,
+   "stakeTx": "3dm5SvZtr9qhfUmQrTzm4VkV8rnxWR641KRWSBQPAUEzhVoKGRyibeRJXciBNqWfzbuVDga4EYsnXDHTbzaPNNxN",
+   "sealTx": "36AZULVRm1JGzFQErSWSJKfjKDG2MscJ9WUA1c9orSf7JaMyv9jYMqny2sSniY7m2KvdRDKEJKwJiQVoos932HE9",
+   "payoutTx": "5miLVXuY8LxKTARchbrHr1bHxucGNXR9DLx3j6yeZ6A7AJE7YdN8Vw3BRKcPDxKGczASRo7o9NC7sGSrAMjcPaP3",
+   "automaticPayout": true,
+   "drawers": [
+    6,
+    2,
+    6,
+    0,
+    12,
+    7
+   ],
+   "exits": [
+    20.95,
+    null,
+    null,
+    22.54,
+    null,
+    null
+   ],
+   "shut": 23,
+   "statements": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "duePerSeat": [
+    256.41,
+    0,
+    0,
+    343.59,
+    0,
+    0
+   ],
+   "paidToHumans": [
+    256.41
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 1182,
+   "dealMs": 727,
+   "withdrawals": [
+    {
+     "ms": 489,
+     "slots": 26
+    }
+   ],
+   "shutToPaidMs": 3272,
+   "vrfMs": 510
+  },
+  {
+   "table": "187357765339847",
+   "at": "2026-12-21T22:38:53.000Z",
+   "humans": 1,
+   "stakeTx": "44eibFkVduZt2wS3zT3Grve3NCsbgZQnXym9YWv9N1nQcLupdSpvaGSDGq7TG8aJf8GvwTAv96UkyR7uySKefFQa",
+   "sealTx": "5iCWaGCeM95EyoUzf6GZoUig1sttJZLvZU8Qxyu1ChhgK8sW2jgcBj2XHP8XnGDBXxMBdr6CCqJCHtevj8TGd6yG",
+   "payoutTx": "5c2YKokWt87HKHmrRw3A3zXDxtz6YmQCozEmDFrSSHvrtoTYbacQyPQskzoDLscMNmN8xMyXes8f38uev2zFfMJv",
+   "automaticPayout": true,
+   "drawers": [
+    14,
+    12,
+    1,
+    20,
+    15,
+    4
+   ],
+   "exits": [
+    34.34,
+    42.2,
+    32.5,
+    45.46,
+    null,
+    35.6
+   ],
+   "shut": 45.46,
+   "statements": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    2,
+    3,
+    4
+   ],
+   "duePerSeat": [
+    72.2,
+    164.68,
+    57.93,
+    221.79,
+    0,
+    83.4
+   ],
+   "paidToHumans": [
+    72.2
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 1209,
+   "dealMs": 727,
+   "withdrawals": [
+    {
+     "ms": 946,
+     "slots": 27
+    }
+   ],
+   "shutToPaidMs": 3743,
+   "vrfMs": 510
+  },
+  {
+   "table": "86093128848825",
+   "at": "2026-12-21T22:38:57.000Z",
+   "humans": 1,
+   "stakeTx": "5csxqjqjvHum7Ge7Wj1TuPPZdqUp3pejsuG8cm1DBruqtq4pQi2skX49vsbDbbimsaqafCkjreSTSDD8FnNJKzyT",
+   "sealTx": "2cYEvX5xTUf1A9W5G31jsFwa94raE9VtGofgvx6FNgLhkXCAxLgSAkkJJhfzAccd1bwk9geDqkDxt4X5fX391LAK",
+   "payoutTx": "RA8waSRNZUpF8wfhy3Yih8AZgbDrgAtohc8v2igP4LjmeRJAe8q3hZR2hN2TTkZKcnB2Ccvv5e1f8L6evU3HRiU",
+   "automaticPayout": true,
+   "drawers": [
+    4,
+    10,
+    12,
+    8,
+    1,
+    6
+   ],
+   "exits": [
+    null,
+    null,
+    25.48,
+    25.3,
+    23.64,
+    null
+   ],
+   "shut": 26,
+   "statements": [
+    0,
+    0,
+    0,
+    0,
+    1
+   ],
+   "duePerSeat": [
+    0,
+    0,
+    221.17,
+    214.97,
+    163.86,
+    0
+   ],
+   "paidToHumans": [
+    0
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 1136,
+   "dealMs": 1370,
+   "withdrawals": [],
+   "shutToPaidMs": 3170,
+   "vrfMs": 510
+  },
+  {
+   "table": "210736097966628",
+   "at": "2026-12-21T22:39:01.000Z",
+   "humans": 1,
+   "stakeTx": "5PaKo2CGTiz6xiGhEywB9iseczRRuNGsRtn9QbEaEaKCmjjfRdUyjn8b9GEbhM31mjN2cJb4aVcy17GWFixN6vbo",
+   "sealTx": "4bFsTLxQXhQRtbaWyPMNoAKYgDunkMRNjKtkXtfcimcCX84YZPCVCG5BcwqcpQv8PUiJvqNt6GuAfU3TBTUgycM2",
+   "payoutTx": "2jesPKmbcXisz48UQsuE2cTvgFswBAwxH2HzDstSNySKahSbKng92EZwgwiYwzqr9BMNSJVHiMcmpasbpXhpgAWm",
+   "automaticPayout": true,
+   "drawers": [
+    6,
+    13,
+    18,
+    0,
+    1,
+    0
+   ],
+   "exits": [
+    null,
+    21.74,
+    null,
+    24.15,
+    null,
+    18.44
+   ],
+   "shut": 24.15,
+   "statements": [
+    0,
+    0,
+    0,
+    1
+   ],
+   "duePerSeat": [
+    0,
+    197.34,
+    0,
+    300.52,
+    0,
+    102.14
+   ],
+   "paidToHumans": [
+    0
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 1076,
+   "dealMs": 730,
+   "withdrawals": [],
+   "shutToPaidMs": 5552,
+   "vrfMs": 510
+  },
+  {
+   "table": "264228613417556",
+   "at": "2026-12-21T22:39:10.000Z",
+   "humans": 2,
+   "stakeTx": "2kScovAaEovwZeoxbG1jE2hdPujDcaUV6Yb2NbnkK97H6QEpzua56yEuqVocjZdn1LCWeDEDtsAVzMbyoXLGNJza",
+   "sealTx": "5UN8gSbcEnmLSLSnHPBMn8CxYkJESnSuBtzTmZs2xsoELFjJYUDmBZEHSMWcSD5UaR8HA6cpU6aUqLGwCDTmciN",
+   "payoutTx": "33RzQPXFw8DCG6ozLy3xSiWYuNGxKZmitBYTwQ6xhgRJ2GgEsXrcQHf8Az592Ezo2c4C6qConfpNrioWatBNjmGE",
+   "automaticPayout": true,
+   "drawers": [
+    10,
+    16,
+    2,
+    18,
+    10,
+    15
+   ],
+   "exits": [
+    27.63,
+    13.9,
+    24.64,
+    43.98,
+    30.34,
+    37.25
+   ],
+   "shut": 43.98,
+   "statements": [
+    0,
+    0,
+    1,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "duePerSeat": [
+    46.6,
+    2.98,
+    29.47,
+    299.22,
+    67.76,
+    153.97
+   ],
+   "paidToHumans": [
+    46.6,
+    2.98
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 2887,
+   "dealMs": 732,
+   "withdrawals": [
+    {
+     "ms": 493,
+     "slots": 27
+    },
+    {
+     "ms": 1129,
+     "slots": 27
+    }
+   ],
+   "shutToPaidMs": 3173,
+   "vrfMs": 510
+  },
+  {
+   "table": "137984725674627",
+   "at": "2026-12-21T22:39:18.000Z",
+   "humans": 1,
+   "stakeTx": "39njxq7DVgf1yvQZPBkUBKapSfVV7hj9YN6xYupHon2d8a66uCo1YpxsNUp4nYUDQsnQo7SDbzd3yLdVW3atFJWF",
+   "sealTx": "3pZU92zt7zxbZ9KZK39wXk5u13nAkVoWYJaV4BsiUUP79hi2FWbhmxUWuBwDQcHC9sftcdLjRzEHm1RkXvYJJxJT",
+   "payoutTx": "4Gjab9F8irWF4SjFHmWg6XwnZUaMv5QPTSdtquBgTsomAwyJb2uqSaZEGQDztjwP3MEmcJjn2RpUJtYiu9a8CFKx",
+   "automaticPayout": true,
+   "drawers": [
+    17,
+    9,
+    16,
+    13,
+    1,
+    6
+   ],
+   "exits": [
+    36.5,
+    29.62,
+    35.27,
+    30.71,
+    23.67,
+    21.85
+   ],
+   "shut": 36.5,
+   "statements": [
+    0,
+    0,
+    0,
+    0,
+    2,
+    3,
+    4
+   ],
+   "duePerSeat": [
+    192.83,
+    83.61,
+    168.1,
+    96.61,
+    34.09,
+    24.76
+   ],
+   "paidToHumans": [
+    192.83
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 1049,
+   "dealMs": 1352,
+   "withdrawals": [
+    {
+     "ms": 491,
+     "slots": 27
+    }
+   ],
+   "shutToPaidMs": 3565,
+   "vrfMs": 510
+  },
+  {
+   "table": "101076030533468",
+   "at": "2026-12-21T22:39:24.000Z",
+   "humans": 1,
+   "stakeTx": "4uVENJgLe2x2ZaNY5WB8BiqKqbhEKCFxEL1yxSVEjZ5uxy5PRoqgtVg1HDQ9KuNdE87EEMPjNDTNS3V2omhk6ka9",
+   "sealTx": "3LqQuTZfCjJxJyQWAYU1opKjYwcmT9msVxZgeoVfpWkU4WqWDWrNQmE4mnHGwkkogBnyKVMrAXfg69HHW4WZxqUk",
+   "payoutTx": "5ffzqdsdKNAWzqr3kVjHVpDWKHgEFLMQdKKsuaJsj7zpx8DWpbY6xd99h7qyvdmY26SmCrkPeZcsKzmzVcTqTzgX",
+   "automaticPayout": true,
+   "drawers": [
+    4,
+    16,
+    13,
+    15,
+    2,
+    13
+   ],
+   "exits": [
+    13.01,
+    32.63,
+    31.04,
+    30.56,
+    11.42,
+    28.02
+   ],
+   "shut": 32.63,
+   "statements": [
+    0,
+    0,
+    2,
+    2,
+    2,
+    3
+   ],
+   "duePerSeat": [
+    4.77,
+    189.17,
+    154.88,
+    145.51,
+    2.83,
+    102.84
+   ],
+   "paidToHumans": [
+    4.77
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 1036,
+   "dealMs": 1400,
+   "withdrawals": [
+    {
+     "ms": 491,
+     "slots": 51
+    }
+   ],
+   "shutToPaidMs": 3349,
+   "vrfMs": 510
+  },
+  {
+   "table": "41558767471748",
+   "at": "2026-12-21T22:39:27.000Z",
+   "humans": 3,
+   "stakeTx": "5jcAQNLHwQje9PprndgF5NfpoKduSuEKMzxrLU5qgvozFnWPmBxUuFXroWM5jZah7xo5MZCBWfp6ryaxicuRZRwf",
+   "sealTx": "3McZJsYDAxDpPm1hhNh1K48vSgxaYNg3iC1YwBVFP9zA4KKqPmeK467qVFmxEqQqMBVEb2oLQvotwWf5VbECZWWK",
+   "payoutTx": "3MtVpqvJjjfQDun6Ei4iHzXaBJ6jiphGj5TcrgfLhUd1ebwont4aQJccuaNLLHTxypVXgW2FNc5JxCSYy5jarRfH",
+   "automaticPayout": true,
+   "drawers": [
+    16,
+    0,
+    0,
+    16,
+    15,
+    16
+   ],
+   "exits": [
+    null,
+    33.31,
+    21.96,
+    40.32,
+    39.85,
+    null
+   ],
+   "shut": 43,
+   "statements": [
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    2,
+    3
+   ],
+   "duePerSeat": [
+    0,
+    111.44,
+    21.05,
+    239.24,
+    228.27,
+    0
+   ],
+   "paidToHumans": [
+    0,
+    111.44,
+    21.05
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 3692,
+   "dealMs": 742,
+   "withdrawals": [
+    {
+     "ms": 959,
+     "slots": 27
+    },
+    {
+     "ms": 936,
+     "slots": 28
+    }
+   ],
+   "shutToPaidMs": 3775,
+   "vrfMs": 510
+  },
+  {
+   "table": "100715993858791",
+   "at": "2026-12-21T22:39:40.000Z",
+   "humans": 2,
+   "stakeTx": "5u4gksWWdjSphfMYdUMYUCcUphxJWcPdvQbVQQFcLER3kbESyGTttYK7Dixgjwgp1AAfJHycFafomPbLZDvonB84",
+   "sealTx": "3AcG83i6nSwzFZPYn88hasqmM7siYBfoDS6ZBZjvNWndidCVbeadtEVpx5KvPhELgwtTuu4mTYnN2CLWNEB3Zicw",
+   "payoutTx": "56iUQbCmL3FYXJrXribCnmpq86JyawEx1Q5ErUXrw5VEiLGCbkYw8tLTNs92vdB3oerZ7e5wAuxYnUC3ywknv7D3",
+   "automaticPayout": true,
+   "drawers": [
+    10,
+    18,
+    4,
+    7,
+    5,
+    17
+   ],
+   "exits": [
+    14.73,
+    22.74,
+    20.44,
+    31,
+    27.25,
+    27.99
+   ],
+   "shut": 31,
+   "statements": [
+    0,
+    0,
+    1,
+    1,
+    3,
+    5
+   ],
+   "duePerSeat": [
+    10.95,
+    62.24,
+    40.62,
+    214.99,
+    128.34,
+    142.86
+   ],
+   "paidToHumans": [
+    10.95,
+    62.24
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 3311,
+   "dealMs": 735,
+   "withdrawals": [
+    {
+     "ms": 487,
+     "slots": 27
+    },
+    {
+     "ms": 491,
+     "slots": 27
+    }
+   ],
+   "shutToPaidMs": 3729,
+   "vrfMs": 510
+  },
+  {
+   "table": "147014902452606",
+   "at": "2026-12-21T22:39:42.000Z",
+   "humans": 1,
+   "stakeTx": "VmWt5LtF6yCi7yhdzVP2KFD8FXjZggnCB61DUkJfFcQiwdaZvYVzr75mLf4qzjZ7nNhiuGZ5zrtZKZDLF8z15xE",
+   "sealTx": "ZbqKwbTV2nMnSpXcoBArtM9JPY2E314yey1Ph4XucFYR7FBWCD9QkEsXS4FhNNBYK4FX4o3tzu4dNhkBUFns4x6",
+   "payoutTx": "5BcUgC3kuBunQeENxADkM2sjU4ZCm2itxQfzc8MKXfNK6aHUygFGsFEmiq4Vip5DcZvKmL4bwxAdQweoj5zUhseJ",
+   "automaticPayout": true,
+   "drawers": [
+    2,
+    19,
+    1,
+    13,
+    6,
+    6
+   ],
+   "exits": [
+    26.41,
+    null,
+    30.26,
+    null,
+    27.01,
+    31.09
+   ],
+   "shut": 31.09,
+   "statements": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    2
+   ],
+   "duePerSeat": [
+    104.56,
+    0,
+    180.21,
+    0,
+    114.39,
+    200.84
+   ],
+   "paidToHumans": [
+    104.56
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 962,
+   "dealMs": 1248,
+   "withdrawals": [
+    {
+     "ms": 487,
+     "slots": 27
+    }
+   ],
+   "shutToPaidMs": 3327,
+   "vrfMs": 510
+  },
+  {
+   "table": "92069813269188",
+   "at": "2026-12-21T22:39:42.000Z",
+   "humans": 1,
+   "stakeTx": "rHkyyHHx5MkwAfVoTSMn8JAvcLnaAi5TqpDJbBvLyssNzjuQQVqkBkZJGTiRv9aw92dX1odNPemB5mvvbj92Fd8",
+   "sealTx": "WnfKjRTZQ7o3ETRBpFwKWbv4jXbEBMVtdiXcx4Y58DFtCqALw6sKBAvHktE1NbdPfCQC2TUmRWcvLmsnzxdMqpW",
+   "payoutTx": "63pTVfeBqfF7dbYkAcnFYuhGuBQwwtsjtU7UxPdt1QDUDoyo5znFoeXpqsHYXsEBeNNekudFSMBvNDS48bvGTge6",
+   "automaticPayout": true,
+   "drawers": [
+    12,
+    16,
+    13,
+    15,
+    19,
+    16
+   ],
+   "exits": [
+    41.68,
+    45.57,
+    42.4,
+    50.64,
+    48.17,
+    46.06
+   ],
+   "shut": 50.64,
+   "statements": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    2,
+    5
+   ],
+   "duePerSeat": [
+    67,
+    95.74,
+    71.75,
+    146.04,
+    119.54,
+    99.93
+   ],
+   "paidToHumans": [
+    67
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 1092,
+   "dealMs": 737,
+   "withdrawals": [
+    {
+     "ms": 491,
+     "slots": 27
+    }
+   ],
+   "shutToPaidMs": 2930,
+   "vrfMs": 510
+  },
+  {
+   "table": "46269288357052",
+   "at": "2026-12-21T22:39:43.000Z",
+   "humans": 1,
+   "stakeTx": "2FucCShoRCsK6X7SQ7PXPg5RyXxxMeQnTmSH6JuZeZUwyixdUAxCk4roS3Jt3bi4ofRrJm2NaR4Fyqr1PVQ4ELfe",
+   "sealTx": "4CShKPgiiaDVTSp8UUah3X7WVVkFH2a6MzatVbP7HSkRgpfk7sTDy5jH8qNVjBpNf7v3RRsmcW8g7VQW3ZQU2DPW",
+   "payoutTx": "QC98aUvmfVWs6JoJRPVkHn35AkZ5DvZ3AHD6anFPDKMhUvFoKkEX7fVD7z4xeKN2p2rFYAMDKmwfS2eiA4HeB6G",
+   "automaticPayout": true,
+   "drawers": [
+    19,
+    9,
+    7,
+    9,
+    3,
+    19
+   ],
+   "exits": [
+    24.09,
+    null,
+    36.88,
+    30.31,
+    37.98,
+    40.42
+   ],
+   "shut": 41,
+   "statements": [
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    2,
+    4
+   ],
+   "duePerSeat": [
+    25.97,
+    0,
+    142.65,
+    65.08,
+    160.45,
+    205.85
+   ],
+   "paidToHumans": [
+    25.97
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 1033,
+   "dealMs": 743,
+   "withdrawals": [
+    {
+     "ms": 484,
+     "slots": 27
+    }
+   ],
+   "shutToPaidMs": 3224,
+   "vrfMs": 510
+  },
+  {
+   "table": "216383042380319",
+   "at": "2026-12-21T22:39:58.000Z",
+   "humans": 1,
+   "stakeTx": "1m4rREZGbzUeJ4JntjVqvtgEjELfLr8Wh4oRcowmuXejRP6ZUmUY4GGB85YeFYQiWak35WnrhLwogiZjghdyVna",
+   "sealTx": "5tYfRVSDVetUYTG1v7UjfHuKmuNsSV7iXzZ5cP6oVacUHKTLHnfieuMUvf1HeVRJRkfLqresXEN9LBmjuveYSfis",
+   "payoutTx": "594KYe6JomqPvDZkAPHJUu4NNfvmc5sqdHCUqJGPRuHY9VNHc13qs9bW7rC8S6E3B1thepq7yV7abAH3o7z8AFhF",
+   "automaticPayout": true,
+   "drawers": [
+    10,
+    5,
+    8,
+    5,
+    20,
+    16
+   ],
+   "exits": [
+    26.71,
+    26,
+    31.08,
+    30.52,
+    null,
+    37.06
+   ],
+   "shut": 39,
+   "statements": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    2,
+    4
+   ],
+   "duePerSeat": [
+    65.63,
+    58.92,
+    120.32,
+    111.88,
+    0,
+    243.25
+   ],
+   "paidToHumans": [
+    65.63
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 1336,
+   "dealMs": 1237,
+   "withdrawals": [
+    {
+     "ms": 494,
+     "slots": 28
+    }
+   ],
+   "shutToPaidMs": 3733,
+   "vrfMs": 510
+  },
+  {
+   "table": "3864922319773",
+   "at": "2026-12-21T22:39:59.000Z",
+   "humans": 1,
+   "stakeTx": "5E5UjFTWSuvnnwmefWop4jRFKqZCFNDYxBFsNifHxTYakyCu9a23MKDqfLwqwtAXxCQdc9g8VFq7Xc5wmxAnzJMC",
+   "sealTx": "51HKbRyQz7QLRtUyvMvDrb7qBhCJxvDYMkZYdnZxBmvcocvzj8Kd8G9A7RDftHuvJQ3r5KB3Tw5NpupiwWspPw3R",
+   "payoutTx": "4Yh1fp323NokRMurAhd52ts4oomcgaW4SPh618D64Q1btBAgPT998TDHdAvVxzwVTN5HRygDe1um43ooG17TdNRc",
+   "automaticPayout": true,
+   "drawers": [
+    6,
+    0,
+    2,
+    13,
+    0,
+    6
+   ],
+   "exits": [
+    null,
+    20.75,
+    null,
+    null,
+    null,
+    null
+   ],
+   "shut": 22,
+   "statements": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "duePerSeat": [
+    0,
+    600,
+    0,
+    0,
+    0,
+    0
+   ],
+   "paidToHumans": [
+    0
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 1340,
+   "dealMs": 1393,
+   "withdrawals": [],
+   "shutToPaidMs": 3303,
+   "vrfMs": 510
+  },
+  {
+   "table": "241908856457309",
+   "at": "2026-12-21T22:40:13.000Z",
+   "humans": 1,
+   "stakeTx": "4SFfFNpQfxsARnXCJKBptABv6w9PtyV7WP9MSnKUzz3m5AHg1wmPtrRt93hzymHUgnjJdJfG6EzPY8yoryuYBaDk",
+   "sealTx": "5n2xMTQ4jM7X9NhTK8ivC5K1idVXXtozz4YWevWLKSCVCE2Tbw7wTXnt37BBXa1KiXr29jYyC2J69UJa1fs6rDMM",
+   "payoutTx": "cRPkmCZMqJgct8S7pivvMRjicHf7gSBDhnQbej9PfpAPmyXwg4H8gJX3T28WZHPn8f7SAeP9RLASxExETJWvmqy",
+   "automaticPayout": true,
+   "drawers": [
+    1,
+    14,
+    13,
+    11,
+    13,
+    17
+   ],
+   "exits": [
+    24.44,
+    40.79,
+    40.73,
+    35.35,
+    30.65,
+    35.05
+   ],
+   "shut": 40.79,
+   "statements": [
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    2,
+    4
+   ],
+   "duePerSeat": [
+    21.77,
+    168.99,
+    167.97,
+    95.3,
+    53.86,
+    92.11
+   ],
+   "paidToHumans": [
+    21.77
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 758,
+   "dealMs": 749,
+   "withdrawals": [
+    {
+     "ms": 1109,
+     "slots": 28
+    }
+   ],
+   "shutToPaidMs": 3223,
+   "vrfMs": 510
+  },
+  {
+   "table": "254645215607328",
+   "at": "2026-12-21T22:40:17.000Z",
+   "humans": 1,
+   "stakeTx": "61Q6tpvFETQT2T2dN4fjRsAJBkEV7SB85kum9CwaVXnJaT7sxb6pjZrFvocYJiP1G6wTiauQyh7BN3BUyca42yBh",
+   "sealTx": "2WsfLNsG2LNPPquQxbPBJXbihVKEk79ySsZgAE6owYLpseG2fGrrBFSdujQag5gLWUDYaLmMbotToLy2WA2u7DN7",
+   "payoutTx": "3TJt61tbMJjUyjvo8PkNwpDtnmUfvaUdC99cTkQAGpUCZYaqSU3GCSkVyqYBJZRgtJVJhV7XCUMJpSAQP6Mydekw",
+   "automaticPayout": true,
+   "drawers": [
+    19,
+    10,
+    15,
+    14,
+    15,
+    10
+   ],
+   "exits": [
+    14.6,
+    41.03,
+    45.71,
+    46.96,
+    49.37,
+    40.96
+   ],
+   "shut": 49.37,
+   "statements": [
+    0,
+    0,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    3
+   ],
+   "duePerSeat": [
+    1.3,
+    81.5,
+    125.54,
+    139.85,
+    170.87,
+    80.94
+   ],
+   "paidToHumans": [
+    1.3
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 1013,
+   "dealMs": 751,
+   "withdrawals": [
+    {
+     "ms": 482,
+     "slots": 27
+    }
+   ],
+   "shutToPaidMs": 3696,
+   "vrfMs": 510
+  },
+  {
+   "table": "80037648275133",
+   "at": "2026-12-21T22:40:28.000Z",
+   "humans": 1,
+   "stakeTx": "2YBWmVBgACtU49GFm9zBJb7hzWTnjUqnUvw1z89xvQguZWUSXhs9rznMqkcXyZobdvryVecfwtuAqyqFsyzLpPSb",
+   "sealTx": "4RDfqGNh6fnX3Kf9REUUaCe8Q8XF4jqpDxyXfwqHgm5tsQXYBGaH4QF4igukFDodyMR3vwQscUAYL84eis1fAqoF",
+   "payoutTx": "2MpKmSHFuy7uWrDtSYDGNGZTGwFDLNsUNHusqFAH6Xtt5caYK7m4q25DJf7ebD5kf1Tx6zJtwCzPq5jNLACG4Boe",
+   "automaticPayout": true,
+   "drawers": [
+    9,
+    15,
+    12,
+    1,
+    17,
+    8
+   ],
+   "exits": [
+    30.98,
+    null,
+    38.23,
+    29.38,
+    35.8,
+    33.49
+   ],
+   "shut": 38.23,
+   "statements": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    3
+   ],
+   "duePerSeat": [
+    82.45,
+    0,
+    191.23,
+    66.69,
+    147.03,
+    112.6
+   ],
+   "paidToHumans": [
+    82.45
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 1094,
+   "dealMs": 741,
+   "withdrawals": [
+    {
+     "ms": 490,
+     "slots": 29
+    }
+   ],
+   "shutToPaidMs": 3174,
+   "vrfMs": 510
+  },
+  {
+   "table": "6759790064527",
+   "at": "2026-12-21T22:40:30.000Z",
+   "humans": 2,
+   "stakeTx": "4aiRCsHkRTz7uoRQ4SsMzWq73T22JhmFLMRwJVyoNT374Es5i2H6FXvvSyVvuHGpMJoRGV38NyisUkhoNPMXySdu",
+   "sealTx": "2mmd3oMYVYZCfkg17cH2CwCFWo1kbrSK9fkf8LF3QetBEZug5sd5He2oukX62yEATjkmcN3uFABx99Nz32BKUjKu",
+   "payoutTx": "24WbRMi8m7WXfinPMEFc3RrBR3xwJUmMRu2QmmnJFbvdwvpNp9vJ33P4MCwdqy8YrsmVff3r2fBJcAYbvG2n5ghp",
+   "automaticPayout": true,
+   "drawers": [
+    3,
+    12,
+    20,
+    8,
+    0,
+    19
+   ],
+   "exits": [
+    14.22,
+    15.76,
+    null,
+    21.96,
+    21.21,
+    35.59
+   ],
+   "shut": 37,
+   "statements": [
+    0,
+    0,
+    1,
+    2,
+    4,
+    4,
+    4
+   ],
+   "duePerSeat": [
+    11.45,
+    17.28,
+    0,
+    65.14,
+    56.69,
+    449.44
+   ],
+   "paidToHumans": [
+    11.45,
+    17.28
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 2853,
+   "dealMs": 755,
+   "withdrawals": [
+    {
+     "ms": 992,
+     "slots": 28
+    },
+    {
+     "ms": 493,
+     "slots": 27
+    }
+   ],
+   "shutToPaidMs": 3305,
+   "vrfMs": 510
+  },
+  {
+   "table": "252783765472871",
+   "at": "2026-12-21T22:40:31.000Z",
+   "humans": 1,
+   "stakeTx": "26CJ61WgbxnbhgmRvTAgLusLBXjqG3LdAgQdMBjr3H6CKXaPAVVMo5Z9LdxzzhsLYfstx3nFNMaZ4uqZhyttPqpW",
+   "sealTx": "33jEzXpa1L62Tmju8tMSLR2GJUX4NaUr585uKCowBm3yhggbYQ4z9hUeaLzJrSaCEdbh5UPHtXhqcsG5XtuWDAg6",
+   "payoutTx": "4yZ2KTgxfTMSkYXU3AYtnK8VmN1LJnhr9rKsdJwe1gUup7LoXz4LqDXZji8TBEL9PX1UBJNda3J7wJcpgLy7VQbR",
+   "automaticPayout": true,
+   "drawers": [
+    16,
+    2,
+    8,
+    16,
+    7,
+    15
+   ],
+   "exits": [
+    32.83,
+    26.8,
+    30.15,
+    null,
+    30.84,
+    35.41
+   ],
+   "shut": 39,
+   "statements": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    4
+   ],
+   "duePerSeat": [
+    139.94,
+    62.14,
+    99.54,
+    0,
+    108.97,
+    189.41
+   ],
+   "paidToHumans": [
+    139.94
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 1118,
+   "dealMs": 756,
+   "withdrawals": [
+    {
+     "ms": 1116,
+     "slots": 27
+    }
+   ],
+   "shutToPaidMs": 3864,
+   "vrfMs": 510
+  },
+  {
+   "table": "70055905286848",
+   "at": "2026-12-21T22:40:32.000Z",
+   "humans": 1,
+   "stakeTx": "4PJsjrmeJrg3s1sLRAp8nyaWVXkvcJyjuT1iEYtAmw9r1s75eiwJZJT5w1mA5vw8scmGkc5uFg622uDkeqUJV58G",
+   "sealTx": "2BPQeQab8REq8B41D1yQdLZ5hVHKnsGoShPzTKEm1qf32YzZNp31Lp7FCcJDmjYhPchZ2NFkGzs5bSRwPXmmAEvG",
+   "payoutTx": "5NwajnuLoKdnxp3Pg1x3ZGQKPq1oTR5fvBapzfeqXafNaF4n11eNtojTfhRTBFFTMTaPXeGctnoiM3RePg85Rk4v",
+   "automaticPayout": true,
+   "drawers": [
+    10,
+    10,
+    6,
+    6,
+    13,
+    17
+   ],
+   "exits": [
+    29.65,
+    36.96,
+    39.85,
+    30.94,
+    40.32,
+    null
+   ],
+   "shut": 40.32,
+   "statements": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    2,
+    4
+   ],
+   "duePerSeat": [
+    53.17,
+    128.39,
+    173.51,
+    63.05,
+    181.88,
+    0
+   ],
+   "paidToHumans": [
+    53.17
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 903,
+   "dealMs": 736,
+   "withdrawals": [
+    {
+     "ms": 488,
+     "slots": 29
+    }
+   ],
+   "shutToPaidMs": 3434,
+   "vrfMs": 510
+  },
+  {
+   "table": "171661059670391",
+   "at": "2026-12-21T22:40:40.000Z",
+   "humans": 1,
+   "stakeTx": "47Sgki5m4CASqWKYiYGRVgptq1vkZdjyF3NLMqnBnra9jmzvLazFuQdLWCq9RouBMtXpohz6hyCwvxn6NAh4Gwr8",
+   "sealTx": "FrK1i1VjScqdqMi7BpjGdwxKa6EF88CE8mmWFjbgnpTx1EV9cJW73orLjReZyr5jSLHfwtcQyrBkPfU75a9pr8W",
+   "payoutTx": "LyuLVp38Mqt1CdUHrQ2m3RyzNpWU5FE2cjKgX8HbXc4ikWeauM2gyzyUeKNwuCQ2WRGAaAHMB5d9vds2zP7iMTJ",
+   "automaticPayout": true,
+   "drawers": [
+    6,
+    3,
+    0,
+    5,
+    18,
+    14
+   ],
+   "exits": [
+    null,
+    28.48,
+    21.63,
+    32.31,
+    null,
+    null
+   ],
+   "shut": 32.31,
+   "statements": [
+    0,
+    0,
+    0,
+    0,
+    1,
+    2
+   ],
+   "duePerSeat": [
+    0,
+    200.72,
+    66.78,
+    332.5,
+    0,
+    0
+   ],
+   "paidToHumans": [
+    0
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 834,
+   "dealMs": 734,
+   "withdrawals": [],
+   "shutToPaidMs": 3350,
+   "vrfMs": 510
+  },
+  {
+   "table": "64069931268125",
+   "at": "2026-12-21T22:40:47.000Z",
+   "humans": 1,
+   "stakeTx": "3uUFeNwLLMZMW1UWmf1C14UCy2xAuL7A5WrU1ai2dajUdDMriJzuDiAdDkZ7jAHhjMRXJPwvdPB2pE9EDsfpwS4y",
+   "sealTx": "pVbX3CUZTNzD3vDusTjWWyFBvu4hKR49et2qqjqE1cdiwaBCLNiqPS5ExTE3Z51PQDyQfgmYUL6qoXYqrCvxyPe",
+   "payoutTx": "5q4eutAosgoT9cxLmfgYBhFLoCGGomuYXdc8mg2VpkrrPU1B5U2zqo1rUzipf96r6Xmt41K6tPCCV6a8djBWJEE8",
+   "automaticPayout": true,
+   "drawers": [
+    8,
+    13,
+    9,
+    13,
+    18,
+    1
+   ],
+   "exits": [
+    15.33,
+    30.02,
+    30.47,
+    36.08,
+    null,
+    25.13
+   ],
+   "shut": 37,
+   "statements": [
+    0,
+    0,
+    0,
+    1,
+    1,
+    2,
+    4
+   ],
+   "duePerSeat": [
+    8.66,
+    127.47,
+    135.28,
+    266,
+    0,
+    62.59
+   ],
+   "paidToHumans": [
+    8.66
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 942,
+   "dealMs": 726,
+   "withdrawals": [
+    {
+     "ms": 507,
+     "slots": 27
+    }
+   ],
+   "shutToPaidMs": 4988,
+   "vrfMs": 510
+  },
+  {
+   "table": "38718857425304",
+   "at": "2026-12-21T22:41:09.000Z",
+   "humans": 3,
+   "stakeTx": "48Nn6jSu4YCthvqaTDabYe1YSP8Wk3KtRHesGDzW3qjF6jP164cSjwr1VQSZtNbj7kkW9L8SMmzbskoYV7GMEka",
+   "sealTx": "5rapLafxYSzgDTa5i4UahdRM8XSb3t5ffqVwEKoY7NSxe4sDwPa1g826XLzXE2MsKEqZ77AK6uPGSNUbjCM1NCDw",
+   "payoutTx": "3k8xFcjW7oZNnBF5bSXBs2Q8e8ezYuVK9hodUjFbp8BAX9Uz9yaJBri1ifwEsHK2pHkocz7tfgjgqe9TqyXjabHS",
+   "automaticPayout": true,
+   "drawers": [
+    19,
+    14,
+    5,
+    12,
+    9,
+    11
+   ],
+   "exits": [
+    26.21,
+    38.36,
+    42.93,
+    40.98,
+    30.54,
+    30.85
+   ],
+   "shut": 42.93,
+   "statements": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    3,
+    4
+   ],
+   "duePerSeat": [
+    26.63,
+    122.22,
+    191.74,
+    159.19,
+    49.1,
+    51.12
+   ],
+   "paidToHumans": [
+    26.63,
+    122.22,
+    191.74
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 4111,
+   "dealMs": 738,
+   "withdrawals": [
+    {
+     "ms": 494,
+     "slots": 27
+    },
+    {
+     "ms": 1165,
+     "slots": 27
+    },
+    {
+     "ms": 499,
+     "slots": 27
+    }
+   ],
+   "shutToPaidMs": 3256,
+   "vrfMs": 510
+  },
+  {
+   "table": "31523473967504",
+   "at": "2026-12-21T22:41:09.000Z",
+   "humans": 2,
+   "stakeTx": "4ifuVkUyK87Z9VvZxoRhbboxjSf71NWEAXqv8aso1APLk8bJsiLiir5WyLt4Pnp1p365r3qyBTL1brfyTyaRbRKh",
+   "sealTx": "2CoWwEp54fQdjVu1S1hw4ywiUPBPjGo5RFhdMrh9oNcEUntPpsnWiqKwW7HeJGqoGd8YzV1ahGoiDb5SBRouhfBm",
+   "payoutTx": "1eg7YejX3f6xpgPXft541VwmwPekoiZC2WcibAid7ueNVQ3kkmofU32Q7qkU9L1CczAveG7RyrRNE1BX53Gw6y5",
+   "automaticPayout": true,
+   "drawers": [
+    12,
+    11,
+    4,
+    1,
+    3,
+    15
+   ],
+   "exits": [
+    25.18,
+    25.18,
+    20.81,
+    15.45,
+    15.65,
+    null
+   ],
+   "shut": 25.18,
+   "statements": [
+    0,
+    0,
+    0,
+    2,
+    3
+   ],
+   "duePerSeat": [
+    217.61,
+    217.59,
+    101.5,
+    30.84,
+    32.46,
+    0
+   ],
+   "paidToHumans": [
+    217.61,
+    217.59
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 3323,
+   "dealMs": 723,
+   "withdrawals": [
+    {
+     "ms": 498,
+     "slots": 27
+    },
+    {
+     "ms": 1084,
+     "slots": 27
+    }
+   ],
+   "shutToPaidMs": 3377,
+   "vrfMs": 510
+  },
+  {
+   "table": "193454972563927",
+   "at": "2026-12-21T22:41:12.000Z",
+   "humans": 1,
+   "stakeTx": "23twAVfiaGtbpmKHw1fAMFFTeyhBeux4bbV4aFgemMNtGCJwVhD9n4rTrh5XtGTtChCQ8FVASSB4t3D6bRT3CW4o",
+   "sealTx": "6yRkTY3JG9BqKcNumVZxqR22ZxaQkefJTo6E27rBQbiNAjUzXWpGWZmoRauuBL9n1ZC84Mra4LanNQS7Z51Rq14",
+   "payoutTx": "2BcFYsLgyWFF7KRWPNDJK81aB7ecW4sCCcY577NFvapXFM8e2HvNN9v4QoZVAARNQu9CUBeJvXh3hbYUxfCYCeL1",
+   "automaticPayout": true,
+   "drawers": [
+    0,
+    10,
+    15,
+    6,
+    11,
+    11
+   ],
+   "exits": [
+    null,
+    30.29,
+    32.35,
+    32.91,
+    30.9,
+    26.7
+   ],
+   "shut": 32.91,
+   "statements": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    1
+   ],
+   "duePerSeat": [
+    0,
+    111.49,
+    145.06,
+    155.39,
+    120.75,
+    67.31
+   ],
+   "paidToHumans": [
+    0
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 967,
+   "dealMs": 729,
+   "withdrawals": [],
+   "shutToPaidMs": 3411,
+   "vrfMs": 510
+  },
+  {
+   "table": "255501526876558",
+   "at": "2026-12-21T22:41:13.000Z",
+   "humans": 1,
+   "stakeTx": "6t7E8Yv6MvHr7UfDWvLsGjLD9yi4NE19u82JKrTmm9GmP1XwD9m66fDXX8QrxEGvto9vehC8KtCcyDnXXSYnsq7",
+   "sealTx": "3RCwgiNe8JFrDmYPuNrGMzHg77RdvFC2s2m7puRi7KrfoRd9VWBU1qZySEmzt8NRcj7mHh6hxRdeQnhzjGmuorLX",
+   "payoutTx": "MAW6aupfyEoEDT7TaL68uBsgbcVFxZ1kxWkBFo4LVvEJ2WbJS366Kkwmkxz9rpAMndJ34Uwnrz16qyU83ZybCS7",
+   "automaticPayout": true,
+   "drawers": [
+    15,
+    3,
+    8,
+    17,
+    17,
+    18
+   ],
+   "exits": [
+    19.2,
+    30.77,
+    27.77,
+    44.73,
+    45.98,
+    41.26
+   ],
+   "shut": 45.98,
+   "statements": [
+    0,
+    0,
+    0,
+    1,
+    1,
+    2,
+    3,
+    3,
+    5
+   ],
+   "duePerSeat": [
+    6.27,
+    41.37,
+    27.45,
+    184.78,
+    206.35,
+    133.78
+   ],
+   "paidToHumans": [
+    6.27
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 1042,
+   "dealMs": 1373,
+   "withdrawals": [
+    {
+     "ms": 488,
+     "slots": 28
+    }
+   ],
+   "shutToPaidMs": 3468,
+   "vrfMs": 510
+  },
+  {
+   "table": "238665991412571",
+   "at": "2026-12-21T22:41:15.000Z",
+   "humans": 1,
+   "stakeTx": "5a7zrN8tLTmQExteqhcbAiCFCjsjyb6WNaAqyJMbVeMqzSey81wJM9kcwg8dHUyAwueuUyeAfBSs3a3saNv3mBDF",
+   "sealTx": "2aZ9nKEMSxDm4TL6nJZXTHtvq5RtuhQ7pDdSjsXUnEfVUtdFD7VYFtHkDx59V8uzeJtKcubstJTtaLfQnXD2eXR3",
+   "payoutTx": "324Pc4WPqUxu7ZcUcjeEtcfBK9azwwydcRdLu9TDYGmtcQiBMxixa7qqpCm5pwsipv2wmxwAwDhDwnXaXicUa8Tw",
+   "automaticPayout": true,
+   "drawers": [
+    20,
+    13,
+    2,
+    11,
+    17,
+    0
+   ],
+   "exits": [
+    13.77,
+    35.39,
+    29.35,
+    35.51,
+    null,
+    31.06
+   ],
+   "shut": 38,
+   "statements": [
+    0,
+    0,
+    1,
+    1,
+    1,
+    2,
+    3
+   ],
+   "duePerSeat": [
+    4.43,
+    193.36,
+    91.47,
+    196.02,
+    0,
+    114.72
+   ],
+   "paidToHumans": [
+    4.43
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 785,
+   "dealMs": 748,
+   "withdrawals": [
+    {
+     "ms": 491,
+     "slots": 28
+    }
+   ],
+   "shutToPaidMs": 3397,
+   "vrfMs": 510
+  },
+  {
+   "table": "142315291438388",
+   "at": "2026-12-21T22:41:16.000Z",
+   "humans": 1,
+   "stakeTx": "5oNyiMEZhKnTWVvZKPx5TiVj14cP6oa7BKfCrNBh5XJRuDPz91QFBHuMHyP1RxR6SJ7cuenBnf1M5yB1e6PXFnhP",
+   "sealTx": "3uw1VGZmwkHyfvF3ufWr5Yh8tjyfugenYxY5qaw1Pb7iQEDAsrmPyffjZE5oVdJCdT32rUprqSzFHjWezkejjJzc",
+   "payoutTx": "2dEnGi5N7AwNVnGjoJHHT9jVzmU7C7yXHHJ6NW4Je5QQDVdjDaQcRkT9rrW3x6K9jToh5YoNvAyTDQXE2KV5Aoie",
+   "automaticPayout": true,
+   "drawers": [
+    15,
+    16,
+    3,
+    8,
+    1,
+    6
+   ],
+   "exits": [
+    null,
+    31.95,
+    null,
+    null,
+    19.26,
+    20.99
+   ],
+   "shut": 34,
+   "statements": [
+    0,
+    0,
+    0,
+    1,
+    2,
+    2
+   ],
+   "duePerSeat": [
+    0,
+    455.14,
+    0,
+    0,
+    60.09,
+    84.77
+   ],
+   "paidToHumans": [
+    0
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 1371,
+   "dealMs": 733,
+   "withdrawals": [],
+   "shutToPaidMs": 2990,
+   "vrfMs": 510
+  },
+  {
+   "table": "92342839378118",
+   "at": "2026-12-21T22:41:25.000Z",
+   "humans": 1,
+   "stakeTx": "4kQazYNweXNokXFULUjzNEwSArsndJnAXBe4baQ2YjZ6oBAQfNNBEoAS7HXCwbVb6dKEd49vfGdFoWjM1Bo3R9k6",
+   "sealTx": "4nzNP7va7M5zMasjVHX1zzUkcbCt2CVMpYJvsZAnMgvxQ8gza2TySonAYeBoHN4RQ5sUpoLM7KEBcV85yryVHnhi",
+   "payoutTx": "65JZN42T8c8EqgSZGH6mG1LHyiqLbfV8Hs7apq9AkEHHx5L2FzaiP9D8mn3mKdX89yuLRS3TTfSGAq3PytFVwFiR",
+   "automaticPayout": true,
+   "drawers": [
+    12,
+    9,
+    12,
+    1,
+    2,
+    12
+   ],
+   "exits": [
+    18.63,
+    26.9,
+    null,
+    21.67,
+    20.89,
+    null
+   ],
+   "shut": 28,
+   "statements": [
+    0,
+    0,
+    0,
+    1,
+    3
+   ],
+   "duePerSeat": [
+    68.5,
+    297.8,
+    0,
+    125.4,
+    108.3,
+    0
+   ],
+   "paidToHumans": [
+    68.5
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 1014,
+   "dealMs": 764,
+   "withdrawals": [
+    {
+     "ms": 487,
+     "slots": 27
+    }
+   ],
+   "shutToPaidMs": 3747,
+   "vrfMs": 510
+  },
+  {
+   "table": "93826345628002",
+   "at": "2026-12-21T22:41:31.000Z",
+   "humans": 1,
+   "stakeTx": "wxtdP5co6dADaK2xqYw472RGyyCiKtWh6Zqn1kQqNZFKpkf8yVWN4o6gZJG81uqJUb7SQqGKW1RGdVfDhhL2G7u",
+   "sealTx": "3GAMDFmYjz3tfNYkP1EGpwpEYmsr7M6bZ57uyrYFdRR14q5TUkZdhSyT89q1XuRx1BocFNGbQymnSw17vyEty5gC",
+   "payoutTx": "5gDCyghTtU5h6NgjFdGhoccvn53E9oDsFd6ojP1xgcXsviFvgaYKuUM3mVCvXBrqMDWV4SfBmthRdi5uxeh9fEmH",
+   "automaticPayout": true,
+   "drawers": [
+    0,
+    10,
+    13,
+    17,
+    11,
+    10
+   ],
+   "exits": [
+    null,
+    35.44,
+    40.77,
+    36.04,
+    18.2,
+    30.94
+   ],
+   "shut": 40.77,
+   "statements": [
+    0,
+    0,
+    0,
+    1,
+    1,
+    1,
+    2,
+    4
+   ],
+   "duePerSeat": [
+    0,
+    134.18,
+    235.04,
+    143.5,
+    9.33,
+    77.95
+   ],
+   "paidToHumans": [
+    0
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 1047,
+   "dealMs": 805,
+   "withdrawals": [],
+   "shutToPaidMs": 2924,
+   "vrfMs": 510
+  },
+  {
+   "table": "99551752373299",
+   "at": "2026-12-21T22:41:47.000Z",
+   "humans": 1,
+   "stakeTx": "3idvNViYgkKph3NfVq7BQjVHSstybFa7gNGh6HLBU5nvsNHEo4ZcKmQANbsYHLS9bb2i6b2XngRo3i2whcjzfwJT",
+   "sealTx": "5TRqhUo67gCMCvwiN7NSyjuwVxuqu687t9Cp4i3dQgTt7hmjFCvrqsaXqK7f2at3tLPKyAtFbniJhuNAtgzW27BJ",
+   "payoutTx": "2Jgzdd82kGE2XxacZot46W2jPoyhsMxxvrBriJ6Z2TUmWrE5oGFdSbQZkaCnsPCa2C8NmFD2QiGKjJxfSoTpoAwc",
+   "automaticPayout": true,
+   "drawers": [
+    8,
+    0,
+    5,
+    2,
+    16,
+    2
+   ],
+   "exits": [
+    24.97,
+    null,
+    null,
+    25.14,
+    null,
+    null
+   ],
+   "shut": 25.14,
+   "statements": [
+    0,
+    0,
+    0,
+    0,
+    1
+   ],
+   "duePerSeat": [
+    295.92,
+    0,
+    0,
+    304.08,
+    0,
+    0
+   ],
+   "paidToHumans": [
+    295.92
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 1053,
+   "dealMs": 745,
+   "withdrawals": [
+    {
+     "ms": 494,
+     "slots": 26
+    }
+   ],
+   "shutToPaidMs": 3101,
+   "vrfMs": 510
+  },
+  {
+   "table": "248475556971566",
+   "at": "2026-12-21T22:41:50.000Z",
+   "humans": 1,
+   "stakeTx": "2hZ46UJ4WhPu7m6TEaieCFU5jiMdf6v4szyWoa2z6Fip2YVdECnqVt4hZYJBCsU1bF1ZgWQ3ca8XvEQgAHAaEacz",
+   "sealTx": "28NjnUcTcFQsf3WfrTTzwez2Afy2uYGxHF3b5LuA9kNEDyGnYd7YfJhPro7mPextwGREr1xdA73hVgCv16fhjYWH",
+   "payoutTx": "6cpV1FXTiV69aHvmrcRuYwmLUeoALPbxfvxhyS7RzVy73XA3jR6DfyQKYr9p51wkLt8QyaKrmb82QinQLFzk6A5",
+   "automaticPayout": true,
+   "drawers": [
+    3,
+    7,
+    15,
+    17,
+    0,
+    0
+   ],
+   "exits": [
+    null,
+    28.8,
+    null,
+    null,
+    27.03,
+    16.1
+   ],
+   "shut": 28.8,
+   "statements": [
+    0,
+    0,
+    0,
+    1,
+    1
+   ],
+   "duePerSeat": [
+    0,
+    320.25,
+    0,
+    0,
+    248.48,
+    31.27
+   ],
+   "paidToHumans": [
+    0
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 1067,
+   "dealMs": 740,
+   "withdrawals": [],
+   "shutToPaidMs": 3117,
+   "vrfMs": 510
+  },
+  {
+   "table": "228290262876306",
+   "at": "2026-12-21T22:41:53.000Z",
+   "humans": 1,
+   "stakeTx": "5eoTWXMzEGjCyaa6NE6QWrQM3PitsfDxsU1QyPfJQwFqWvnopQtwnEYepbDudL4pFc6riSfFVQjJAkFKca7py4Fz",
+   "sealTx": "52sZowjBDE58RsAjm73Djx9cCGcfUGD55jYUN9zwGJuMoUypkEuMwg7dFyXNvYCR5VmM8ztRHeEJwuiqyZwxoTzN",
+   "payoutTx": "3Q4vaUed39U3CnuLWDWpmarJHaybAY7DC7UZDHUS3sD1tEPEqGnGtxGKkhXU1qNXVDpZuG3nRfo2K6jDjK6YRBZB",
+   "automaticPayout": true,
+   "drawers": [
+    7,
+    11,
+    5,
+    6,
+    6,
+    20
+   ],
+   "exits": [
+    null,
+    29.23,
+    26.71,
+    22.7,
+    14.01,
+    null
+   ],
+   "shut": 35,
+   "statements": [
+    0,
+    0,
+    1,
+    1,
+    2,
+    4
+   ],
+   "duePerSeat": [
+    0,
+    283.87,
+    197.91,
+    103.24,
+    14.98,
+    0
+   ],
+   "paidToHumans": [
+    0
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 1026,
+   "dealMs": 742,
+   "withdrawals": [],
+   "shutToPaidMs": 3306,
+   "vrfMs": 510
+  },
+  {
+   "table": "249442867104982",
+   "at": "2026-12-21T22:41:59.000Z",
+   "humans": 1,
+   "stakeTx": "3Y4QKq64e3ex2S6oBhu5Av1bBUfXUrWoUrgNLMhagY9RBcEYx38rjD5vnweJorrbL6UaGcDFejtw2LikxHEBrSon",
+   "sealTx": "4LnToys4XEXRU7d3MHUAPeDneZ1KYTmznQ6d9rwLAjmHakdk2XtiMT4ZnghszYnBmLwgqo4R12hY6ZDTZLfXq634",
+   "payoutTx": "2X1fakqhWigD2UEKMBEQfwj2Svu877nQKnBYpH9fzbDG2ckVKREzbxSzRMs4pGvx2yce9w5sdJHy7pDwvpAdeGP6",
+   "automaticPayout": true,
+   "drawers": [
+    1,
+    16,
+    14,
+    5,
+    17,
+    11
+   ],
+   "exits": [
+    36.44,
+    40.3,
+    40.93,
+    29.69,
+    40.27,
+    null
+   ],
+   "shut": 40.93,
+   "statements": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    2
+   ],
+   "duePerSeat": [
+    99.67,
+    149.1,
+    158.66,
+    43.92,
+    148.65,
+    0
+   ],
+   "paidToHumans": [
+    99.67
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 1060,
+   "dealMs": 737,
+   "withdrawals": [
+    {
+     "ms": 494,
+     "slots": 27
+    }
+   ],
+   "shutToPaidMs": 3415,
+   "vrfMs": 540
+  },
+  {
+   "table": "96969284645284",
+   "at": "2026-12-21T22:42:04.000Z",
+   "humans": 1,
+   "stakeTx": "2z63vVm3AU7auZcPkJfKNTqyeZBR3b9ZNfLKduGYnQzHvyFLbzZkDPocesfCrLxffbgaZgwnRoRSDEqDeDarTqP6",
+   "sealTx": "3CuKbJjebieAYhPe6qQBgUnQmERSeCyMP7JezgZa8nEPT2GX7DVDxhKVGGWXwULsX4s3evjmM7pQvt9j4jczDjpb",
+   "payoutTx": "3cmBRMku9UUZm5h2jtvKVaLav3ZgXrc6qjSg8FKvYnFrQFgUV8uNFpCGVQo56UBnZBLufhCen85m9Gnfez2rCYoK",
+   "automaticPayout": true,
+   "drawers": [
+    1,
+    10,
+    3,
+    0,
+    15,
+    5
+   ],
+   "exits": [
+    23.21,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "shut": 29,
+   "statements": [
+    0,
+    0,
+    0,
+    0,
+    1
+   ],
+   "duePerSeat": [
+    600,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "paidToHumans": [
+    600
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 1024,
+   "dealMs": 762,
+   "withdrawals": [
+    {
+     "ms": 495,
+     "slots": 27
+    }
+   ],
+   "shutToPaidMs": 3344,
+   "vrfMs": 510
+  },
+  {
+   "table": "225986784202222",
+   "at": "2026-12-21T22:42:06.000Z",
+   "humans": 1,
+   "stakeTx": "6P9sZyHHiWpQow8aW45LrFdHKWkJrD6aAsUHoHZNrU72A6Z1Av5P1PPf18UdLCa2dWgExhFSkPh1dgysViHoxVV",
+   "sealTx": "5tjbxRRczpcaqB1xQhTCFoktKTdYbxJAsUcGj5i9PVfgwM5aNUy5xVF71ox2pYLvgBj8qX3JQ9tYj3AXZVmvi8ya",
+   "payoutTx": "5EfLNMMMsMC8geN3psoyPxqnLjCfjbVRHdMJ5XJEnzAz8DFMbjbmUb7kzSMVeTNYm4586n8RZ2Dk4dGjEpMEPQtx",
+   "automaticPayout": true,
+   "drawers": [
+    15,
+    7,
+    17,
+    14,
+    15,
+    20
+   ],
+   "exits": [
+    33.06,
+    36.12,
+    35.74,
+    32.56,
+    40.27,
+    40.64
+   ],
+   "shut": 40.64,
+   "statements": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    2,
+    4
+   ],
+   "duePerSeat": [
+    65.09,
+    92.75,
+    88.91,
+    61.25,
+    143.31,
+    148.69
+   ],
+   "paidToHumans": [
+    65.09
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 1026,
+   "dealMs": 733,
+   "withdrawals": [
+    {
+     "ms": 953,
+     "slots": 27
+    }
+   ],
+   "shutToPaidMs": 3197,
+   "vrfMs": 510
+  },
+  {
+   "table": "170741812363261",
+   "at": "2026-12-21T22:42:13.000Z",
+   "humans": 1,
+   "stakeTx": "4jwvvLz55QDASKsSiMSHr1BjNBT8cknh47xmexrD7xZzmS6ZLYaqURZLsP3tohfNyboNcArGoXbKg8uTqry881FM",
+   "sealTx": "5k3ADsf3PEb1YoTdziTgkzmzeER1Sn5bqnsVVijvfFEnypAhH1rYEQ3ATaDuhWNEbCEtHECJVGL1HYBnwcUobEV8",
+   "payoutTx": "2o3mX5WN5mKqixpGT1p6MynvartexQ9XMggCDCabCaxmcYkncLv69MgM2mRMuAncZjFZmaregM4NQC6FW13NL9T3",
+   "automaticPayout": true,
+   "drawers": [
+    9,
+    2,
+    8,
+    16,
+    8,
+    1
+   ],
+   "exits": [
+    null,
+    30.16,
+    30.43,
+    null,
+    null,
+    32.45
+   ],
+   "shut": 32.45,
+   "statements": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "duePerSeat": [
+    0,
+    177.7,
+    184.15,
+    0,
+    0,
+    238.15
+   ],
+   "paidToHumans": [
+    0
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 1491,
+   "dealMs": 728,
+   "withdrawals": [],
+   "shutToPaidMs": 3583,
+   "vrfMs": 510
+  },
+  {
+   "table": "176495523245567",
+   "at": "2026-12-21T22:42:13.000Z",
+   "humans": 2,
+   "stakeTx": "5BmroGXxS8ddXae22JiJ24MB5WsZ8YBrgoSPksKCHYJ6DjpaSCYYRJ7rjCDWEjC32Zs1BrYpGzDdF8j4ubMb6WY2",
+   "sealTx": "4XfEwjhtpzdAK1ZngMoJSBPCnbTyX7TwBoiXZYd4G2qDFsP3UrU1NqKXJnQAcNTc8zUfLYP1gMBxhG3qwwXi2rEv",
+   "payoutTx": "2MtCUZNnpGwc4aRuU33KUABeyQmc74yFKLCtUygqXkUsD3jjSY4Gat3PeEmfR5TyHxY8GJ4hJfcePJaXv514qPbD",
+   "automaticPayout": true,
+   "drawers": [
+    20,
+    10,
+    15,
+    3,
+    6,
+    18
+   ],
+   "exits": [
+    33.29,
+    null,
+    35.62,
+    29.92,
+    30.81,
+    46.95
+   ],
+   "shut": 47,
+   "statements": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    3,
+    4,
+    4
+   ],
+   "duePerSeat": [
+    78.39,
+    0,
+    102.76,
+    51.15,
+    57.51,
+    310.19
+   ],
+   "paidToHumans": [
+    78.39,
+    0
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 2833,
+   "dealMs": 752,
+   "withdrawals": [
+    {
+     "ms": 478,
+     "slots": 27
+    }
+   ],
+   "shutToPaidMs": 3683,
+   "vrfMs": 510
+  },
+  {
+   "table": "138665232352502",
+   "at": "2026-12-21T22:42:26.000Z",
+   "humans": 3,
+   "stakeTx": "669Tva5MppzBZZq2jYB9dJSCBm5uoRKK5yGNDaZi44wP6TRMLjb7FEio8ZenKjKSYuMfh4qBPoyPQUWBY98MAWLd",
+   "sealTx": "67d2WD2Puq85xzTiQHo562UvFwKExLQR62g9WPHHU6d6xQMa5HgNEfybkzfM74BCS7MMrvzcgPnnv5Avpn5RabZL",
+   "payoutTx": "2pm5dF4pqtyYPpmqGSJAxA6UkM99yPFqayai8QtGygiiR8EBDW2s7PfEhBprAqpHybvxS27wZibARoPuRFk4ezCo",
+   "automaticPayout": true,
+   "drawers": [
+    6,
+    19,
+    18,
+    3,
+    3,
+    1
+   ],
+   "exits": [
+    16.23,
+    23.61,
+    24.4,
+    null,
+    25.83,
+    25.34
+   ],
+   "shut": 25.83,
+   "statements": [
+    0,
+    0,
+    0,
+    1,
+    3
+   ],
+   "duePerSeat": [
+    26.15,
+    117.1,
+    133.58,
+    0,
+    167.78,
+    155.39
+   ],
+   "paidToHumans": [
+    26.15,
+    117.1,
+    133.58
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 4244,
+   "dealMs": 755,
+   "withdrawals": [
+    {
+     "ms": 478,
+     "slots": 26
+    },
+    {
+     "ms": 1116,
+     "slots": 27
+    },
+    {
+     "ms": 1042,
+     "slots": 27
+    }
+   ],
+   "shutToPaidMs": 3552,
+   "vrfMs": 510
+  },
+  {
+   "table": "150959783367971",
+   "at": "2026-12-21T22:42:35.000Z",
+   "humans": 1,
+   "stakeTx": "5EGsruTWwYzwTCxLfHjdr63j1eAZX5RQSB8Vm4dSpgf9gyWomHoqh5QQn7UzgHVNxBkZ3SaXYPLUmXT13uEc9n5z",
+   "sealTx": "5Xj36mNawXDzg5AgHviSMcwPcCSKpUKWFRdq14hUYNH8jcpWfm9kRw9Qtpf26xa2Bm6nTXfRJ46czUeLBojMviE4",
+   "payoutTx": "2tMeAySAuCinUR3BoBvEhSnf5xR27J4r8iU19ic6pWtNgKeyqQdzB49R54mchWMdVV16UHpbFbQyZnfcN36dmvBJ",
+   "automaticPayout": true,
+   "drawers": [
+    9,
+    7,
+    9,
+    19,
+    4,
+    10
+   ],
+   "exits": [
+    33.35,
+    35.99,
+    26,
+    30.7,
+    27.53,
+    null
+   ],
+   "shut": 35.99,
+   "statements": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    2,
+    4
+   ],
+   "duePerSeat": [
+    153.52,
+    208.25,
+    56.71,
+    110.24,
+    71.28,
+    0
+   ],
+   "paidToHumans": [
+    153.52
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 757,
+   "dealMs": 728,
+   "withdrawals": [
+    {
+     "ms": 494,
+     "slots": 27
+    }
+   ],
+   "shutToPaidMs": 3582,
+   "vrfMs": 510
+  },
+  {
+   "table": "163012382787495",
+   "at": "2026-12-21T22:42:45.000Z",
+   "humans": 1,
+   "stakeTx": "21xhD9unCHxZtQBauHLvhZYxdoBX3v5BKin2qRj5RFGb772uKnYJNxCdm5cUVof9osjG1FnsJqg8AF9YC3h6TfBG",
+   "sealTx": "2pyBw91nq3wiea7aGsVkXgVbxMLVb1to6a1aT3HaFBuwWtexVbnNZEtKo7PYuqZVAjJuv4WNqqwdDT5LfJSLWXn7",
+   "payoutTx": "3WQxP9x3KLZvM6LXxg7y7AKYTKu1fNcC8Sw3dnJ63u7f5Aj1dgM4TtsJSaRp4P9dMKfxsW7MDHhzfdT7XafP4heg",
+   "automaticPayout": true,
+   "drawers": [
+    16,
+    11,
+    10,
+    8,
+    7,
+    20
+   ],
+   "exits": [
+    30.16,
+    25.91,
+    35.47,
+    30.24,
+    21.74,
+    36.13
+   ],
+   "shut": 36.13,
+   "statements": [
+    0,
+    0,
+    0,
+    0,
+    1,
+    2,
+    4
+   ],
+   "duePerSeat": [
+    88.26,
+    48.07,
+    168.85,
+    89.2,
+    23.82,
+    181.8
+   ],
+   "paidToHumans": [
+    88.26
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 790,
+   "dealMs": 746,
+   "withdrawals": [
+    {
+     "ms": 935,
+     "slots": 28
+    }
+   ],
+   "shutToPaidMs": 3668,
+   "vrfMs": 510
+  },
+  {
+   "table": "19643181751545",
+   "at": "2026-12-21T22:43:04.000Z",
+   "humans": 1,
+   "stakeTx": "2LvdaHwoerWYegbgJmAKErJ7jXh9gpjWk3NqcEdBq4AJbJ22MBCtd4fYnNKhZ6VXmBvnK9qvuwuEWBdDjH85mNof",
+   "sealTx": "4bhrGDuihQ59mRZaTfesr2dmL911aGbJqpEZ3GJm2TNFpqJUYYY2tnwh1Ek7KNCnfJnr8KoYcpctUxWnM9PPrvbK",
+   "payoutTx": "4rW7RxWBFfdiHBkxDfx6kktQKmJKcoLnoeqKoPno4THT9zkh2pqJimuq3y45PHmZqPLsPfHRJk2GbzwRZrxjZrkd",
+   "automaticPayout": true,
+   "drawers": [
+    19,
+    11,
+    16,
+    20,
+    19,
+    1
+   ],
+   "exits": [
+    null,
+    36.06,
+    50.5,
+    34.44,
+    47.33,
+    16.45
+   ],
+   "shut": 61,
+   "statements": [
+    0,
+    0,
+    0,
+    1,
+    1,
+    1,
+    2,
+    3,
+    3,
+    4,
+    5,
+    5
+   ],
+   "duePerSeat": [
+    0,
+    69.04,
+    265.6,
+    57.45,
+    204.92,
+    2.99
+   ],
+   "paidToHumans": [
+    0
+   ],
+   "potPaidOut": 600,
+   "payoutsMatch": true,
+   "replayMatches": true,
+   "stakeMs": 1363,
+   "dealMs": 761,
+   "withdrawals": [],
+   "shutToPaidMs": 3643,
+   "vrfMs": 510
+  }
+ ]
+}

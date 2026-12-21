@@ -77,8 +77,11 @@ export function Live({ read, className, max = 400, tall = 1 }: { read: () => str
 
 /** The whole page jumps six pixels, once. */
 export function jolt() {
-  if (calmer()) return;
-  document.querySelector(".sheet")?.animate([{ transform: "translate(-4px, -5px)" }, { transform: "translate(3px, 4px)" }, { transform: "none" }], { duration: 170, easing: "steps(3, jump-none)" });
+  const sheet = document.querySelector<HTMLElement>(".sheet");
+  if (!sheet || calmer()) return;
+  // Plain steps on purpose. A Web Animation started in the frame the paper
+  // changes makes Chrome keep the old colours for everything inside it.
+  ["translate(-4px, -5px)", "translate(3px, 4px)", ""].forEach((t, i) => setTimeout(() => { sheet.style.transform = t; }, i * 57));
 }
 
 /** What the paper should be, from facts everyone has: the clock and the count. */

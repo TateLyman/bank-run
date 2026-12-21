@@ -38,8 +38,8 @@ export async function pictures(): Promise<Record<string, string>> {
       stack(c, [{ text: "Bank", size: 222 }, { text: "Run", size: 222 }], 36, 30, 700);
       line(c, 1200, 630, 116, "Get out last.", "But get out.", ink, paper);
     }),
-    "docs/header.png": await print(1600, 800, "calm", crowd(730, 870, 670, 640), (c, ink, paper) => {
-      const y = stack(c, [{ text: "Bank", size: 256 }, { text: "Run", size: 256 }], 40, 36, 700);
+    "docs/header.png": await print(1600, 800, "calm", crowd(850, 800, 670, 620), (c, ink, paper) => {
+      const y = stack(c, [{ text: "Bank", size: 236 }, { text: "Run", size: 236 }], 40, 36, 700);
       ["The last one out takes the most.", "Anyone still inside gets nothing."].forEach((t, i) => { c.font = font(38, 600); c.fillText(t, 48, y + 70 + i * 50); });
       line(c, 1600, 800, 130, "Put in $100", "Play money on Solana devnet.", ink, paper);
     }),

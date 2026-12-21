@@ -4,10 +4,11 @@ import { sound } from "./sound.ts";
 import { stage } from "./stage.ts";
 import { Dealing, Hall, Lobby } from "./Hall.tsx";
 import { Play } from "./Play.tsx";
+import { jolt } from "./parts.tsx";
 import { Reveal } from "./Reveal.tsx";
 
 const game = new Game();
-if (import.meta.env.DEV) Object.assign(window, { game, stage, sound });
+if (import.meta.env.DEV) Object.assign(window, { game, stage, sound, jolt });
 /** Open the table or round named in the link, or the one we were at before a reload. */
 function route() {
   const q = new URLSearchParams(location.hash.slice(1));
