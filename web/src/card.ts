@@ -1,122 +1,57 @@
-// The share card: one round, drawn on a canvas.
-import { svg } from "./cast.ts";
-import type { Mood, Person } from "./cast.ts";
-import { NEVER, SEATS } from "./chain.ts";
+// The picture people post. Same paper, same ink, same engravings as the game.
+import { NEVER } from "./chain.ts";
 import type { Round } from "./chain.ts";
-import { story, toneOf } from "./story.ts";
-import type { Verdict } from "./story.ts";
+import { PAPERS, FIGURES, load, paint, puppet } from "./puppets.ts";
+import type { Paper, Puppet, Sheet, Who } from "./puppets.ts";
+import { gap, secs } from "./story.ts";
 
-const [W, H] = [1200, 675];
-const C = { ink: "#231a10", paper: "#f3e9d2", light: "#fbf5e6", green: "#1f5a43", deep: "#12372a", brass: "#e6c46a", red: "#8e2a1e" };
+const [W, H] = [1080, 1350];
+export const font = (size: number, weight = 900) => `${weight} ${size}px "Besley Variable"`;
 
-const picture = (who: Person, mood: Mood) =>
-  new Promise<HTMLImageElement>((done, fail) => {
-    const img = new Image();
-    img.onload = () => done(img);
-    img.onerror = fail;
-    img.src = `data:image/svg+xml,${encodeURIComponent(svg(who, mood).replace("<svg ", '<svg width="300" height="366" '))}`;
-  });
+/** Lines of text as large as the width allows, stacked from the top. */
+export function stack(c: CanvasRenderingContext2D, lines: { text: string; size?: number; weight?: number }[], x: number, y: number, width: number, cap = 460) {
+  c.textBaseline = "alphabetic";
+  for (const l of lines) {
+    let size = l.size ?? 0;
+    if (!size) {
+      c.font = font(100, l.weight);
+      size = Math.min(cap, (width / c.measureText(l.text).width) * 100);
+    }
+    c.font = font(size, l.weight);
+    y += size * 0.8;
+    c.fillText(l.text, x, y);
+    y += size * (l.size && l.size < 120 ? 0.4 : 0.03);
+  }
+  return y;
+}
 
-export async function drawCard({ round, cast, me, pay, verdict: v }: { round: Round; cast: Person[]; me: number; pay: number; verdict: Verdict }): Promise<Blob> {
-  await Promise.all(["Ultra", "Old Standard TT", "Courier Prime"].map((f) => document.fonts.load(`40px "${f}"`)));
+export async function drawCard({ round, cast, me, pay }: { round: Round; cast: Who[]; me: number; pay: number }): Promise<Blob> {
+  const seat = me >= 0 ? me : 0;
+  const lost = round.exit[seat] === NEVER;
+  const who = cast[seat];
+  const paper: Paper = lost ? "shut" : pay > 150 ? "panic" : "calm";
+  const sheets: Sheet[] = who === "hens" ? ["hen2", "hen1"] : [who];
+  await Promise.all([...sheets.map(load), document.fonts.load(font(100)), document.fonts.load(font(40, 600))]);
   const canvas = Object.assign(document.createElement("canvas"), { width: W, height: H });
   const c = canvas.getContext("2d")!;
-  const text = (s: string, x: number, y: number, font: string, fill = C.ink, align: CanvasTextAlign = "left", max?: number) => {
-    c.font = font;
-    c.fillStyle = fill;
-    c.textAlign = align;
-    c.fillText(s, x, y, max);
-  };
-  c.fillStyle = C.paper;
-  c.fillRect(0, 0, W, H);
-  c.strokeStyle = C.ink;
-  c.lineWidth = 6;
-  c.strokeRect(18, 18, W - 36, H - 36);
-  c.lineWidth = 1.5;
-  c.strokeRect(28, 28, W - 56, H - 56);
-  c.fillStyle = C.deep;
-  c.fillRect(28, 28, W - 56, 58);
-  text("THE PERFECTLY SAFE SAVINGS BANK", 52, 67, '26px "Ultra"', C.brass);
-  text("BANK RUN", W - 52, 67, '26px "Ultra"', C.light, "right");
-
-  // Headline on the left.
-  text(v.small, 56, 156, 'italic 38px "Old Standard TT"');
-  let size = 112;
-  do c.font = `${size}px "Ultra"`; while (c.measureText(v.big).width > 520 && (size -= 4));
-  text(v.big, 52, 156 + size * 0.95, c.font, v.kind === "ruined" ? C.red : C.green);
-  const after = 156 + size * 0.95 + 54;
-  text(v.after, 56, after, 'italic 34px "Old Standard TT"', C.ink, "left", 520);
-  if (me >= 0) text(`$100.00 in, $${pay.toFixed(2)} out`, 56, after + 56, 'bold 34px "Courier Prime"');
-
-  // The best line of the round, with the face that said it.
-  const beats = story(round, cast, me);
-  const best = beats.filter((b) => b.tone === "lie" && b.seat !== me).at(-1) ?? beats.filter((b) => b.tone === "lie").at(-1) ?? beats.filter((b) => b.tone === "bluff").at(-1);
-  if (best) {
-    c.drawImage(await picture(cast[best.seat], "shout"), 48, 452, 148, 181);
-    const words = best.text.split(" ");
-    const lines = [""];
-    c.font = '28px "Old Standard TT"';
-    for (const w of words) {
-      if (c.measureText(`${lines.at(-1)} ${w}`).width > 340) lines.push(w);
-      else lines[lines.length - 1] += `${lines.at(-1) ? " " : ""}${w}`;
-    }
-    lines.slice(0, 4).forEach((l, i) => text(l, 214, 500 + i * 34, '28px "Old Standard TT"'));
-  }
-
-  // The timeline on the right.
-  const [x0, x1, y0, row] = [700, 1040, 124, 82];
-  const x = (slot: number) => x0 + (slot / round.shut) * (x1 - x0);
-  const faces = await Promise.all(cast.map((p, i) => picture(p, round.exit[i] === NEVER ? "ruined" : "smug")));
-  for (let i = 0; i < SEATS; i++) {
-    const y = y0 + i * row + 40;
-    const out = round.exit[i] !== NEVER;
-    c.drawImage(faces[i], x0 - 78, y - 44, 60, 73);
-    c.lineCap = "round";
-    c.lineWidth = 11;
-    c.strokeStyle = out ? C.green : C.red;
-    c.beginPath();
-    c.moveTo(x0, y);
-    c.lineTo(x(Math.min(round.exit[i], round.shut)), y);
-    c.stroke();
-    if (out) {
-      c.fillStyle = C.brass;
-      c.strokeStyle = C.ink;
-      c.lineWidth = 3;
-      c.beginPath();
-      c.arc(x(round.exit[i]), y, 10, 0, 7);
-      c.fill();
-      c.stroke();
-    }
-    text(out ? `${(round.exit[i] / 100).toFixed(1)} s` : "RUINED", 1150, y + 9, 'bold 27px "Courier Prime"', out ? C.ink : C.red, "right");
-    text(i === me ? "You" : cast[i].first, x0, y + 32, 'italic 21px "Old Standard TT"');
-  }
-  for (const s of round.shouts.slice(0, round.said)) {
-    const [bx, by] = [Math.min(Math.max(x(s.slot), x0 + 30), x1 - 30), y0 + s.seat * row + 10];
-    const lie = toneOf(round, s) === "lie";
-    c.fillStyle = s.run ? C.red : C.deep;
-    c.fillRect(bx - 31, by - 14, 62, 25);
-    text(s.run ? "RUN" : "SAFE", bx, by + 6, '17px "Ultra"', C.light, "center");
-    if (lie) {
-      c.save();
-      c.translate(bx + 26, by - 10);
-      c.rotate(-0.2);
-      c.fillStyle = C.light;
-      c.strokeStyle = C.red;
-      c.lineWidth = 3;
-      c.fillRect(-22, -12, 44, 23);
-      c.strokeRect(-22, -12, 44, 23);
-      text("LIE", 0, 6, '17px "Ultra"', C.red, "center");
-      c.restore();
-    }
-  }
-  c.strokeStyle = C.ink;
-  c.lineWidth = 7;
-  c.beginPath();
-  c.moveTo(x1 + 10, y0);
-  c.lineTo(x1 + 10, y0 + SEATS * row - 10);
-  c.stroke();
-  text(`Doors shut at ${(round.shut / 100).toFixed(1)} s`, x1 + 10, y0 + SEATS * row + 14, 'italic 20px "Old Standard TT"', C.ink, "center");
-  text("Solana devnet, play money", 56, H - 42, '17px "Courier Prime"');
-  text(location.host, 560, H - 42, 'bold 19px "Courier Prime"', C.ink, "right");
-  return new Promise((done) => canvas.toBlob((b) => done(b!), "image/png"));
+  const figures: Puppet[] = sheets.map((s, i) => {
+    const p = puppet(who, s);
+    const [w, h] = FIGURES[s].size;
+    const height = Math.min(1150, (W * 1.15 * h) / w);
+    return Object.assign(p, { x: W * (0.6 + (sheets.length > 1 ? (i ? -0.28 : 0.16) : 0)), y: H + height * 0.2, h: height, z: i });
+  });
+  if (lost) figures.forEach((p) => { p.lean = 6; });
+  paint(c, W, H, 1, paper, figures);
+  c.fillStyle = PAPERS[paper].ink;
+  const margin = round.shut - round.exit[seat];
+  const y = stack(c, lost ? [{ text: "Still inside.", weight: 900 }] : [{ text: `$${Math.round(pay)}` }], 48, 24, W - 96, 330);
+  stack(c, [{ text: lost ? `The doors shut at ${secs(round.shut)}.` : margin > 0 ? `Out ${gap(margin)} before the doors.` : "Took the last of it.", size: 58, weight: 700 }], 52, y + 36, W);
+  c.fillRect(0, H - 150, W, 150);
+  c.fillStyle = PAPERS[paper].paper;
+  c.font = font(84);
+  c.fillText("Bank Run", 48, H - 48);
+  c.font = font(38, 600);
+  c.textAlign = "right";
+  c.fillText("Get out last. But get out.", W - 48, H - 54);
+  return new Promise((done, fail) => canvas.toBlob((b) => (b ? done(b) : fail(new Error("The card did not print."))), "image/png"));
 }

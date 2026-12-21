@@ -1,38 +1,18 @@
-// Everything before the doors open: the front of the bank, the lobby, the deposit.
+// Everything before the doors open: the street, the queue, the deposit.
 import { useEffect, useMemo, useState } from "react";
-import { CAST, STRANGER, castFor } from "./cast.ts";
 import type { Game } from "./game.ts";
 import { SEATS } from "./chain.ts";
-import { Fine, Portrait, Proof, money } from "./parts.tsx";
+import { Proof, REPO, money, useScene } from "./parts.tsx";
+import type { Who } from "./puppets.ts";
+import { queue, solo } from "./scenes.ts";
 import { sound } from "./sound.ts";
+import { WHO, calmer, stage } from "./stage.ts";
+import { NUMBER, castFor, nameOf } from "./story.ts";
 import { findWallets } from "./wallet.ts";
-
-const Facade = () => (
-  <svg className="facade" viewBox="0 0 400 250" aria-hidden>
-    <defs>
-      <pattern id="flute" width="6" height="8" patternUnits="userSpaceOnUse"><path d="M1.500 0v8" stroke="#231a10" strokeWidth=".9" opacity=".35" /></pattern>
-      <pattern id="shade" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0v5" stroke="#231a10" strokeWidth="1.300" opacity=".4" /></pattern>
-    </defs>
-    <g stroke="#231a10" strokeWidth="2.600" strokeLinejoin="round">
-      <path d="M200 6 376 66H24z" fill="#e9d9b8" /><path d="M200 22 326 62H74z" fill="url(#shade)" stroke="none" />
-      <circle cx="200" cy="46" r="13" fill="#e6c46a" />
-      <path d="M200 38v8l6 4" fill="none" strokeLinecap="round" />
-      <path d="M24 66h352v30H24z" fill="#12372a" />
-      <path d="M34 96h332v132H34z" fill="#d8c49a" /><path d="M34 96h332v16H34z" fill="url(#shade)" stroke="none" />
-      {[44, 106, 262, 324].map((x) => (
-        <g key={x}><path d={`M${x} 104h32v112h-32z`} fill="#f6edd8" /><path d={`M${x + 4} 104h24v112h-24z`} fill="url(#flute)" stroke="none" /><path d={`M${x - 4} 96h40v9h-40zM${x - 4} 214h40v12h-40z`} fill="#f6edd8" /></g>
-      ))}
-      <path d="M150 228V128q0-22 50-22t50 22v100z" fill="#1f5a43" />
-      <path d="M200 107v121M160 136h30v36h-30zM210 136h30v36h-30zM160 182h30v36h-30zM210 182h30v36h-30z" fill="none" />
-      <circle cx="194" cy="178" r="3.600" fill="#e6c46a" /><circle cx="206" cy="178" r="3.600" fill="#e6c46a" />
-      <path d="M18 226h364v12H18zM6 238h388v12H6z" fill="#e9d9b8" />
-    </g>
-    <text x="200" y="87" textAnchor="middle" fill="#e6c46a" fontFamily="Ultra" fontSize="16.500" letterSpacing="1">PERFECTLY SAFE SAVINGS</text>
-  </svg>
-);
 
 export function Hall({ game }: { game: Game }) {
   const [purse, setPurse] = useState<number | null>(null);
+  useScene(solo("hoopoe"), "calm", []);
   useEffect(() => {
     let on = true;
     setPurse(null);
@@ -40,23 +20,49 @@ export function Hall({ game }: { game: Game }) {
     return () => { on = false; };
   }, [game.wallet]);
   return (
-    <main className="hall">
-      <h1 className="wood"><span>Bank</span> <span>Run</span></h1>
-      <p className="lede">Six depositors. One secret pile of cash. The longer you stay, the more you take. Stay too long and you lose the lot.</p>
-      <div className="street">
-        <Facade />
-        <div className="crowd">{[CAST[1], CAST[0], CAST[5], STRANGER, CAST[2], CAST[3], CAST[6]].map((c, i) => <Portrait key={c.name} who={c} mood={(["uneasy", "shout", "uneasy", "calm", "panic", "shout", "uneasy"] as const)[i]} />)}</div>
+    <main>
+      <div className="hero hall">
+        <header data-above>
+          <h1>Bank <span>Run</span></h1>
+          <p className="lede">The last one out takes the most. Anyone still inside gets nothing.</p>
+        </header>
+        <div className="ink" data-below>
+          <button className="go" onClick={() => { sound.wake(); sound.play("coins"); void game.playAlone(); }}>Put in $100</button>
+          <p className="under">Play money on Solana devnet. No wallet, no sign-up.</p>
+        </div>
       </div>
-      <button className="brass" onClick={() => { sound.wake(); sound.play("bell"); void game.playAlone(); }}>
-        Deposit $100
-        <small>play money, no wallet, no sign-up</small>
-      </button>
-      <button className="paper" onClick={() => void game.host()}>Bring friends <small>up to six, by link</small></button>
-      <Winnings game={game} purse={purse} />
-      <Fine />
+      <div className="ink more">
+        <section>
+          <h2>How it goes</h2>
+          <p>Six of you put $100 in a bank. It has a secret pile of cash, and it burns down every second. Your share grows the longer you stay.</p>
+          <p>Every five seconds the bank says how many have left. It never says who. Each one who leaves burns five more seconds of cash.</p>
+          <p>Shout that it’s safe. Shout run. Nobody checks. When the cash is gone the doors shut, and those outside split all $600.</p>
+        </section>
+        <section>
+          <h2>Bring friends</h2>
+          <p>Up to six of you, by link. NPCs fill the empty places.</p>
+          <button className="second" onClick={() => { sound.wake(); void game.host(); }}>Open a table</button>
+        </section>
+        <Winnings game={game} purse={purse} />
+        <section>
+          <h2>Who can see what</h2>
+          <p>The cash, and who has left, sit in a private rollup until the doors shut. Not even this page can read them. Then everything lands on Solana, where you can check it.</p>
+          <p><a href={REPO}>Read the code</a></p>
+        </section>
+        <Credits />
+      </div>
     </main>
   );
 }
+
+const Credits = () => (
+  <section>
+    <h2>Who made this</h2>
+    <p>The animals were drawn by J. J. Grandville and cut in wood by his engravers for a book printed in 1842. They were not drawn for this game.</p>
+    <p>The piano is James P. Johnson, playing “Carolina Shout” in 1921. Every other sound is a recording too, from the USC and Sunset Editorial library kept by Craig Smith and from Joseph Sardin’s BigSoundBank.</p>
+    <p>The letters are Besley, by Owen Earl. <a href={`${REPO}/blob/main/CREDITS.md`}>Every source and licence</a></p>
+  </section>
+);
 
 /** Winnings are real tokens. Send them to a wallet of your own if you like. */
 function Winnings({ game, purse }: { game: Game; purse: number | null }) {
@@ -74,97 +80,119 @@ function Winnings({ game, purse }: { game: Game; purse: number | null }) {
     }
   };
   return (
-    <section className="winnings">
-      <p>
-        {game.wallet ? <>Winnings go to <b>{game.wallet.slice(0, 4)}…{game.wallet.slice(-4)}</b></> : "Winnings are kept in this browser"}
-        {purse !== null && <>, which holds <b>{money(purse)}</b></>}.{" "}
-        <button className="link" onClick={() => (game.wallet ? game.setWallet(null) : setOpen(!open))}>{game.wallet ? "Keep them here instead" : "Use my wallet"}</button>
-      </p>
+    <section>
+      <h2>Your winnings</h2>
+      <p>{game.wallet ? `They go to ${game.wallet.slice(0, 4)}…${game.wallet.slice(-4)}` : "They are kept in this browser"}{purse !== null && `, which holds ${money(purse)}`}. They are play-money tokens on devnet, worth nothing.</p>
+      <button className="second" onClick={() => (game.wallet ? game.setWallet(null) : setOpen(!open))}>{game.wallet ? "Keep them here" : "Use my wallet"}</button>
       {open && (
         <div className="choose">
-          {wallets.map((w) => <button key={w.name} className="paper" onClick={() => w.connect().then(use, () => setNote(`${w.name} did not share an address.`))}><img src={w.icon} alt="" width="20" height="20" /> {w.name}</button>)}
+          {wallets.map((w) => <button key={w.name} className="second" onClick={() => w.connect().then(use, () => setNote(`${w.name} said no. Nothing changed. Try again, or paste an address.`))}>{w.name}</button>)}
           <form onSubmit={(e) => { e.preventDefault(); use(typed); }}>
-            <input value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="or paste a Solana address" aria-label="Solana address for winnings" spellCheck={false} />
-            <button className="paper">Save</button>
+            <label>Or paste a Solana address<input value={typed} onChange={(e) => setTyped(e.target.value)} spellCheck={false} autoComplete="off" /></label>
+            <button className="second">Use it</button>
           </form>
-          <p className="fine">Only the address is read. You will never be asked to sign.</p>
+          <p>Only the address is read. You will never be asked to sign.</p>
         </div>
       )}
-      {note && <p className="fine">{note}</p>}
+      <p role="status">{note}</p>
     </section>
   );
+}
+
+/** Seats as people: the ones sitting are on stage, the rest are not here yet. */
+function useQueue(who: Who[], known: boolean) {
+  const [seen] = useState(() => new Set<Who>());
+  const here = known ? who : [];
+  useScene(queue(), "calm", []);
+  useEffect(() => {
+    for (const w of WHO) {
+      const [is, was] = [here.includes(w), seen.has(w)];
+      if (is && !was) {
+        seen.add(w);
+        const from = stage.of(w)[0]?.x < stage.w / 2 ? -1 : 1;
+        if (calmer()) stage.of(w).forEach((p) => (p.on = true));
+        else stage.arrive(w, from, seen.size * 0.16);
+        sound.play("felt", { delay: seen.size * 0.16 + 0.5 });
+      }
+      if (!is) stage.of(w).forEach((p) => (p.on = false));
+    }
+    stage.touch();
+  }, [here.join()]);
 }
 
 export function Lobby({ game }: { game: Game }) {
   const [copied, setCopied] = useState(false);
   const { vault, seat, busy, error } = game;
   const link = game.id === null ? "" : `${location.origin}/#table=${game.id}`;
-  const cast = castFor(game.id ?? 0n, seat);
+  const cast = castFor(game.id ?? 0n);
+  useQueue(cast.slice(0, vault?.seated ?? 0), !!vault && !error);
+  if (error) return <Trouble game={game} />;
   const share = async () => {
     try {
-      if (navigator.share && matchMedia("(pointer: coarse)").matches) return await navigator.share({ title: "Bank Run", text: "The bank is running out of cash. Come and queue.", url: link });
+      if (navigator.share && matchMedia("(pointer: coarse)").matches) return await navigator.share({ title: "Bank Run", text: "Come and stand in a queue with me.", url: link });
       await navigator.clipboard.writeText(link);
       setCopied(true);
     } catch { /* closed the sheet */ }
   };
-  if (error) return <Trouble game={game} />;
-  if (!vault) return <main className="notice"><h2>{busy ?? "Opening a table"}</h2><Dots /></main>;
+  const empty = SEATS - (vault?.seated ?? 0);
+  const [title, line] = !vault ? [busy ?? "Opening a table", "This takes a few seconds."]
+    : seat < 0 ? ["You are invited to a bank run", "Six people, $100 each, one bank. Play money. No wallet."]
+    : seat === 0 ? [empty === 5 ? "Nobody else is here" : `${NUMBER[vault.seated]} in the queue`, "Send the link. NPCs take the empty places."]
+    : [`You are ${nameOf(cast[seat])}`, `${NUMBER[vault.seated]} in the queue. The host opens the doors.`];
   return (
-    <main className="notice">
-      <h2>{seat < 0 ? "You are invited to a bank run" : seat === 0 ? "Your table is open" : "You are in the queue"}</h2>
-      <p>{seat < 0 ? "Each depositor puts in $100 of play money. No wallet and no sign-up." : seat === 0 ? "Send the link. NPCs take any seat still empty when you start." : "Waiting for the host to start."}</p>
-      <div className="bench">
-        {Array.from({ length: SEATS }, (_, i) => (
-          <figure key={i} className={i < vault.seated ? "" : "empty"}>
-            <Portrait who={cast[i]} mood="calm" />
-            <figcaption>{i === seat ? "You" : cast[i].first}<small>{i === seat ? "ready" : i < vault.seated ? "human" : "empty"}</small></figcaption>
-          </figure>
-        ))}
+    <main className="hero">
+      <header data-above role="status">
+        <h1 className="line">{title}</h1>
+        <p className="lede">{line}</p>
+      </header>
+      <div className="ink" data-below>
+        {vault && seat < 0 && <button className="go" disabled={!!busy} onClick={() => { sound.wake(); sound.play("coins"); void game.join(game.id!); }}>Put in $100</button>}
+        {vault && seat >= 0 && <button className="second" onClick={share}>{copied ? "Link copied" : "Send the link"}</button>}
+        {vault && seat === 0 && <button className="go" disabled={!!busy} onClick={() => { sound.wake(); void game.start(); }}>{busy ?? "Open the doors"}</button>}
+        {vault && seat === 0 && !busy && <p className="under">{empty ? `You start with ${NUMBER[empty].toLowerCase()} NPC${empty > 1 ? "s" : ""}.` : "Everyone is here."}</p>}
+        {!vault && <p className="under">Play money on Solana devnet.</p>}
       </div>
-      {seat < 0 ? (
-        <button className="brass" disabled={!!busy} onClick={() => { sound.wake(); void game.join(game.id!); }}>Deposit $100<small>and join the queue</small></button>
-      ) : (
-        <>
-          <button className="paper" onClick={share}>{copied ? "Link copied" : "Send the link"}<small>{link.replace(/^https?:\/\//, "").slice(0, 44)}</small></button>
-          {seat === 0 && <button className="brass" disabled={!!busy} onClick={() => { sound.wake(); void game.start(); }}>{busy ?? "Open the doors"}<small>{SEATS - vault.seated > 0 ? `with ${SEATS - vault.seated} NPC${SEATS - vault.seated > 1 ? "s" : ""}` : "everyone is here"}</small></button>}
-        </>
-      )}
-      <Fine />
     </main>
   );
 }
-
-const Dots = () => <p className="dots" aria-hidden><i /><i /><i /></p>;
 
 export function Trouble({ game }: { game: Game }) {
+  useScene(solo("cat"), "worried", []);
   return (
-    <main className="notice">
-      <h2>The bank regrets</h2>
-      <p>{game.error}</p>
-      <button className="brass" onClick={game.leave}>Back to the street</button>
-      <Fine />
+    <main className="hero">
+      <header data-above role="alert">
+        <h1 className="line">The bank is sorry</h1>
+        <p className="lede">{game.error}</p>
+      </header>
+      <div className="ink" data-below><button className="go" onClick={game.leave}>Start again</button></div>
     </main>
   );
 }
 
-/** A few seconds of real work, shown as the passbook being stamped. */
+/** A few seconds of real work while the queue gathers. */
 export function Dealing({ game }: { game: Game }) {
+  const cast = castFor(game.id ?? 0n);
+  useQueue(game.id === null ? ["hoopoe"] : cast, !game.error);
+  useEffect(() => {
+    const id = setInterval(() => { sound.music(true); sound.crowd(0); }, 400);
+    return () => clearInterval(id);
+  }, []);
   if (game.error) return <Trouble game={game} />;
-  if (game.watching && game.busy) return <main className="notice"><h2>{game.busy}</h2><Dots /></main>;
-  const alone = game.players.length < 2;
-  const steps: [string, string, boolean][] = [
-    ["Your $100 goes in", alone ? "Five NPC depositors put in the same." : "Everyone puts in the same.", !!game.took.stake || game.phase >= 0],
-    ["The books are sealed", "Nobody can see the cash, or who leaves. Not even this page.", !!game.txs.seal || game.phase >= 2],
-    ["The cash is counted", "An oracle fills six drawers at random. You get to look inside one.", game.phase >= 4 || !!game.mine?.dealt],
-  ];
-  const at = steps.findIndex((s) => !s[2]);
+  const [title, line] = game.watching && game.busy ? [game.busy, "Every finished round stays on the chain."]
+    : !game.took.stake && game.phase < 0 ? ["Your $100 is going in", "So is everyone else’s."]
+    : !game.txs.seal && game.phase < 2 ? ["The books are being sealed", "Nobody can see who leaves. Not even this page."]
+    : ["The cash is being counted", "It will not tell you how much. Only your own drawer."];
+  const npcs = SEATS - Math.max(1, game.players.length);
   return (
-    <main className="notice passbook">
-      <h2>Deposit book</h2>
-      <ol>{steps.map(([what, why, done], i) => (
-        <li key={what} className={done ? "done" : i === at ? "doing" : ""}><b>{what}</b><span>{why}</span><em aria-hidden>{done ? "DONE" : ""}</em></li>
-      ))}</ol>
-      <Proof game={game} />
+    <main className="hero">
+      <header data-above role="status">
+        <h1 className="line">{title}</h1>
+        <p className="lede">{line}</p>
+      </header>
+      <div className="ink" data-below>
+        <p className="under">{game.watching || game.id === null ? "Play money on Solana devnet." : `You are ${nameOf(cast[Math.max(0, game.seat)])}. ${npcs === 5 ? "The other five are NPCs." : npcs ? `${NUMBER[npcs]} of the others ${npcs > 1 ? "are NPCs" : "is an NPC"}.` : "Everyone else is human."}`}</p>
+        <Proof game={game} />
+      </div>
     </main>
   );
 }

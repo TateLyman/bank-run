@@ -1,70 +1,97 @@
-// Turn a finished round into the lines the reveal reads out.
+// Turn a finished round into the posters the replay shows, one plain sentence each.
 import { NEVER } from "./chain.ts";
 import type { Round } from "./chain.ts";
-import type { Person } from "./cast.ts";
+import type { Who } from "./puppets.ts";
 
-export type Tone = "left" | "lie" | "bluff" | "true" | "shut";
-export type Beat = { slot: number; seat: number; tone: Tone; text: string; hold: number; shout?: number };
-
-/** Someone this close to leaving did not think it was safe. */
-const SOON = 600;
+const NAMES: Record<Who, { the: string; many?: boolean; they: string }> = {
+  hoopoe: { the: "the hoopoe", they: "he" }, crow: { the: "the crow", they: "he" }, cockatoo: { the: "the cockatoo", they: "she" },
+  cat: { the: "the cat", they: "he" }, gossips: { the: "the gossips", many: true, they: "they" }, hens: { the: "the hens", many: true, they: "they" },
+};
+export const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
+export const nameOf = (who: Who) => NAMES[who].the;
+export const NUMBER = ["Nobody", "One", "Two", "Three", "Four", "Five", "Six"];
 export const secs = (slots: number) => `${(slots / 100).toFixed(1)} s`;
 /** A rollup slot is 10 ms on the bank's clock. */
 export const gap = (slots: number) => (slots < 100 ? `${slots * 10} ms` : `${(slots / 100).toFixed(slots < 1000 ? 2 : 1)} s`);
-const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 
-export function toneOf(r: Round, s: { slot: number; seat: number; run: boolean }): "lie" | "bluff" | "true" {
-  const end = r.exit[s.seat] === NEVER ? r.shut : r.exit[s.seat];
-  const out = r.exit[s.seat] <= s.slot;
-  if (!s.run) return out || (r.exit[s.seat] !== NEVER && end - s.slot < SOON) ? "lie" : "true";
-  return !out && end - s.slot >= SOON ? "bluff" : "true";
+/** The player at seat 0 is always the hoopoe; the rest change places by table. */
+export function castFor(id: bigint): Who[] {
+  const rest: Who[] = ["crow", "cockatoo", "cat", "gossips", "hens"];
+  let n = Number(id % 1_000_003n) + 1;
+  for (let i = rest.length - 1; i > 0; i--) {
+    n = (n * 48271) % 2147483647;
+    const j = n % (i + 1);
+    [rest[i], rest[j]] = [rest[j], rest[i]];
+  }
+  return ["hoopoe", ...rest];
 }
 
-export function story(r: Round, cast: Person[], me: number): Beat[] {
-  const beats: Beat[] = [];
-  const who = (i: number) => (i === me ? "You" : cast[i].first);
-  const was = (i: number) => (i === me ? "You had" : `${cap(cast[i].they)} had`);
-  const they = (i: number) => (i === me ? "You" : cap(cast[i].they));
-  r.exit.forEach((slot, seat) => {
-    if (slot !== NEVER) beats.push({ slot, seat, tone: "left", text: `${who(seat)} left at ${secs(slot)}.`, hold: 550 });
-  });
-  r.shouts.slice(0, r.said).forEach((s, shout) => {
-    const [exit, tone] = [r.exit[s.seat], toneOf(r, s)];
-    const [out, ruined] = [exit <= s.slot, exit === NEVER];
-    const told = s.seat === me ? "told them" : me >= 0 ? "told you" : "told everyone";
-    const at = `At ${secs(s.slot)} ${s.seat === me ? "you" : who(s.seat)}`;
-    let text;
-    if (!s.run) {
-      if (out) text = `${at} ${told} it was SAFE. ${was(s.seat)} been outside for ${secs(s.slot - exit)}.`;
-      else if (ruined) text = `${at} ${told} it was SAFE. ${they(s.seat)} never got out.`;
-      else if (tone === "lie") text = `${at} ${told} it was SAFE. ${they(s.seat)} left ${secs(exit - s.slot)} later.`;
-      else text = `${at} ${told} it was SAFE. True enough.`;
-    } else if (out) text = `${at} ${told} to RUN. ${was(s.seat)} already gone.`;
-    else if (tone === "bluff") text = ruined ? `${at} ${told} to RUN. ${they(s.seat)} never moved.` : `${at} ${told} to RUN. ${they(s.seat)} stayed another ${secs(exit - s.slot)}.`;
-    else text = `${at} ${told} to RUN. ${they(s.seat)} meant it.`;
-    beats.push({ slot: s.slot, seat: s.seat, tone, text, shout, hold: { lie: 1700, bluff: 1300, true: 800 }[tone] });
-  });
-  if (r.shut !== NEVER) beats.push({ slot: r.shut, seat: -1, tone: "shut", text: `At ${secs(r.shut)} the doors shut.`, hold: 900 });
-  beats.sort((a, b) => a.slot - b.slot || a.seat - b.seat);
-  // Long rounds talk a lot: keep the whole replay near twelve seconds.
-  const total = beats.reduce((n, b) => n + b.hold, 0);
-  const squeeze = Math.max(0.6, Math.min(1, 9500 / total));
-  return beats.map((b) => ({ ...b, hold: b.hold * squeeze }));
+/** Someone this close to leaving did not think it was safe. */
+const SOON = 600;
+type Tone = "lie" | "bluff" | "true";
+export function toneOf(r: Round, s: { slot: number; seat: number; run: boolean }): Tone {
+  const gone = r.exit[s.seat] !== NEVER;
+  const out = gone && r.exit[s.seat] <= s.slot;
+  if (!s.run) return out || (gone && r.exit[s.seat] - s.slot < SOON) ? "lie" : "true";
+  return !out && (gone ? r.exit[s.seat] : r.shut) - s.slot >= SOON ? "bluff" : "true";
+}
+
+export type Poster = {
+  seats: number[];
+  /** "The cockatoo left at 22.4 s." */
+  line: string;
+  /** "Said this at 24.0 s:" and the word, with the shout it came from. */
+  then?: string; run?: boolean; shout?: number; tone: Tone | "plain" | "trapped";
+  slot: number; hold: number;
+};
+
+export function posters(r: Round, cast: Who[], me: number): Poster[] {
+  const out: Poster[] = [];
+  const order = r.exit.map((slot, seat) => ({ slot, seat })).sort((a, b) => a.slot - b.slot);
+  const said = (seat: number) => {
+    const all = r.shouts.slice(0, r.said).map((s, shout) => ({ ...s, shout, tone: toneOf(r, s) })).filter((s) => s.seat === seat);
+    return all.filter((s) => s.tone === "lie").at(-1) ?? all.filter((s) => s.tone === "bluff").at(-1) ?? all.at(-1);
+  };
+  for (const { slot, seat } of order) {
+    if (slot === NEVER) continue;
+    const you = seat === me;
+    const s = said(seat);
+    const p: Poster = { seats: [seat], line: `${you ? "You" : cap(nameOf(cast[seat]))} left at ${secs(slot)}.`, tone: "plain", slot, hold: 1150 };
+    if (s && s.tone === "lie") {
+      Object.assign(p, { run: s.run, shout: s.shout, tone: "lie", hold: 3100, then: s.slot >= slot ? `${you ? "You said" : "Said"} this at ${secs(s.slot)}:` : `${you ? "You said" : "Said"} this ${gap(slot - s.slot)} before:` });
+    } else if (s && s.tone === "bluff") {
+      Object.assign(p, { run: true, shout: s.shout, tone: "bluff", hold: 2500, then: `Said this at ${secs(s.slot)}, then stayed ${secs(slot - s.slot)}:` });
+    } else if (s && s.run && s.slot >= slot) {
+      Object.assign(p, { run: true, shout: s.shout, tone: "true", hold: 2100, then: "Then, from outside:" });
+    }
+    out.push(p);
+  }
+  const lost = order.filter((o) => o.slot === NEVER).map((o) => o.seat);
+  if (lost.length) {
+    const names = lost.map((s) => (s === me ? "you" : nameOf(cast[s])));
+    if (me >= 0) names.sort((a, b) => Number(b === "you") - Number(a === "you"));
+    const list = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0];
+    const p: Poster = { seats: lost, line: `${cap(list)} never left.`, tone: "trapped", slot: r.shut, hold: 2300 };
+    const s = lost.map(said).find((x) => x && !x.run);
+    if (s) Object.assign(p, { run: false, shout: s.shout, hold: 3000, then: `${s.seat === me ? "You" : cap(nameOf(cast[s.seat]))} had said, at ${secs(s.slot)}:` });
+    out.push(p);
+  }
+  return out;
 }
 
 export type Verdict = { kind: "out" | "ruined" | "void" | "watch"; small: string; big: string; after: string };
 /** The headline for this player. */
 export function verdict(r: Round, isVoid: boolean, me: number, late: number | null): Verdict {
-  if (isVoid) return { kind: "void", small: "The bank", big: "never opened", after: "Every stake was returned." };
-  if (r.exits === 0) return { kind: "void", small: "Nobody", big: "got out", after: "So every stake was returned." };
-  if (me < 0) return { kind: "watch", small: "The doors shut at", big: secs(r.shut), after: `${r.exits} of 6 got out.` };
+  if (isVoid) return { kind: "void", small: "The bank", big: "never opened.", after: "Everyone gets their $100 back." };
+  if (r.exits === 0) return { kind: "void", small: "Nobody", big: "got out.", after: "So everyone gets their $100 back." };
+  if (me < 0) return { kind: "watch", small: "The doors shut at", big: secs(r.shut), after: `${NUMBER[r.exits]} got out.` };
   const exit = r.exit[me];
   if (exit === NEVER) {
-    if (late !== null && late >= 0) return { kind: "ruined", small: "You were", big: gap(Math.max(1, Math.round(late))), after: "too late. The doors were already shut." };
-    return { kind: "ruined", small: "The doors shut", big: "on you", after: `at ${secs(r.shut)}. ${r.exits} got out.` };
+    if (late !== null && late >= 0) return { kind: "ruined", small: "You were", big: gap(Math.max(1, Math.round(late))), after: "too late." };
+    return { kind: "ruined", small: "You were", big: "still inside.", after: `${NUMBER[r.exits]} got out. They have your $100.` };
   }
   const margin = r.shut - exit;
-  if (margin > 0) return { kind: "out", small: "You got out", big: gap(margin), after: "before the doors shut." };
-  if (r.exits === 6) return { kind: "out", small: "You were", big: "last out", after: "Everybody made it. You held on longest." };
-  return { kind: "out", small: "You took the", big: "last of the cash", after: "The doors shut behind you." };
+  if (margin > 0) return { kind: "out", small: "You got out", big: gap(margin), after: "before the doors." };
+  if (r.exits === 6) return { kind: "out", small: "Everyone got out.", big: "You were last.", after: "That pays the most." };
+  return { kind: "out", small: "You took", big: "the last of it.", after: "The doors shut behind you." };
 }

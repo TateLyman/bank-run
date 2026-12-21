@@ -1,78 +1,104 @@
-// The end of a round: the doors slam, the drawers open, and the replay shows
-// who left when, next to what they were shouting.
-import { useEffect, useMemo, useRef, useState } from "react";
-import { castFor } from "./cast.ts";
-import type { Mood, Person } from "./cast.ts";
+// The end of a round: the doors, the dark, then who left when and what they
+// were shouting at the time.
+import { useEffect, useMemo, useState } from "react";
+import { drawCard } from "./card.ts";
 import { NEVER, SEATS } from "./chain.ts";
 import type { Round } from "./chain.ts";
 import type { Game } from "./game.ts";
 import { POT, STAKE, store } from "./game.ts";
-import { Fine, Portrait, Proof, explorer, money, useFrame } from "./parts.tsx";
-import { drawCard } from "./card.ts";
+import { Live, Proof, Slam, SoundSwitch, burntAt, explorer, jolt, money, paperFor } from "./parts.tsx";
+import type { Paper, Who } from "./puppets.ts";
 import { hindsight, payouts } from "./replay.ts";
+import { room, solo, trapped } from "./scenes.ts";
+import type { Plan } from "./scenes.ts";
 import { sound } from "./sound.ts";
-import { secs, story, toneOf, verdict } from "./story.ts";
-import type { Beat } from "./story.ts";
+import { calmer, stage } from "./stage.ts";
+import { NUMBER, cap, castFor, nameOf, posters, secs, verdict } from "./story.ts";
+import type { Poster } from "./story.ts";
 
-// Milliseconds from the slam.
-const DOORS = 3400;
-const DRAWER = 300;
-const DRAWERS = DOORS + 500;
-const REPLAY = DRAWERS + DRAWER * SEATS + 1300;
+type Step = { kind: "doors" | "shut" | "verdict" | "cash" | "end"; hold: number } | { kind: "poster"; hold: number; poster: Poster; i: number };
 
-type Cue = Beat & { from: number; at: number; until: number };
-/** Travel to each beat, then hold there long enough to read it. */
-function schedule(beats: Beat[], shut: number): Cue[] {
-  let [t, slot] = [REPLAY, 0];
-  return beats.map((b) => {
-    const from = t;
-    const at = from + ((b.slot - slot) / shut) * 3600;
-    t = at + b.hold;
-    slot = b.slot;
-    return { ...b, from, at, until: t };
-  });
+/** The paper as it was at that moment of the round. */
+function paperAt(r: Round, slot: number): Paper {
+  const k = Math.min(r.posted, Math.floor(slot / 500));
+  return paperFor(burntAt(k * 5, k ? r.statements[k - 1] : 0));
 }
-function head(cues: Cue[], t: number): number {
-  let slot = 0;
-  for (const c of cues) {
-    if (t < c.from) return slot;
-    if (t < c.at) return slot + ((c.slot - slot) * (t - c.from)) / (c.at - c.from);
-    slot = c.slot;
-  }
-  return slot;
-}
+const set = (plan: () => Plan, paper: Paper) => { stage.setPaper(paper); stage.scene(plan, room); };
 
 export function Reveal({ game }: { game: Game }) {
-  const { round, humans, void: isVoid } = game.final!;
+  const { round, void: isVoid, humans } = game.final!;
   const { seat: me } = game;
-  const cast = useMemo(() => castFor(game.id!, me), [game.id, me]);
-  const beats = useMemo(() => (isVoid ? [] : story(round, cast, me)), [round, cast, me, isVoid]);
-  const cues = useMemo(() => schedule(beats, Math.max(1, round.shut)), [beats, round.shut]);
-  const end = isVoid ? DOORS : (cues.at(-1)?.until ?? REPLAY) + 300;
-  const start = useRef(performance.now());
-  const [done, setDone] = useState(false);
-  const now = useFrame(!done);
-  const t = done ? end : now - start.current;
-  const played = useRef(new Set<string>());
-  const once = (what: string, when: number, f: () => void) => {
-    if (t >= when && !played.current.has(what)) {
-      played.current.add(what);
-      if (!done) queueMicrotask(f);
-    }
-  };
-  const late = game.pressed !== null && round.exit[me] === NEVER ? game.pressed + 12 - round.shut : null;
-  const v = verdict(round, isVoid, me, late);
+  const cast = useMemo(() => castFor(game.id!), [game.id]);
+  const late = game.pressed !== null && me >= 0 && round.exit[me] === NEVER ? game.pressed + 12 - round.shut : null;
+  const v = useMemo(() => verdict(round, isVoid, me, late), [round, isVoid, me]);
+  const steps = useMemo<Step[]>(() => [
+    { kind: "doors", hold: 590 }, { kind: "shut", hold: 1700 }, { kind: "verdict", hold: 2700 },
+    ...(isVoid || !round.exits ? [] : [{ kind: "cash" as const, hold: 3400 }, ...posters(round, cast, me).map((poster, i) => ({ kind: "poster" as const, hold: poster.hold, poster, i }))]),
+    { kind: "end", hold: Infinity },
+  ], [round, cast, me, isVoid]);
+  const [at, setAt] = useState(0);
+  const step = steps[at];
   const pay = me >= 0 ? game.payoutOf(me) : 0;
+  const lost = cast.filter((_, i) => round.exit[i] === NEVER);
+  const [beats, setBeats] = useState<number[]>([0]);
+  const [dark, setDark] = useState(0);
 
-  once("slam", 230, () => { sound.play("slam"); navigator.vibrate?.([60, 40, 120]); });
-  once("poster", 1050, () => sound.play("stamp"));
-  if (!isVoid) round.drawers.forEach((_, i) => once(`d${i}`, DRAWERS + i * DRAWER, () => sound.play("drawer")));
-  cues.forEach((c, i) => once(`c${i}`, c.at, () => sound.play(c.tone === "shut" ? "slam" : c.tone === "left" ? "tick" : c.tone === "true" ? "flap" : "stamp")));
-  once("end", end, () => {
-    if (v.kind === "out") for (let i = 0; i < 9; i++) sound.play("coin", 0, i * 0.075);
-    else if (v.kind === "ruined") sound.play("sorry");
-  });
-  useEffect(() => { if (t >= end && !done) setDone(true); }, [t, end, done]);
+  // What each step does to the stage and the sound.
+  useEffect(() => {
+    const later: ReturnType<typeof setTimeout>[] = [];
+    const after = (ms: number, f: () => void) => later.push(setTimeout(f, ms));
+    switch (step.kind) {
+      case "doors": // Two frames to close, a tenth of a second of nothing, one jolt.
+        sound.cut();
+        sound.play("slam");
+        navigator.vibrate?.([70, 40, 160]);
+        setDark(1);
+        after(83, () => { setDark(2); set(() => ({}), "shut"); });
+        after(185, () => { setDark(0); jolt(); });
+        break;
+      case "shut":
+        set(trapped(lost), "shut");
+        lost.forEach((w) => stage.trap(w));
+        if (!calmer()) stage.rain(26, 2.6).slice(0, 16).forEach((d, i) => sound.play(i % 4 === 3 ? "felt" : "flutter", { delay: d, gain: 0.7 }));
+        if (lost.length) {
+          sound.trappedCrowd(true);
+          sound.play("knocks", { delay: 0.7, muffled: true });
+          after(1500, () => sound.voice(lost.includes("cat") ? "cat" : lost[0], "trapped", { muffled: true }));
+        }
+        break;
+      case "poster": {
+        const { poster: p } = step;
+        const who = cast[p.seats[0]];
+        sound.trappedCrowd(false);
+        const plan = p.seats.length > 1 ? trapped(p.seats.map((s) => cast[s])) : solo(who, step.i % 2 ? -1 : 1);
+        const paper = p.tone === "trapped" ? "shut" : paperAt(round, p.slot);
+        if (paper !== stage.paper) sound.play("thump");
+        else sound.play("paper-slap", { gain: 0.6 });
+        set(plan, paper);
+        if (p.tone === "trapped") p.seats.forEach((s) => stage.trap(cast[s]));
+        if (p.run === undefined) break;
+        // The same call they made in the round, dragging like a slowed record.
+        const speaker = cast[round.shouts[p.shout!].seat];
+        const rate = p.tone === "true" ? 1 : 0.75;
+        after(900, () => {
+          const said = sound.voice(speaker, p.run ? "run" : "safe", { take: sound.heard.get(`${speaker}.${p.run}`) ?? p.shout! % 3, rate });
+          setBeats(said.beats);
+          if (!calmer()) stage.cry(speaker, said.beats, said.length, false);
+        });
+        break;
+      }
+      case "end":
+        sound.trappedCrowd(false);
+        if (v.kind === "out") {
+          set(solo(cast[me]), "calm");
+          sound.play("thump");
+          sound.play("payout", { take: pay < 120 ? 0 : pay < 200 ? 1 : 2, delay: 0.1 });
+        } else if (v.kind === "ruined") set(trapped(lost), "shut");
+        else set(isVoid || !round.exits ? trapped(cast) : solo("hoopoe"), isVoid || !round.exits ? "worried" : "calm");
+    }
+    if (step.hold < Infinity) after(step.hold, () => setAt((n) => n + 1));
+    return () => later.forEach(clearTimeout);
+  }, [at]);
   useEffect(() => { if (!game.watching && me >= 0) store.set("rounds", String(Number(store.get("rounds") ?? 0) + 1)); }, []);
   useEffect(() => {
     if (!game.record) return;
@@ -80,128 +106,89 @@ export function Reveal({ game }: { game: Game }) {
     if (location.hash !== q) history.replaceState(null, "", q);
   }, [game.record, me]);
 
-  const skip = () => { if (t > 900) { start.current = performance.now() - end; setDone(true); } };
-  const leaves = t >= DOORS;
-  const cue = cues.filter((c) => t >= c.at).at(-1);
-  const at = done ? round.shut : head(cues, t);
-
-  return (
-    <>
-      <div className={`doors ${leaves ? "gone" : ""} ${v.kind}`} onClick={skip} aria-hidden={leaves}>
-        <i className="leaf left" /><i className="leaf right" />
-        <div className={`poster ${t > 1000 ? "up" : ""}`}><p>{v.small}</p><strong>{v.big}</strong><p>{v.after}</p></div>
-      </div>
-      <main className={`reveal ${v.kind} ${done ? "done" : ""}`} onClick={done ? undefined : skip}>
-        <h2 className="headline"><span>{v.small}</span> <strong>{v.big}</strong> <span>{v.after}</span></h2>
-        {!isVoid && <>
-          <Drawers round={round} cast={cast} me={me} humans={humans} open={Math.floor((t - DRAWERS) / DRAWER) + 1} sums={t > DRAWERS + DRAWER * SEATS} />
-          <Timeline round={round} cast={cast} me={me} at={at} cues={cues} t={t} done={done} />
-          <p className={`caption ${cue?.tone ?? ""}`} aria-live="polite">{done ? <Punchline cues={cues} /> : cue?.text ?? "Now, what really happened."}</p>
-        </>}
-        <div className={`after ${done ? "up" : ""}`}>
-          {me >= 0 && <Money game={game} pay={pay} />}
-          <button className="brass" onClick={() => { sound.wake(); sound.play("bell"); void game.playAlone(); }}>{v.kind === "ruined" ? "Queue again" : "Deposit again"}<small>another $100 of play money</small></button>
-          {!isVoid && <Share game={game} cast={cast} pay={pay} />}
-          {!isVoid && me >= 0 && done && <Hindsight game={game} />}
-          <section className="checks">
-            <h3>Check it yourself</h3>
-            <Proof game={game} />
-            <p>{game.verified ? "This page replayed the round from the oracle's number with the program's own code. Every byte matches what Solana recorded." : game.verified === false ? "The replay does not match what Solana recorded. Please tell us." : "Waiting for the round to land on Solana, then this page will replay it."}</p>
-          </section>
-          <Fine />
-        </div>
-      </main>
-    </>
-  );
-}
-
-const Drawers = ({ round, cast, me, humans, open, sums }: { round: Round; cast: Person[]; me: number; humans: number; open: number; sums: boolean }) => {
+  if (step.kind === "end") return <End {...{ game, round, cast, me, humans, pay, v, isVoid }} />;
+  const on = () => { if (at > 0) setAt(at + 1); };
   const cash = round.drawers.reduce((a, b) => a + b, 0);
-  const count = Math.max(0, Math.min(SEATS, open));
+  const p = step.kind === "poster" ? step.poster : null;
   return (
-    <section className="drawers">
-      <ol>{round.drawers.map((d, i) => (
-        <li key={i} className={`drawer ${i < open ? "open" : ""} ${i === me ? "me" : ""}`}><div className="inside"><b>{i < open ? d : ""}</b></div><span>{i === me ? "You" : cast[i].first}<small>{i === me ? "\u00a0" : i < humans ? "human" : "NPC"}</small></span></li>
-      ))}</ol>
-      <p>{sums
-        ? <><b>{cash} s</b> of cash. Burnt: <b>{(round.shut / 100).toFixed(1)} s</b> on the clock and <b>{5 * round.exits} s</b> for {round.exits} exit{round.exits === 1 ? "" : "s"}.</>
-        : <><b>{round.drawers.slice(0, count).reduce((a, b) => a + b, 0)} s</b> of cash in the bank</>}</p>
-    </section>
+    <main className={`hero reveal ${step.kind}`} onClick={on}>
+      {dark > 0 && <div className={`doors ${dark > 1 ? "full" : ""}`} aria-hidden><i /><i /></div>}
+      <header data-above aria-live="polite">
+        {step.kind === "shut" && <h1 className="huge">Shut.</h1>}
+        {step.kind === "verdict" && <h1 className="said"><span>{v.small}</span> <b>{v.big}</b> <span>{v.after}</span></h1>}
+        {step.kind === "cash" && <h1 className="said"><span>The bank had</span> <b>{cash} s</b> <span>of cash. The clock burnt {Math.round(round.shut / 100)}. {round.exits === SEATS ? "All six" : NUMBER[round.exits]} of you leaving burnt {5 * round.exits}.</span></h1>}
+        {p && <div className="poster" key={at}>
+          <h1 className={p.line.length > 34 ? "line long" : "line"}>{p.line}</h1>
+          {p.then && <p className="lede then">{p.then}</p>}
+          {p.run !== undefined && <Quote words={p.run ? "Run!" : "It’s safe!"} beats={beats} />}
+          {p.seats.length === 1 && p.seats[0] >= humans && <p className="npc">{cap(nameOf(cast[p.seats[0]]))} {cast[p.seats[0]] === "gossips" || cast[p.seats[0]] === "hens" ? "are" : "is"} an NPC.</p>}
+        </div>}
+      </header>
+      {at > 2 && <div className="ink slim" data-below>
+        <SoundSwitch />
+        <button className="skip" onClick={(e) => { e.stopPropagation(); setAt(steps.length - 1); }}>Skip to the money</button>
+      </div>}
+    </main>
   );
-};
+}
+/** The words wait for the voice, 900 ms in. */
+const Quote = ({ words, beats }: { words: string; beats: number[] }) => <p className="quote"><Slam words={words} beats={beats.map((b) => b + 0.9)} /></p>;
 
-const [X0, X1, ROW, TOP] = [54, 296, 42, 20];
-function Timeline({ round, cast, me, at, cues, t, done }: { round: Round; cast: Person[]; me: number; at: number; cues: Cue[]; t: number; done: boolean }) {
-  const x = (slot: number) => X0 + (slot / round.shut) * (X1 - X0);
+type EndProps = { game: Game; round: Round; cast: Who[]; me: number; humans: number; pay: number; v: ReturnType<typeof verdict>; isVoid: boolean };
+function End({ game, round, cast, me, humans, pay, v, isVoid }: EndProps) {
   const paid = payouts(round, POT);
-  const shut = at >= round.shut && (done || t >= (cues.at(-1)?.at ?? 0));
-  const mood = (i: number): Mood => {
-    const cue = cues.filter((c) => t >= c.at).at(-1);
-    if (!done && cue?.seat === i && cue.shout !== undefined) return "shout";
-    if (round.exit[i] <= at) return "smug";
-    return shut ? "ruined" : at > round.shut * 0.7 ? "uneasy" : "calm";
-  };
+  const again = () => { sound.wake(); sound.play("coins"); sound.heard.clear(); void game.playAlone(); };
+  const { record, verified } = game;
+  const nobody = isVoid || !round.exits;
   return (
-    <section className="timeline">
-      <svg viewBox={`0 0 360 ${TOP + SEATS * ROW + 6}`} role="img" aria-label="When everyone left and what they shouted">
-        {Array.from({ length: round.posted }, (_, i) => (i + 1) * 500).map((s, i) => (
-          <g key={s} className={`post ${at >= s ? "" : "dim"}`}><path d={`M${x(s)} ${TOP - 4}V${TOP + SEATS * ROW}`} /><text x={x(s)} y={TOP - 8}>{round.statements[i]} left</text></g>
-        ))}
-        {cast.map((c, i) => {
-          const y = TOP + i * ROW + 24;
-          const exit = Math.min(round.exit[i], round.shut);
-          const gone = round.exit[i] <= at;
-          return (
-            <g key={i} className={`row ${gone ? "gone" : shut ? "ruin" : ""} ${i === me ? "me" : ""}`}>
-              <path className="stay" d={`M${X0} ${y}H${Math.max(X0, x(Math.min(exit, at)))}`} />
-              {gone && <><path className="away" d={`M${x(exit) + 5} ${y}H${x(at)}`} /><circle cx={x(exit)} cy={y} r="5" className="exit" /><text className="when" x={Math.min(x(exit), X1 - 14)} y={y + 14}>{(exit / 100).toFixed(1)}</text></>}
-              <text className="who" x="24.5" y={y + 18}>{i === me ? "You" : c.first}</text>
-              {shut && <g className={`paid ${gone ? "" : "lost"}`}><text x="357" y={y + 5}>{gone || round.exits === 0 ? `$${(Number(paid[i]) / 100).toFixed(0)}` : "RUINED"}</text></g>}
-            </g>
-          );
-        })}
-        {round.shouts.slice(0, round.said).map((s, n) => {
-          if (s.slot > at) return null;
-          const tone = toneOf(round, s);
-          const [bx, by] = [Math.min(Math.max(x(s.slot), X0 + 16), X1 - 16), TOP + s.seat * ROW + 9];
-          return (
-            <g key={n} className={`said ${s.run ? "run" : "calm"} ${tone}`} transform={`translate(${bx} ${by})`}>
-              <path d="M-16 -8h32v13h-13l-3 4l-3 -4h-13z" /><text y="2">{s.run ? "RUN" : "SAFE"}</text>
-              {tone === "lie" && <g className="lie"><rect x="-13" y="-6" width="26" height="12" rx="1.500" /><text y="3.600">LIE</text></g>}
-            </g>
-          );
-        })}
-        {shut && <path className="shutline" d={`M${X1 + 3} ${TOP - 6}V${TOP + SEATS * ROW}`} />}
-      </svg>
-      {cast.map((c, i) => <Portrait key={i} who={c} mood={mood(i)} className={round.exit[i] === NEVER && shut ? "lost" : ""} />)}
-    </section>
+    <main className={`end ${v.kind}`}>
+      <div className="hero">
+        <header data-above>
+          <p className="lede">{v.small} {v.big} {v.after}</p>
+          {me >= 0 && <h1 className="share"><Live read={() => money(pay)} className="big" tall={0.9} /></h1>}
+          {me >= 0 ? <p className="what">{nobody ? "back, out of" : "out, for"} {money(Number(STAKE) / 100)} in. {record ? <a href={explorer("tx", record.signature)} target="_blank" rel="noreferrer">Paid on Solana</a> : "Being paid on Solana."}</p>
+            : <h1 className="line">That was someone else’s money.</h1>}
+        </header>
+        <div className="ink" data-below>
+          <button className="go" onClick={again}>{me < 0 ? "Put in $100" : "Play again"}</button>
+          <div className="pair">
+            {!nobody && <Share game={game} cast={cast} pay={pay} />}
+            <a className="second" href="#what" onClick={(e) => { e.preventDefault(); document.getElementById("what")?.scrollIntoView({ behavior: calmer() ? "auto" : "smooth" }); }}>What happened</a>
+          </div>
+        </div>
+      </div>
+      <div className="ink more" id="what">
+        {!nobody && <section>
+          <h2>Who left when</h2>
+          <table>
+            <thead><tr><th scope="col">Who</th><th scope="col">Drawer</th><th scope="col">Left at</th><th scope="col">Got</th></tr></thead>
+            <tbody>{round.exit.map((slot, i) => ({ slot, i })).sort((a, b) => a.slot - b.slot).map(({ slot, i }) => (
+              <tr key={i} className={slot === NEVER ? "lost" : ""}>
+                <th scope="row">{i === me ? "You" : cap(nameOf(cast[i]))}{i >= humans && <small> NPC</small>}</th>
+                <td>{round.drawers[i]} s</td><td>{slot === NEVER ? "never" : secs(slot)}</td><td>${(Number(paid[i]) / 100).toFixed(0)}</td>
+              </tr>
+            ))}</tbody>
+          </table>
+          <p>The doors shut at {secs(round.shut)}.</p>
+        </section>}
+        {!nobody && me >= 0 && <Hindsight game={game} />}
+        <section>
+          <h2>Check it yourself</h2>
+          <p>{verified ? "This page has replayed the round from the oracle’s number, with the program’s own code. Every byte matches what Solana recorded." : verified === false ? "The replay does not match what Solana recorded. Please tell us." : "When the round lands on Solana, this page will replay it and compare."}</p>
+          <Proof game={game} />
+        </section>
+        <section><button className="second" onClick={game.leave}>Back to the street</button></section>
+      </div>
+    </main>
   );
 }
 
-/** The best lie of the round, left on screen at the end. */
-const Punchline = ({ cues }: { cues: Cue[] }) => {
-  const best = cues.filter((c) => c.tone === "lie").at(-1) ?? cues.filter((c) => c.tone === "bluff").at(-1) ?? cues.filter((c) => c.tone === "left").at(-1);
-  return <>{best?.text ?? "Nobody moved."}</>;
-};
-
-function Money({ game, pay }: { game: Game; pay: number }) {
-  const { record } = game;
-  const stake = Number(STAKE) / 100;
-  return (
-    <section className={`slip ${pay > 0 ? "" : "zero"}`}>
-      <div><span>In</span><b>{money(stake)}</b></div>
-      <div><span>Out</span><b>{money(pay)}</b></div>
-      <p>{record ? <>{pay > 0 ? "Paid" : "Settled"} on Solana. <a href={explorer("tx", record.signature)} target="_blank" rel="noreferrer">See the transaction</a></> : "Settling on Solana…"}</p>
-    </section>
-  );
-}
-
-function Share({ game, cast, pay }: { game: Game; cast: Person[]; pay: number }) {
+function Share({ game, cast, pay }: { game: Game; cast: Who[]; pay: number }) {
   const [note, setNote] = useState("");
   const link = game.record ? `${location.origin}/#round=${game.record.signature}${game.seat >= 0 ? `&seat=${game.seat}` : ""}` : location.origin;
   const share = async () => {
-    setNote("Printing…");
-    const blob = await drawCard({ round: game.final!.round, cast, me: game.seat, pay, verdict: verdict(game.final!.round, game.final!.void, game.seat, null) });
+    setNote("Printing");
+    const blob = await drawCard({ round: game.final!.round, cast, me: game.seat, pay });
     const file = new File([blob], "bank-run.png", { type: "image/png" });
     try {
       if (navigator.canShare?.({ files: [file] })) {
@@ -214,9 +201,9 @@ function Share({ game, cast, pay }: { game: Game; cast: Person[]; pay: number })
     a.download = file.name;
     a.click();
     await navigator.clipboard?.writeText(link).catch(() => {});
-    setNote("Card saved, link copied");
+    setNote("Saved, link copied");
   };
-  return <button className="paper" onClick={share}>{note || "Share this round"}<small>a card, and a link that replays it</small></button>;
+  return <button className="second" onClick={share}>{note || "Send this"}</button>;
 }
 
 /** What each exit time would have paid, replayed with the program's own code. */
@@ -225,33 +212,21 @@ function Hindsight({ game }: { game: Game }) {
   const [pick, setPick] = useState<number | null>(null);
   const { final, seat } = game;
   useEffect(() => { hindsight(final!, seat, POT).then(setPoints).catch(() => {}); }, [final, seat]);
-  const got = points?.filter((p) => p.out) ?? [];
+  const got = useMemo(() => points?.filter((p) => p.out) ?? [], [points]);
   if (got.length < 4) return null;
   const best = got.reduce((a, b) => (b.paid > a.paid ? b : a));
-  const span = got.at(-1)!.slot;
-  const [w, h, top] = [340, 120, 18];
-  const x = (slot: number) => (slot / span) * w;
-  const y = (paid: number) => top + (h - top) * (1 - paid / Math.max(best.paid, 1));
-  const at = pick === null ? best : got[pick];
-  const mine = final!.round.exit[seat];
-  const move = (e: React.PointerEvent<SVGSVGElement>) => {
-    const box = e.currentTarget.getBoundingClientRect();
-    const slot = ((e.clientX - box.left) / box.width) * span;
-    setPick(got.reduce((a, p, i) => (Math.abs(p.slot - slot) < Math.abs(got[a].slot - slot) ? i : a), 0));
-  };
+  const shown = pick === null ? best : got[Math.min(pick, got.length - 1)];
+  const [w, h] = [got.length, 100];
   return (
     <section className="hindsight">
-      <h3>With hindsight</h3>
-      <p>Leaving at <b>{secs(at.slot)}</b> would have paid <b>{money(at.paid)}</b>{pick === null ? ", the best you could do." : "."}</p>
-      <svg viewBox={`0 0 ${w} ${h + 18}`} onPointerMove={move} onPointerDown={move} onPointerLeave={() => setPick(null)} role="img" aria-label={`Payout by exit time. The best was ${money(best.paid)} at ${secs(best.slot)}.`}>
-        <path className="grid" d={`M0 ${y(100)}H${w}`} /><text x="0" y={y(100) - 4}>your $100</text>
-        <path className="area" d={`M0 ${h}${got.map((p) => `L${x(p.slot).toFixed(1)} ${y(p.paid).toFixed(1)}`).join("")}L${w} ${h}z`} />
-        <path className="curve" d={got.map((p, i) => `${i ? "L" : "M"}${x(p.slot).toFixed(1)} ${y(p.paid).toFixed(1)}`).join("")} />
-        <path className="base" d={`M0 ${h}H${w}`} />
-        {mine !== NEVER && mine <= span && <g className="you"><path d={`M${x(mine)} ${h}V${y(Number(payouts(final!.round, POT)[seat]) / 100)}`} /><circle cx={x(mine)} cy={y(Number(payouts(final!.round, POT)[seat]) / 100)} r="4.500" /><text x={x(mine)} y={h + 13} textAnchor={x(mine) > w - 40 ? "end" : x(mine) < 40 ? "start" : "middle"}>you, {secs(mine)}</text></g>}
-        <path className="cross" d={`M${x(at.slot)} ${top}V${h}`} /><circle className="spot" cx={x(at.slot)} cy={y(at.paid)} r="4.500" />
+      <h2>What if you had left at {secs(shown.slot)}</h2>
+      <p>You would have {money(shown.paid)}.{pick === null ? " Nothing beats that. Drag to try another time." : ""}</p>
+      <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" aria-hidden>
+        <path d={got.map((p, i) => `M${i + 0.5} ${h}V${h - (p.paid / Math.max(1, best.paid)) * h}`).join("")} vectorEffect="non-scaling-stroke" />
+        <path className="now" d={`M${got.indexOf(shown) + 0.5} ${h}V0`} vectorEffect="non-scaling-stroke" />
       </svg>
-      <p className="fine">The same round replayed with only your exit moved. Others react to the new statements.</p>
+      <input type="range" min={0} max={got.length - 1} value={got.indexOf(shown)} onChange={(e) => setPick(Number(e.target.value))} aria-label="Time you leave" aria-valuetext={`${secs(shown.slot)}, ${money(shown.paid)}`} />
+      <p>Only your exit moves. The others react to the new counts.</p>
     </section>
   );
 }

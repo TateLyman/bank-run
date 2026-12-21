@@ -1,0 +1,624 @@
+{
+ "voices": {
+  "hoopoe": {
+   "safe": [
+    {
+     "file": "hoopoe-safe-1.mp3",
+     "beats": [
+      0.004,
+      0.369
+     ],
+     "length": 0.678
+    },
+    {
+     "file": "hoopoe-safe-2.mp3",
+     "beats": [
+      0.009,
+      0.385
+     ],
+     "length": 0.67
+    },
+    {
+     "file": "hoopoe-safe-3.mp3",
+     "beats": [
+      0.005,
+      0.373
+     ],
+     "length": 0.626
+    }
+   ],
+   "run": [
+    {
+     "file": "hoopoe-run-1.mp3",
+     "beats": [
+      0.013
+     ],
+     "length": 0.566
+    },
+    {
+     "file": "hoopoe-run-2.mp3",
+     "beats": [
+      0.018
+     ],
+     "length": 0.775
+    },
+    {
+     "file": "hoopoe-run-3.mp3",
+     "beats": [
+      0.003
+     ],
+     "length": 0.531
+    },
+    {
+     "file": "hoopoe-run-4.mp3",
+     "beats": [
+      0.004
+     ],
+     "length": 0.535
+    }
+   ],
+   "trapped": [
+    {
+     "file": "hoopoe-trapped-1.mp3",
+     "beats": [
+      0.0
+     ],
+     "length": 0.46
+    },
+    {
+     "file": "hoopoe-trapped-2.mp3",
+     "beats": [
+      0.004
+     ],
+     "length": 0.511
+    },
+    {
+     "file": "hoopoe-trapped-3.mp3",
+     "beats": [
+      0.005,
+      0.44
+     ],
+     "length": 0.75
+    }
+   ]
+  },
+  "crow": {
+   "safe": [
+    {
+     "file": "crow-safe-1.mp3",
+     "beats": [
+      0.004,
+      0.414
+     ],
+     "length": 0.643
+    },
+    {
+     "file": "crow-safe-2.mp3",
+     "beats": [
+      0.001,
+      0.425
+     ],
+     "length": 0.625
+    },
+    {
+     "file": "crow-safe-3.mp3",
+     "beats": [
+      0.003,
+      0.404
+     ],
+     "length": 0.653
+    },
+    {
+     "file": "crow-safe-4.mp3",
+     "beats": [
+      0.003,
+      0.382
+     ],
+     "length": 0.639
+    }
+   ],
+   "run": [
+    {
+     "file": "crow-run-1.mp3",
+     "beats": [
+      0.004
+     ],
+     "length": 0.281
+    },
+    {
+     "file": "crow-run-2.mp3",
+     "beats": [
+      0.002
+     ],
+     "length": 0.401
+    },
+    {
+     "file": "crow-run-3.mp3",
+     "beats": [
+      0.004
+     ],
+     "length": 0.354
+    },
+    {
+     "file": "crow-run-4.mp3",
+     "beats": [
+      0.003
+     ],
+     "length": 0.275
+    }
+   ],
+   "trapped": [
+    {
+     "file": "crow-trapped-1.mp3",
+     "beats": [
+      0.004
+     ],
+     "length": 0.344
+    },
+    {
+     "file": "crow-trapped-2.mp3",
+     "beats": [
+      0.004
+     ],
+     "length": 0.342
+    },
+    {
+     "file": "crow-trapped-3.mp3",
+     "beats": [
+      0.003,
+      0.465
+     ],
+     "length": 0.638
+    },
+    {
+     "file": "crow-trapped-4.mp3",
+     "beats": [
+      0.003
+     ],
+     "length": 0.359
+    }
+   ]
+  },
+  "cockatoo": {
+   "safe": [
+    {
+     "file": "cockatoo-safe-1.mp3",
+     "beats": [
+      0.011,
+      0.37
+     ],
+     "length": 0.636
+    },
+    {
+     "file": "cockatoo-safe-2.mp3",
+     "beats": [
+      0.008,
+      0.371
+     ],
+     "length": 0.734
+    },
+    {
+     "file": "cockatoo-safe-3.mp3",
+     "beats": [
+      0.01,
+      0.349
+     ],
+     "length": 0.706
+    }
+   ],
+   "run": [
+    {
+     "file": "cockatoo-run-1.mp3",
+     "beats": [
+      0.012
+     ],
+     "length": 0.619
+    },
+    {
+     "file": "cockatoo-run-2.mp3",
+     "beats": [
+      0.02
+     ],
+     "length": 0.84
+    },
+    {
+     "file": "cockatoo-run-3.mp3",
+     "beats": [
+      0.012
+     ],
+     "length": 0.825
+    },
+    {
+     "file": "cockatoo-run-4.mp3",
+     "beats": [
+      0.019
+     ],
+     "length": 0.86
+    }
+   ],
+   "trapped": [
+    {
+     "file": "cockatoo-trapped-1.mp3",
+     "beats": [
+      0.014
+     ],
+     "length": 0.556
+    },
+    {
+     "file": "cockatoo-trapped-2.mp3",
+     "beats": [
+      0.033
+     ],
+     "length": 0.42
+    },
+    {
+     "file": "cockatoo-trapped-3.mp3",
+     "beats": [
+      0.01,
+      0.481
+     ],
+     "length": 0.83
+    }
+   ]
+  },
+  "cat": {
+   "safe": [
+    {
+     "file": "cat-safe-1.mp3",
+     "beats": [
+      0.001,
+      0.35
+     ],
+     "length": 0.61
+    },
+    {
+     "file": "cat-safe-2.mp3",
+     "beats": [
+      0.0,
+      0.33
+     ],
+     "length": 0.71
+    },
+    {
+     "file": "cat-safe-3.mp3",
+     "beats": [
+      0.0,
+      0.381
+     ],
+     "length": 0.64
+    }
+   ],
+   "run": [
+    {
+     "file": "cat-run-1.mp3",
+     "beats": [
+      0.003
+     ],
+     "length": 0.34
+    },
+    {
+     "file": "cat-run-2.mp3",
+     "beats": [
+      0.016
+     ],
+     "length": 0.487
+    },
+    {
+     "file": "cat-run-3.mp3",
+     "beats": [
+      0.001
+     ],
+     "length": 0.4
+    },
+    {
+     "file": "cat-run-4.mp3",
+     "beats": [
+      0.01
+     ],
+     "length": 0.495
+    }
+   ],
+   "trapped": [
+    {
+     "file": "cat-trapped-1.mp3",
+     "beats": [
+      0.002
+     ],
+     "length": 0.636
+    },
+    {
+     "file": "cat-trapped-2.mp3",
+     "beats": [
+      0.0
+     ],
+     "length": 0.9
+    },
+    {
+     "file": "cat-trapped-3.mp3",
+     "beats": [
+      0.008
+     ],
+     "length": 0.519
+    }
+   ]
+  },
+  "gossips": {
+   "safe": [
+    {
+     "file": "gossips-safe-1.mp3",
+     "beats": [
+      0.02,
+      0.383
+     ],
+     "length": 0.633
+    },
+    {
+     "file": "gossips-safe-2.mp3",
+     "beats": [
+      0.074,
+      0.365
+     ],
+     "length": 0.592
+    },
+    {
+     "file": "gossips-safe-3.mp3",
+     "beats": [
+      0.008,
+      0.323
+     ],
+     "length": 0.58
+    }
+   ],
+   "run": [
+    {
+     "file": "gossips-run-1.mp3",
+     "beats": [
+      0.054
+     ],
+     "length": 0.288
+    },
+    {
+     "file": "gossips-run-2.mp3",
+     "beats": [
+      0.002
+     ],
+     "length": 0.275
+    },
+    {
+     "file": "gossips-run-3.mp3",
+     "beats": [
+      0.074
+     ],
+     "length": 0.34
+    }
+   ],
+   "trapped": [
+    {
+     "file": "gossips-trapped-1.mp3",
+     "beats": [
+      0.014
+     ],
+     "length": 0.23
+    },
+    {
+     "file": "gossips-trapped-2.mp3",
+     "beats": [
+      0.007
+     ],
+     "length": 0.299
+    },
+    {
+     "file": "gossips-trapped-3.mp3",
+     "beats": [
+      0.003,
+      0.474
+     ],
+     "length": 0.69
+    }
+   ]
+  },
+  "hens": {
+   "safe": [
+    {
+     "file": "hens-safe-1.mp3",
+     "beats": [
+      0.008,
+      0.324
+     ],
+     "length": 0.512
+    },
+    {
+     "file": "hens-safe-2.mp3",
+     "beats": [
+      0.011,
+      0.335
+     ],
+     "length": 0.504
+    },
+    {
+     "file": "hens-safe-3.mp3",
+     "beats": [
+      0.003,
+      0.313
+     ],
+     "length": 0.496
+    },
+    {
+     "file": "hens-safe-4.mp3",
+     "beats": [
+      0.002,
+      0.304
+     ],
+     "length": 0.48
+    }
+   ],
+   "run": [
+    {
+     "file": "hens-run-1.mp3",
+     "beats": [
+      0.007
+     ],
+     "length": 0.517
+    },
+    {
+     "file": "hens-run-2.mp3",
+     "beats": [
+      0.01
+     ],
+     "length": 0.338
+    },
+    {
+     "file": "hens-run-3.mp3",
+     "beats": [
+      0.006
+     ],
+     "length": 0.337
+    },
+    {
+     "file": "hens-run-4.mp3",
+     "beats": [
+      0.004
+     ],
+     "length": 0.455
+    }
+   ],
+   "trapped": [
+    {
+     "file": "hens-trapped-1.mp3",
+     "beats": [
+      0.003
+     ],
+     "length": 0.214
+    },
+    {
+     "file": "hens-trapped-2.mp3",
+     "beats": [
+      0.004
+     ],
+     "length": 0.393
+    },
+    {
+     "file": "hens-trapped-3.mp3",
+     "beats": [
+      0.065
+     ],
+     "length": 0.612
+    }
+   ]
+  }
+ },
+ "shots": {
+  "slam": {
+   "files": [
+    "slam.mp3"
+   ],
+   "gain": 1.0
+  },
+  "stamp": {
+   "files": [
+    "stamp.mp3"
+   ],
+   "gain": 1.0
+  },
+  "bell": {
+   "files": [
+    "bell.mp3"
+   ],
+   "gain": 1.0
+  },
+  "tick": {
+   "files": [
+    "tick-1.mp3",
+    "tick-2.mp3",
+    "tick-3.mp3",
+    "tick-4.mp3",
+    "tick-5.mp3"
+   ],
+   "gain": 1.0
+  },
+  "thump": {
+   "files": [
+    "thump-1.mp3",
+    "thump-2.mp3",
+    "thump-3.mp3"
+   ],
+   "gain": 1.0
+  },
+  "paper-slap": {
+   "files": [
+    "paper-slap-1.mp3",
+    "paper-slap-2.mp3",
+    "paper-slap-3.mp3"
+   ],
+   "gain": 1.0
+  },
+  "flutter": {
+   "files": [
+    "flutter-1.mp3",
+    "flutter-2.mp3",
+    "flutter-3.mp3",
+    "flutter-4.mp3",
+    "flutter-5.mp3"
+   ],
+   "gain": 1.0
+  },
+  "felt": {
+   "files": [
+    "felt-1.mp3",
+    "felt-2.mp3",
+    "felt-3.mp3",
+    "felt-4.mp3"
+   ],
+   "gain": 1.0
+  },
+  "coins": {
+   "files": [
+    "coins-1.mp3",
+    "coins-2.mp3",
+    "coins-3.mp3",
+    "coins-4.mp3"
+   ],
+   "gain": 1.0
+  },
+  "payout": {
+   "files": [
+    "payout-short.mp3",
+    "payout-medium.mp3",
+    "payout-long.mp3"
+   ],
+   "gain": 1.0
+  }
+ },
+ "loops": {
+  "music": {
+   "file": "music.mp3",
+   "loopStart": 0.1,
+   "loopLength": 37.04299,
+   "gain": 1.0
+  },
+  "crowd-calm": {
+   "file": "crowd-calm.mp3",
+   "loopStart": 0.1,
+   "loopLength": 14.22,
+   "gain": 1.0
+  },
+  "crowd-worried": {
+   "file": "crowd-worried.mp3",
+   "loopStart": 0.1,
+   "loopLength": 14.49,
+   "gain": 1.0
+  },
+  "crowd-panic": {
+   "file": "crowd-panic.mp3",
+   "loopStart": 0.1,
+   "loopLength": 11.84,
+   "gain": 1.0
+  },
+  "hens-under": {
+   "file": "hens-under.mp3",
+   "loopStart": 0.1,
+   "loopLength": 11.98,
+   "gain": 1.0
+  }
+ }
+}

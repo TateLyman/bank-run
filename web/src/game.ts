@@ -37,7 +37,7 @@ function burner(): Keypair {
 
 async function ask<T>(service: string, body: unknown): Promise<T> {
   const res = await fetch(`/api?do=${service}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
-  const got = await res.json().catch(() => ({ error: "The bank's front desk did not answer." }));
+  const got = await res.json().catch(() => ({ error: "The bank did not answer. Try again." }));
   if (!res.ok) throw new Error(got.error);
   return got;
 }
@@ -87,6 +87,13 @@ export class Game {
     this.#views.forEach((f) => f());
   }
   #emit(e: Event) { this.#ears.forEach((f) => f(e)); }
+
+  /** Development only: put the page in a state so it can be looked at. */
+  pretend(change: Partial<Game>, slot?: number, ...events: Event[]) {
+    if (slot !== undefined) this.#clock = [{ rtt: 0, at: performance.now(), slot: slot + (change.startSlot ?? this.startSlot) }];
+    this.#set(change);
+    events.forEach((e) => this.#emit(e));
+  }
 
   /** Log in to the private rollup early, so the first click has less to wait for. */
   warm() {
