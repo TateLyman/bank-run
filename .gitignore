@@ -1,0 +1,10 @@
+target/
+node_modules/
+.next/
+dist/
+.env*
+*.key
+keys/
+*-keypair.json
+sponsor*.json
+.DS_Store

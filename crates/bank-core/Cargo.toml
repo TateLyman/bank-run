@@ -1,0 +1,7 @@
+[package]
+name = "bank-core"
+version = "0.1.0"
+edition = "2021"
+description = "Bank Run round logic, shared by the on-chain program and the simulator"
+
+[dependencies]
