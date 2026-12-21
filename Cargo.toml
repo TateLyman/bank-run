@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/bank-core", "programs/bank-run", "sim"]
+members = ["crates/bank-core", "crates/bank-wasm", "programs/bank-run", "programs/peek", "sim"]
 default-members = ["crates/bank-core", "sim"]
 resolver = "2"
 

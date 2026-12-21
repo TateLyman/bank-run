@@ -206,7 +206,8 @@ impl Books {
             self.speak[i] = slot + self.gloat[i];
         }
         // The withdrawal that empties the bank is honoured, then the doors shut.
-        if self.dry_at() <= slot {
+        // They also shut once nobody is left inside.
+        if self.dry_at() <= slot || self.exits as usize == SEATS {
             self.shut = slot;
         }
     }

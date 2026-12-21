@@ -6,7 +6,7 @@
 use anchor_lang::prelude::*;
 use anchor_lang::solana_program::{instruction::Instruction, log::sol_log_data, program::invoke_signed};
 use anchor_lang::{Discriminator, InstructionData};
-use anchor_spl::associated_token::AssociatedToken;
+use anchor_spl::associated_token::{get_associated_token_address, AssociatedToken};
 use anchor_spl::token::{self, CloseAccount, Mint, MintTo, Token, TokenAccount, Transfer};
 use bank_core::{Books as Round, NEVER, SEATS};
 use ephemeral_rollups_sdk::access_control::instructions::{
@@ -19,7 +19,8 @@ use ephemeral_rollups_sdk::consts::{
 };
 use ephemeral_rollups_sdk::cpi::DelegateConfig;
 use ephemeral_rollups_sdk::crank::hydra::{ephemeral as hydra, find_ephemeral_crank_pda, CreateArgs};
-use ephemeral_rollups_sdk::ephem::MagicIntentBundleBuilder;
+use ephemeral_rollups_sdk::ephem::{CallHandler, MagicIntentBundleBuilder};
+use ephemeral_rollups_sdk::{ActionArgs, ShortAccountMeta};
 use ephemeral_rollups_sdk::ephemeral_accounts::EphemeralAccount;
 use ephemeral_rollups_sdk::vrf::consts::{
     program_identity_pda, DEFAULT_EPHEMERAL_QUEUE, IDENTITY, VRF_PROGRAM_ID,
@@ -112,6 +113,7 @@ pub mod bank_run {
             rent_payer,
             crank: Pubkey::default(),
             players: [Pubkey::default(); SEATS],
+            wallets: [Pubkey::default(); SEATS],
             vrf: [0; 32],
             round: Round::blank(SLOTS_PER_S),
         });
@@ -164,6 +166,7 @@ pub mod bank_run {
         let books = &mut ctx.accounts.books;
         books.humans = vault.seated;
         books.players = vault.players;
+        books.wallets = vault.wallets;
         books.phase = Phase::Locked;
         let npcs = (SEATS - vault.seated as usize) as u64;
         token::transfer(
@@ -195,7 +198,8 @@ pub mod bank_run {
         Ok(())
     }
 
-    /// Pay everyone and close the table. Anyone may call this.
+    /// Pay everyone and close the table. The rollup schedules this to run as
+    /// soon as `Books` is home; anyone may also call it, once.
     pub fn payout<'info>(ctx: Context<'info, Payout<'info>>) -> Result<()> {
         let books = &ctx.accounts.books;
         require!(books.phase == Phase::Settled, Oops::WrongPhase);
@@ -585,6 +589,27 @@ pub mod bank_run {
             authority_is_signer: false,
         }
         .invoke_signed(&[books_seeds])?;
+        // Ask Solana to pay the winners the moment `Books` lands there.
+        let books = &ctx.accounts.books;
+        let mut accounts = vec![
+            to(base_pda(VAULT, &id)),
+            to(base_pda(CASH, &id)),
+            to(books.key()),
+            to(Pubkey::find_program_address(&[TILL], &crate::ID).0),
+            to(books.rent_payer),
+            ShortAccountMeta { pubkey: Token::id(), is_writable: false },
+        ];
+        let mint = Pubkey::find_program_address(&[MINT], &crate::ID).0;
+        for wallet in &books.wallets[..humans] {
+            accounts.push(to(get_associated_token_address(wallet, &mint)));
+        }
+        let payout = CallHandler {
+            args: ActionArgs::new(instruction::Payout {}.data()),
+            compute_units: PAYOUT_UNITS,
+            escrow_authority: books_ai.clone(),
+            destination_program: crate::ID,
+            accounts,
+        };
         MagicIntentBundleBuilder::new(
             books_ai.clone(),
             ctx.accounts.magic_context.to_account_info(),
@@ -592,6 +617,7 @@ pub mod bank_run {
         )
         .magic_fee_vault(ctx.accounts.fee_vault.to_account_info())
         .commit_and_undelegate(&[books_ai])
+        .add_post_undelegate_actions([payout])
         .build_and_invoke_signed(&[books_seeds])?;
         Ok(())
     }
@@ -599,6 +625,14 @@ pub mod bank_run {
 
 fn seat_key(id: &[u8; 8], i: usize) -> Pubkey {
     Pubkey::find_program_address(&[SEAT, id, &[i as u8]], &crate::ID).0
+}
+
+fn base_pda(seed: &[u8], id: &[u8; 8]) -> Pubkey {
+    Pubkey::find_program_address(&[seed, id], &crate::ID).0
+}
+
+fn to(pubkey: Pubkey) -> ShortAccountMeta {
+    ShortAccountMeta { pubkey, is_writable: true }
 }
 
 fn hydra_id() -> Pubkey {

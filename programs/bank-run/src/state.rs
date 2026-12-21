@@ -22,6 +22,9 @@ pub const FAUCET_FLOOR: u64 = 100_00;
 pub const FAUCET_FILL: u64 = 1_000_00;
 pub const TILL_SUPPLY: u64 = 10_000_000_000_00;
 
+/// Compute the automatic payout may use. It costs 0.05 lamports a unit.
+pub const PAYOUT_UNITS: u32 = 300_000;
+
 /// Lamports `Books` carries to the rollup to rent its temporary accounts.
 pub const ROLLUP_BUDGET: u64 = 400_000;
 
@@ -96,13 +99,14 @@ pub struct Books {
     pub rent_payer: Pubkey,
     pub crank: Pubkey,
     pub players: [Pubkey; SEATS],
+    pub wallets: [Pubkey; SEATS],
     /// What the oracle returned. Everything secret derives from this.
     pub vrf: [u8; 32],
     pub round: Round,
 }
 pub const ROUND_SPACE: usize = 371;
 impl Books {
-    pub const SPACE: usize = 8 + 8 + 4 + 32 + 64 + 32 * SEATS + 32 + ROUND_SPACE;
+    pub const SPACE: usize = 8 + 8 + 4 + 32 + 64 + 2 * 32 * SEATS + 32 + ROUND_SPACE;
 
     pub fn now(&self) -> Result<u32> {
         Ok(Clock::get()?.slot.saturating_sub(self.start_slot).min(u32::MAX as u64 - 1) as u32)

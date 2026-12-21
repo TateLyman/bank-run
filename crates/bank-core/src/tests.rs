@@ -69,6 +69,15 @@ fn the_withdrawal_that_empties_the_bank_is_paid() {
 }
 
 #[test]
+fn the_round_ends_when_the_last_depositor_leaves() {
+    let mut b = quiet([20; SEATS]);
+    for i in 0..SEATS {
+        b.withdraw(i, 1000 + i as u32).unwrap();
+    }
+    assert_eq!(b.shut, 1005);
+}
+
+#[test]
 fn one_slot_decides_it() {
     let mut a = quiet([10, 0, 0, 0, 0, 0]);
     assert!(a.withdraw(0, 10 * SPS - 1).is_ok());

@@ -1,0 +1,14 @@
+[package]
+name = "peek"
+version = "0.1.0"
+edition = "2021"
+description = "Attack program for the privacy test: tries to publish any account it is handed"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+
+[dependencies]
+solana-program = "3"
+
+[lints.rust]
+unexpected_cfgs = { level = "allow" }

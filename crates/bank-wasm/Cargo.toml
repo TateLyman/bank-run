@@ -1,0 +1,13 @@
+[package]
+name = "bank-wasm"
+version = "0.1.0"
+edition = "2021"
+description = "The on-chain round logic, compiled for the browser so anyone can replay a round"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+bank-core = { path = "../bank-core", features = ["borsh"] }
+borsh = "1.5"
+sha2 = { version = "0.10", default-features = false }

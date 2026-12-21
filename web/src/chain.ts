@@ -237,7 +237,7 @@ export function readBooks(bytes: Uint8Array) {
   return {
     id: b.u64(), bump: b.u8(), phase: b.u8(), humans: b.u8(), seated: b.u8(), stake: b.u64(),
     askedSlot: b.u64(), startSlot: b.u64(), doneSlot: b.u64(), rentPayer: b.key(), crank: b.key(),
-    players: b.many(SEATS, b.key), vrf: b.raw(32), round: round(b),
+    players: b.many(SEATS, b.key), wallets: b.many(SEATS, b.key), vrf: b.raw(32), round: round(b),
   };
 }
 export type Books = ReturnType<typeof readBooks>;
@@ -260,6 +260,16 @@ export function readVault(bytes: Uint8Array) {
   };
 }
 export type Vault = ReturnType<typeof readVault>;
+
+/** The payout transaction logs the whole round before closing it. */
+export function booksFromLogs(logs: string[]): Books | null {
+  for (const line of logs) {
+    if (!line.startsWith("Program data: ")) continue;
+    const bytes = fromBase64(line.slice(14).split(" ")[0]);
+    if (ACCOUNT.Books.every((b, i) => b === bytes[i])) return readBooks(bytes);
+  }
+  return null;
+}
 
 // ---------------------------------------------------------------- RPC
 
