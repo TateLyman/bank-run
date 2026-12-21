@@ -13,7 +13,7 @@ pub const DEAL_TIMEOUT_SLOTS: u64 = 30 * SLOTS_PER_S as u64;
 pub const SHOWN_SLOTS: u64 = 2 * SLOTS_PER_S as u64;
 
 /// Solana-side escape hatches, in seconds.
-pub const LOBBY_TIMEOUT_S: i64 = 120;
+pub const LOBBY_TIMEOUT_S: i64 = 1800;
 pub const STUCK_TIMEOUT_S: i64 = 900;
 
 /// Play dollars have two decimals.

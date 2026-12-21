@@ -222,6 +222,7 @@ function round(b: Reader) {
   };
 }
 export type Round = ReturnType<typeof round>;
+export const readRound = (bytes: Uint8Array) => round(new Reader(bytes));
 
 export function readTable(bytes: Uint8Array) {
   const b = reader("Table", bytes);
@@ -262,14 +263,15 @@ export function readVault(bytes: Uint8Array) {
 export type Vault = ReturnType<typeof readVault>;
 
 /** The payout transaction logs the whole round before closing it. */
-export function booksFromLogs(logs: string[]): Books | null {
+export function recordFromLogs(logs: string[]): { books: Books; raw: Uint8Array } | null {
   for (const line of logs) {
     if (!line.startsWith("Program data: ")) continue;
-    const bytes = fromBase64(line.slice(14).split(" ")[0]);
-    if (ACCOUNT.Books.every((b, i) => b === bytes[i])) return readBooks(bytes);
+    const raw = fromBase64(line.slice(14).split(" ")[0]);
+    if (ACCOUNT.Books.every((b, i) => b === raw[i])) return { books: readBooks(raw), raw };
   }
   return null;
 }
+export const booksFromLogs = (logs: string[]) => recordFromLogs(logs)?.books ?? null;
 
 // ---------------------------------------------------------------- RPC
 
@@ -293,8 +295,8 @@ export function base58(bytes: Uint8Array): string {
   }
   return out;
 }
-const toBase64 = (b: Uint8Array) => btoa(String.fromCharCode(...b));
-const fromBase64 = (t: string) => Uint8Array.from(atob(t), (c) => c.charCodeAt(0));
+export const toBase64 = (b: Uint8Array) => btoa(String.fromCharCode(...b));
+export const fromBase64 = (t: string) => Uint8Array.from(atob(t), (c) => c.charCodeAt(0));
 export const sleep = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
 export class Rpc {
@@ -328,6 +330,12 @@ export class Rpc {
     const { value } = await this.call<{ value: null | { data: [string, string]; owner: string; lamports: number } }>(
       "getAccountInfo", [address.toBase58(), { encoding: "base64", commitment }]);
     return value && { data: fromBase64(value.data[0]), owner: value.owner, lamports: value.lamports };
+  }
+  /** Several accounts at one moment, and the slot of that moment. */
+  async accounts(addresses: PublicKey[]) {
+    const { context, value } = await this.call<{ context: { slot: number }; value: (null | { data: [string, string] })[] }>(
+      "getMultipleAccounts", [addresses.map(String), { encoding: "base64", commitment: "processed" }]);
+    return { slot: context.slot, data: value.map((v) => v && fromBase64(v.data[0])) };
   }
   slot = () => this.call<number>("getSlot", [{ commitment: "processed" }]);
   async blockhash() {

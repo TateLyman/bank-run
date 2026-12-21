@@ -1,0 +1,219 @@
+// The one server route. It pays rent and fees for visitors who have no SOL,
+// and finishes tables that got stuck. It never sees a drawer, an exit or a
+// player's key, and it can't change where winnings go.
+import type { IncomingMessage, ServerResponse } from "node:http";
+import { Keypair, PublicKey, SystemProgram, Transaction, TransactionInstruction } from "@solana/web3.js";
+import * as bank from "../src/chain.ts";
+import { ACCOUNT } from "../src/discriminators.ts";
+
+const STAKE = 100_00n;
+const base = new bank.Rpc(process.env.BASE_RPC ?? bank.BASE_RPC);
+
+let cached: Keypair | null = null;
+function sponsor(): Keypair {
+  if (cached) return cached;
+  const raw = process.env.SPONSOR_KEY?.trim();
+  if (!raw) throw new Oops(503, "The sponsor key is not set on this deployment.");
+  return (cached = Keypair.fromSecretKey(Uint8Array.from(JSON.parse(raw))));
+}
+
+class Oops extends Error {
+  status: number;
+  constructor(status: number, message: string) {
+    super(message);
+    this.status = status;
+  }
+}
+
+// ---------------------------------------------------------------- limits
+
+const seen = new Map<string, number[]>();
+/** Per visitor, kept in this instance's memory: a speed bump, not a wall. */
+function perVisitor(ip: string) {
+  const now = Date.now();
+  const mine = (seen.get(ip) ?? []).filter((t) => now - t < 600_000);
+  if (mine.length >= 40) throw new Oops(429, "That is a lot of deposits. Try again in a few minutes.");
+  mine.push(now);
+  seen.set(ip, mine);
+  if (seen.size > 5000) seen.clear();
+}
+
+let checked = 0;
+/** For everyone together, read from the chain, so every instance agrees. */
+async function forEveryone(me: PublicKey) {
+  if (Date.now() - checked < 10_000) return;
+  const [account, recent] = await Promise.all([
+    base.account(me),
+    base.call<{ blockTime: number | null }[]>("getSignaturesForAddress", [me.toBase58(), { limit: 400, commitment: "confirmed" }]),
+  ]);
+  if (!account || account.lamports < 20_000_000) throw new Oops(503, "The sponsor wallet has run out of devnet SOL.");
+  const hourAgo = Date.now() / 1000 - 3600;
+  if (recent.filter((s) => (s.blockTime ?? 0) > hourAgo).length >= 400) throw new Oops(429, "The bank is very busy. Try again in a few minutes.");
+  checked = Date.now();
+}
+
+// ---------------------------------------------------------------- requests
+
+const key = (x: unknown, what: string) => {
+  try {
+    return new PublicKey(String(x));
+  } catch {
+    throw new Oops(400, `That is not a valid ${what}.`);
+  }
+};
+const idOf = (x: unknown) => {
+  if (!/^\d{1,20}$/.test(String(x))) throw new Oops(400, "That is not a table number.");
+  return BigInt(String(x));
+};
+
+/** Create the winnings account of a wallet that has never held play dollars. */
+const createPurse = (payer: PublicKey, owner: PublicKey) =>
+  new TransactionInstruction({
+    programId: bank.ATA,
+    keys: [
+      { pubkey: payer, isSigner: true, isWritable: true },
+      { pubkey: bank.purseOf(owner), isSigner: false, isWritable: true },
+      { pubkey: owner, isSigner: false, isWritable: false },
+      { pubkey: bank.MINT, isSigner: false, isWritable: false },
+      { pubkey: SystemProgram.programId, isSigner: false, isWritable: false },
+      { pubkey: bank.TOKEN, isSigner: false, isWritable: false },
+    ],
+    data: Uint8Array.of(1) as Buffer,
+  });
+
+/** Sign as fee payer and hand back; it is worthless until the player signs too. */
+async function halfSigned(ixs: TransactionInstruction[]) {
+  const tx: Transaction = await base.build(ixs, sponsor().publicKey);
+  tx.partialSign(sponsor());
+  return tx.serialize({ requireAllSignatures: false }).toString("base64");
+}
+
+async function vaultOf(id: bigint) {
+  const a = await base.account(bank.addressesOf(id).vault);
+  return a && bank.readVault(a.data);
+}
+
+type Ask = Record<string, unknown>;
+const actions: Record<string, (ask: Ask) => Promise<unknown>> = {
+  /** A new table with the caller in the first seat. `alone` starts it at once. */
+  async open(ask) {
+    const me = sponsor().publicKey;
+    const player = key(ask.player, "player");
+    const wallet = key(ask.wallet ?? ask.player, "wallet");
+    await forEveryone(me);
+    const id = BigInt(Math.floor(Math.random() * 2 ** 48));
+    const ixs = [bank.faucet(me, player)];
+    if (!wallet.equals(player)) ixs.push(createPurse(me, wallet));
+    ixs.push(bank.open(me, player, id, STAKE), bank.join(player, wallet, id));
+    if (ask.alone) ixs.push(bank.lock(player, id), bank.sendIn(me, id));
+    return { id: id.toString(), tx: await halfSigned(ixs) };
+  },
+
+  async join(ask) {
+    const me = sponsor().publicKey;
+    const id = idOf(ask.id);
+    const player = key(ask.player, "player");
+    const wallet = key(ask.wallet ?? ask.player, "wallet");
+    const [vault] = await Promise.all([vaultOf(id), forEveryone(me)]);
+    if (!vault) throw new Oops(404, "That table has closed.");
+    if (vault.locked) throw new Oops(409, "That table has already started.");
+    if (vault.seated >= bank.SEATS) throw new Oops(409, "That table is full.");
+    const ixs = [bank.faucet(me, player)];
+    if (!wallet.equals(player)) ixs.push(createPurse(me, wallet));
+    ixs.push(bank.join(player, wallet, id));
+    return { id: id.toString(), tx: await halfSigned(ixs) };
+  },
+
+  /** The host closes the lobby; NPCs take the empty seats. */
+  async lock(ask) {
+    const id = idOf(ask.id);
+    const vault = await vaultOf(id);
+    if (!vault) throw new Oops(404, "That table has closed.");
+    const player = key(ask.player, "player");
+    const ixs = vault.locked ? [] : [bank.lock(player, id)];
+    return { id: id.toString(), tx: await halfSigned([...ixs, bank.sendIn(sponsor().publicKey, id)]) };
+  },
+
+  /** Finish tables that stopped half way. Every step here is open to anyone. */
+  async tidy(ask) {
+    if (ask.id !== undefined) return { done: [await mend(await vaultOf(idOf(ask.id)), 0)] };
+    const found = await base.call<{ account: { data: [string, string] } }[]>("getProgramAccounts",
+      [bank.PROGRAM.toBase58(), { encoding: "base64", commitment: "confirmed", filters: [{ memcmp: { offset: 0, bytes: bank.base58(Uint8Array.from(ACCOUNT.Vault)) } }] }]);
+    const vaults = found.map((f) => bank.readVault(Uint8Array.from(Buffer.from(f.account.data[0], "base64"))));
+    vaults.sort((a, b) => Number(a.openedAt - b.openedAt));
+    return { open: vaults.length, done: await Promise.all(vaults.slice(0, 4).map((v) => mend(v, 180))) };
+  },
+};
+
+async function mend(v: bank.Vault | null, minAge: number): Promise<string> {
+  if (!v) return "closed";
+  const me = sponsor();
+  const at = bank.addressesOf(v.id);
+  const age = Date.now() / 1000 - Number(v.openedAt);
+  if (age < minAge) return "young";
+  const wallets = v.wallets.slice(0, v.seated);
+  try {
+    if (!v.locked) {
+      if (age < 1830) return "waiting for players";
+      await base.send([bank.refund(me.publicKey, v.id, v.rentPayer, wallets)], [me]);
+      return "refunded";
+    }
+    const books = await base.account(at.books);
+    if (books?.owner === bank.PROGRAM.toBase58()) {
+      if (bank.readBooks(books.data).phase === bank.Phase.Settled) {
+        const purses = await Promise.all(wallets.map((x) => base.account(bank.purseOf(x))));
+        const missing = wallets.filter((_, i) => !purses[i]).map((x) => createPurse(me.publicKey, x));
+        await base.send([...missing, bank.payout(v.id, v.rentPayer, wallets)], [me]);
+        return "paid";
+      }
+      await base.send([bank.sendIn(me.publicKey, v.id)], [me]);
+    }
+    const anyone = Keypair.generate();
+    const tee = await bank.teeRpc(anyone);
+    if (!(await tee.account(at.table))) {
+      await tee.send([bank.seal(v.id)], [anyone]);
+      for (let i = 0; i < v.seated; i++) await tee.send([bank.takeSeat(v.id, i)], [anyone]);
+      await tee.send([bank.deal(v.id)], [anyone]);
+      return "dealt";
+    }
+    return "in play";
+  } catch (e) {
+    if (age > 930) {
+      await base.send([bank.refund(me.publicKey, v.id, v.rentPayer, wallets)], [me]);
+      return "refunded";
+    }
+    return `stuck: ${String(e).slice(0, 160)}`;
+  }
+}
+
+async function body(req: IncomingMessage): Promise<Ask> {
+  let text = "";
+  for await (const chunk of req) {
+    text += chunk;
+    if (text.length > 2000) throw new Oops(413, "Too much.");
+  }
+  try {
+    return text ? JSON.parse(text) : {};
+  } catch {
+    throw new Oops(400, "That is not JSON.");
+  }
+}
+
+export default async function handler(req: IncomingMessage, res: ServerResponse) {
+  const answer = (status: number, x: unknown) => {
+    res.statusCode = status;
+    res.setHeader("content-type", "application/json");
+    res.setHeader("cache-control", "no-store");
+    res.end(JSON.stringify(x));
+  };
+  try {
+    const action = actions[new URL(req.url ?? "/", "http://x").searchParams.get("do") ?? ""];
+    if (!action || req.method !== "POST") throw new Oops(404, "No such service.");
+    perVisitor(String(req.headers["x-forwarded-for"] ?? req.socket.remoteAddress).split(",")[0]);
+    answer(200, await action(await body(req)));
+  } catch (e) {
+    if (e instanceof Oops) return answer(e.status, { error: e.message });
+    console.error(e);
+    answer(502, { error: "Devnet did not answer properly. Try again." });
+  }
+}

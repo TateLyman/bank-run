@@ -1,10 +1,11 @@
 {
   "name": "bank-run-web",
   "private": true,
+  "engines": { "node": ">=22.18" },
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "node scripts/build.ts",
     "check": "tsc --noEmit"
   },
   "dependencies": {
@@ -22,6 +23,7 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "esbuild": "^0.28.2",
     "typescript": "^7.1.2",
     "vite": "^8.4.5"
   }
