@@ -301,16 +301,22 @@ export const sleep = (ms: number) => new Promise((done) => setTimeout(done, ms))
 
 export class Rpc {
   url: string;
-  constructor(url: string) {
+  #type: string;
+  constructor(url: string, type = "application/json") {
     this.url = url;
+    this.#type = type;
   }
   async call<T>(method: string, params: unknown[] = []): Promise<T> {
     for (let tries = 0; ; tries++) {
       const res = await fetch(this.url, {
         method: "POST",
-        headers: { "content-type": "application/json" },
+        headers: { "content-type": this.#type },
         body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
       });
+      if (res.status === 415 && this.#type !== "application/json") {
+        this.#type = "application/json";
+        continue;
+      }
       if (res.status === 429 && tries < 5) {
         await sleep(400 * 2 ** tries);
         continue;
@@ -382,5 +388,7 @@ export async function teeRpc(me: Keypair): Promise<Rpc> {
   });
   const body = await res.json();
   if (!body.token) throw new Error(`The private rollup refused the login: ${JSON.stringify(body)}`);
-  return new Rpc(`${TEE_RPC}?token=${body.token}`);
+  // The rollup does not let browsers remember that they may call it, so a JSON
+  // request costs an extra trip every few seconds. Plain text does not.
+  return new Rpc(`${TEE_RPC}?token=${body.token}`, "text/plain");
 }

@@ -356,27 +356,36 @@ export class Game {
     const at = bank.addressesOf(this.id!).seat(this.seat);
     // Pressing twice is harmless, so keep trying until the seat says it is done.
     for (let tries = 0; tries < 6 && run === this.#run && !this.final; tries++) {
-      try {
-        const signature = await this.#fire(tee, bank.withdraw(this.me.publicKey, this.id!, this.seat));
-        this.#set({ txs: { ...this.txs, withdraw: signature } });
-        for (let i = 0; i < 5; i++) {
-          const { data } = await tee.accounts([at]);
-          const seat = data[0] && bank.readSeat(data[0]);
-          if (seat && (seat.exit !== bank.NEVER || seat.late)) {
-            this.took.withdraw ??= Math.round(performance.now() - t0);
-            const first = (this.mine?.exit ?? bank.NEVER) === bank.NEVER;
-            this.#set({ mine: seat });
-            if (first && seat.exit !== bank.NEVER) this.#emit({ kind: "out" });
-            return;
-          }
-          if (this.final) return;
-        }
-      } catch (e) {
-        console.warn(e);
+      const seat = await this.#untilOut(tee, at, this.#fire(tee, bank.withdraw(this.me.publicKey, this.id!, this.seat)));
+      if (run !== this.#run) return;
+      if (seat) {
+        this.took.withdraw ??= Math.round(performance.now() - t0);
+        const first = (this.mine?.exit ?? bank.NEVER) === bank.NEVER;
+        this.#set({ mine: seat });
+        if (first && seat.exit !== bank.NEVER) this.#emit({ kind: "out" });
+        return;
       }
       this.#hash = null;
     }
   };
+  /** Ask for the seat while the withdrawal is still on its way, so the answer
+   *  costs one trip instead of two or three. */
+  #untilOut(tee: bank.Rpc, at: PublicKey, sent: Promise<string>) {
+    return new Promise<Seat | null>((done) => {
+      let asking = 0;
+      const stop = (seat: Seat | null) => { clearInterval(again); clearTimeout(late); done(seat); };
+      const again = setInterval(() => {
+        if (asking > 5) return;
+        asking++;
+        tee.accounts([at]).then(({ data }) => {
+          const seat = data[0] && bank.readSeat(data[0]);
+          if (seat && (seat.exit !== bank.NEVER || seat.late)) stop(seat);
+        }).catch(() => {}).finally(() => asking--);
+      }, 70);
+      const late = setTimeout(() => stop(null), 3000);
+      sent.then((withdraw) => this.#set({ txs: { ...this.txs, withdraw } }), (e) => { console.warn(e); setTimeout(() => stop(null), 200); });
+    });
+  }
 
   shout = async (run: boolean) => {
     if (this.shouted >= 3 || this.phase !== bank.Phase.Open || this.seat < 0 || this.now() < 0) return;
