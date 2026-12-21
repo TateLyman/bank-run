@@ -1,3 +1,24 @@
+# Credits
+
+## Pictures
+
+Every figure is an engraving after J. J. Grandville (1803 to 1847), cut in wood by the engravers who worked with him, from *Public and Private Life of Animals*. The drawings were first published in 1842; the scan is of the 1877 London edition. They are historical. They were not drawn for this game, and they are in the public domain.
+
+Scan: Internet Archive, [publicprivatelif00stahrich](https://archive.org/details/publicprivatelif00stahrich).
+
+| Figure | Printed page |
+|---|---|
+| Hoopoe | [236](https://archive.org/download/publicprivatelif00stahrich/page/236_w1800.jpg) |
+| Cockatoo, and the flying papers | [249](https://archive.org/download/publicprivatelif00stahrich/page/249_w1800.jpg) |
+| Crow, gossips and hens | [144](https://archive.org/download/publicprivatelif00stahrich/page/144_w1800.jpg) |
+| Cat | [283](https://archive.org/download/publicprivatelif00stahrich/page/283_w1800.jpg) |
+
+`tools/cut_figures.py` lifts the ink from the page and cuts round each figure. Nothing was redrawn. The figures are split along drawn lines so that heads, beaks, hats and arms can turn.
+
+## Letters
+
+[Besley](https://github.com/indestructible-type/Besley), by Owen Earl of indestructible type*, after the Clarendon that Robert Besley's foundry issued in 1845. SIL Open Font License 1.1.
+
 ## Sound
 
 Every sound in the game is a cut from a real recording. Nothing is synthesised. All of them come from the Internet Archive, and the licence shown is the one on each item page, read on 21 December 2026. `tools/cut_sounds.py` rebuilds every file from these originals.

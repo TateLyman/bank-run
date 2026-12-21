@@ -6,9 +6,17 @@ Newest last. Each entry says what was chosen and why.
 2. **Order inside one slot:** cash running out, then NPC exits by seat, then the statement, then player transactions in the order they land. The withdrawal that empties the bank is honoured; the next one is not.
 3. **Rounding dust** goes to whoever held on longest, so payouts always equal stakes to the last unit.
 4. **Rules kept as designed.** `evidence/simulator.json` (300,000 rounds a row, shouts included): against five NPCs, reading both clues returns 1.148 per 1.00 staked. The best plan that ignores the drawer returns 1.091, and the best that ignores statements returns 1.003.
-5. **Known limit of the rules.** If six humans all optimise against each other, the best reply drifts towards leaving at a fixed time near 29 s. It does not affect rounds with NPCs, whose nerve varies.
+5. **Known limit of the rules.** If six humans all optimise against each other, the best reply drifts towards everyone leaving at about the same time. We saw this in early runs that the current simulator does not repeat. It does not affect rounds with NPCs, whose nerve varies.
 6. **Only `Books` is delegated.** Each delegated account costs a flat 0.003 SOL. `Table` and `Seat` are temporary accounts created on the rollup, so opening a round takes one Solana transaction.
 7. **`tick`, `settle` and `payout` are open to anyone.** They depend only on slots already passed, so calling one early, late or twice changes nothing. The Hydra crank is the clock; a browser may also tick to see a statement sooner.
 8. **`withdraw` never touches `Table` and never fails for being late.** Lateness is written to the player's private seat, so neither a public write nor a failed transaction gives anything away.
 9. **The full round goes into the payout transaction's log**, and then every account is closed. Rounds stay checkable forever while the rent goes back to the sponsor.
 10. **Shouts move NPCs by one second each, three at most.** Half the NPCs lie. With shouts on, every simulator result moved by less than 0.01.
+
+11. **A table waits half an hour for its host** (`LOBBY_TIMEOUT_S`). Then anyone can refund it. A locked table that never comes home can be refunded by anyone after 15 minutes.
+12. **The site signs with its own key**, separate from the one that can upgrade the program. If the site's key leaked, it could spend its devnet SOL and nothing else.
+13. **Every picture was made by a person and every sound was recorded.** The first look and the first, synthesised sound were thrown away. Figures are Grandville's engravings, cut into parts; sounds are cut from archive recordings. See `CREDITS.md`.
+14. **Paper changes only on public facts.** Yellow from 25 seconds of cash known to be burnt, red from 42, black when the doors shut. Known means the clock plus five seconds for every departure the bank has admitted, so the colour never gives away more than the last statement did.
+15. **An animal's call depends on who speaks and which word, never on whether it is true.** Otherwise a careful listener could hear a lie.
+16. **Figures are painted on one canvas at 12 frames a second** and only when something moved. In the dark they get a rim in red ink, because the engravings must not be turned inside out.
+17. **The page shake is not a Web Animation.** Starting one in the frame the paper changed sometimes left the old colours on everything inside it.

@@ -79,7 +79,7 @@ h1.line { font-size: clamp(40px, 12.4vw, 92px); }
 .big i { display: inline-block; width: 0.575em; font-style: normal; text-align: center; }
 .big { display: inline-block; font-weight: 900; letter-spacing: -0.05em; line-height: 0.84; white-space: nowrap; padding: 0 0.05em 0.15em 0; margin-top: 0.05em; }
 .what { padding: 0 var(--pad); font-size: 16px; font-weight: 600; }
-.voice { height: clamp(56px, 9dvh, 84px); padding: 8px var(--pad) 0; position: relative; }
+.voice { height: clamp(56px, 9dvh, 92px); padding: 8px var(--pad) 0; position: relative; }
 .voice .coach { font-size: 17px; font-weight: 500; max-width: 24em; text-wrap: pretty; line-height: 1.22; }
 .voice p[style] { position: absolute; top: 2px; left: clamp(var(--pad), calc(var(--x) * 100% - 4.6rem), calc(100% - 17.4rem)); }
 .voice p.run { left: clamp(var(--pad), calc(var(--x) * 100% - 4rem), calc(100% - 12rem)); }
@@ -186,6 +186,26 @@ input[type="range"]::-moz-range-thumb { width: 16px; height: 34px; background: v
   .voice .coach { font-size: 15px; }
   .shouts button { min-height: 52px; }
   .what, .row { font-size: 15px; min-height: 0; }
+}
+/* Tablets held upright: the small words grow with the sheet. */
+@media (min-width: 600px) and (max-aspect-ratio: 11/10) {
+  :root { --pad: 32px; }
+  .lede { font-size: 31px; }
+  .what, .under, .row, .voice .coach, .voice small, .npc, .stub, .shouts p, .peek { font-size: 23px; }
+  .loud, .loud .under { font-size: 27px; }
+  .switch { font-size: 21px; }
+  .quote { padding-top: 44px; }
+  .stub b { font-size: 44px; }
+  .second, .end .pair .second, .skip { font-size: 32px; }
+  .go { min-height: 128px; }
+  .withdraw { min-height: 146px; }
+}
+/* Phones on their side. */
+@media (max-height: 480px) and (min-aspect-ratio: 11/10) {
+  .hall h1 { font-size: min(15vw, 31dvh); }
+  .lede { font-size: 18px; margin-top: 0.4em; }
+  .go { padding-block: 8px 4px; }
+  .under { font-size: 14px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .slam > span, .huge { animation-duration: 1ms; animation-timing-function: linear; }
