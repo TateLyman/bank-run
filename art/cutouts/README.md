@@ -6,8 +6,8 @@ Scan: Internet Archive, [publicprivatelif00stahrich](https://archive.org/details
 
 | Files | Printed page | Size |
 |---|---|---|
-| `hoopoe` | 236 | 1045 x 2072 |
-| `cockatoo` | 249 | 1194 x 1583 |
+| `hoopoe` | 236 | 1046 x 2072 |
+| `cockatoo` | 249 | 1190 x 1583 |
 | `paper1` to `paper4` | 249 | 235 to 297 wide |
 
 Each figure has two layers of the same size:
