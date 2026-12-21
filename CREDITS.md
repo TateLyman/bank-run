@@ -13,6 +13,8 @@ Scan: Internet Archive, [publicprivatelif00stahrich](https://archive.org/details
 | Crow, gossips and hens | [144](https://archive.org/download/publicprivatelif00stahrich/page/144_w1800.jpg) |
 | Cat | [283](https://archive.org/download/publicprivatelif00stahrich/page/283_w1800.jpg) |
 
+The bank in the lobby is "The Panic: Run on the Fourth National Bank, No. 20 Nassau Street, New York City", a wood engraving from *Frank Leslie's Illustrated Newspaper*, 4 October 1873. Library of Congress, [item 2002723398](https://www.loc.gov/item/2002723398/), "No known restrictions on publication." It is cropped above a hole in the print.
+
 `tools/cut_figures.py` lifts the ink from the page and cuts round each figure. Nothing was redrawn. The figures are split along drawn lines so that heads, beaks, hats and arms can turn.
 
 ## Letters

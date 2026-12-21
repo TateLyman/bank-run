@@ -134,7 +134,7 @@ export function Play({ game }: { game: Game }) {
   const left = 3 - game.shouted;
 
   return (
-    <main className={`hero play ${out !== null ? "outside" : ""}`}>
+    <main className={`hero play ${seat < 0 ? "watching" : out !== null ? "outside" : ""}`}>
       <header data-above>
         <Fuse read={burnt} drawer={drawer} />
         <div className="row" data-ceiling>
@@ -162,7 +162,7 @@ export function Play({ game }: { game: Game }) {
         </div>
       </header>
       <div className="ink" data-below>
-        {seat < 0 ? <><p className="under loud">You are a stranger here. You can watch.</p><Peek game={game} /></> : <>
+        {seat < 0 ? <><p className="under loud">You are a stranger here.</p><Peek game={game} big /></> : <>
           {out !== null && <div className="loud"><p className="under">You are out{game.took.withdraw ? `, in ${game.took.withdraw} ms` : ""}. Nobody inside can tell.</p><Peek game={game} /></div>}
           {open && drawer !== null && <p className="stub">Your drawer<b>{drawer} s</b></p>}
           <div className="shouts">
@@ -170,7 +170,7 @@ export function Play({ game }: { game: Game }) {
             <button disabled={!open || left < 1} onClick={() => shout(true)}>Run!</button>
             <p>{left} left</p>
           </div>
-          {out === null && <button className="go withdraw" disabled={!open || pressed} onPointerDown={press} onClick={press}>{pressed ? (mine?.late ? "Too late" : "Going") : "Withdraw"}</button>}
+          {out === null && <button className="go withdraw" disabled={!open || pressed} onPointerDown={press} onClick={press}>{pressed ? (mine?.late ? "Too late" : "Hold on") : "Withdraw"}</button>}
         </>}
       </div>
     </main>
@@ -178,15 +178,21 @@ export function Play({ game }: { game: Game }) {
 }
 
 /** A real request for the sealed books, and the rollup's real answer. */
-function Peek({ game }: { game: Game }) {
-  const [said, setSaid] = useState("");
+function Peek({ game, big = false }: { game: Game; big?: boolean }) {
+  const [said, setSaid] = useState<[string, string] | null>(null);
+  const [asking, setAsking] = useState(false);
   const ask = async () => {
-    setSaid("Asking the rollup");
+    setAsking(true);
     const got = await game.peek().catch(() => null);
+    setAsking(false);
     sound.play("knocks", { gain: 0.5 });
-    setSaid(!got ? "It did not even answer. Try again." : got.rollup ? "It let you in. That should not happen. Please tell us." : got.solana ? "Solana says the books exist. The rollup says “null”. That is all you get." : "The books are already closed.");
+    setSaid(!got ? ["Nothing.", "It did not even answer. Try again."]
+      : got.rollup ? ["Open!", "It let you in. That should not happen. Please tell us."]
+      : got.solana ? ["null", "That is all the rollup will say. Solana knows the books exist."]
+      : ["Closed.", "The books have already gone home."]);
   };
-  return <button className={said ? "peek told" : "peek"} onClick={ask} aria-live="polite">{said || "Try to read the books"}</button>;
+  if (said && !asking) return <button className={big ? "answer big-answer" : "answer"} onClick={ask}><b>{said[0]}</b><span role="status">{said[1]}</span></button>;
+  return <button className={big ? "go" : "peek"} disabled={asking} onClick={ask}>{asking ? "Asking" : big ? "Read the books" : "Try to read the books"}</button>;
 }
 
 /** One line of help at a time, tied to what just happened. */

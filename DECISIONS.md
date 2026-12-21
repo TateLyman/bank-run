@@ -20,3 +20,5 @@ Newest last. Each entry says what was chosen and why.
 15. **An animal's call depends on who speaks and which word, never on whether it is true.** Otherwise a careful listener could hear a lie.
 16. **Figures are painted on one canvas at 12 frames a second** and only when something moved. In the dark they get a rim in red ink, because the engravings must not be turned inside out.
 17. **The page shake is not a Web Animation.** Starting one in the frame the paper changed sometimes left the old colours on everything inside it.
+18. **A stranger's page has one button, "Read the books".** It sends a real request to the rollup and prints the real answer at full size. Privacy is easier to believe when you have tried to break it.
+19. **The bank in the lobby is a bank on its own worst day.** It is the Fourth National in New York, engraved for a newspaper in 1873, and it stands there until somebody joins the queue.

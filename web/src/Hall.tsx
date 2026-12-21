@@ -4,7 +4,7 @@ import type { Game } from "./game.ts";
 import { SEATS } from "./chain.ts";
 import { Proof, REPO, money, useScene } from "./parts.tsx";
 import type { Who } from "./puppets.ts";
-import { queue, solo } from "./scenes.ts";
+import { isWide, queue, solo } from "./scenes.ts";
 import { sound } from "./sound.ts";
 import { WHO, calmer, stage } from "./stage.ts";
 import { NUMBER, castFor, nameOf } from "./story.ts";
@@ -58,7 +58,7 @@ export function Hall({ game }: { game: Game }) {
 const Credits = () => (
   <section>
     <h2>Who made this</h2>
-    <p>The animals were drawn by J. J. Grandville and cut in wood by his engravers for a book printed in 1842. They were not drawn for this game.</p>
+    <p>The animals were drawn by J. J. Grandville and cut in wood by his engravers for a book printed in 1842. They were not drawn for this game. The bank with the crowd outside is the Fourth National in New York, drawn during its own run in 1873, from the Library of Congress.</p>
     <p>The piano is James P. Johnson, playing “Carolina Shout” in 1921. Every other sound is a recording too, mostly from old Hollywood effects reels in the USC and Sunset Editorial library, kept by Craig Smith. The animals speak for themselves.</p>
     <p>The letters are Besley, by Owen Earl. <a href={`${REPO}/blob/main/CREDITS.md`}>Every source and licence</a></p>
   </section>
@@ -109,7 +109,7 @@ function useQueue(who: Who[], known: boolean) {
       const [is, was] = [here.includes(w), seen.has(w)];
       if (is && !was) {
         seen.add(w);
-        const from = stage.of(w)[0]?.x < stage.w / 2 ? -1 : 1;
+        const from = !isWide() && stage.of(w)[0]?.x < stage.w / 2 ? -1 : 1; // never across the words
         if (calmer()) stage.of(w).forEach((p) => (p.on = true));
         else stage.arrive(w, from, seen.size * 0.16);
         sound.play("felt", { delay: seen.size * 0.16 + 0.5 });
@@ -126,7 +126,10 @@ function Waiting({ game }: { game: Game }) {
   const { vault, seat, busy } = game;
   const link = game.id === null ? "" : `${location.origin}/#table=${game.id}`;
   const cast = castFor(game.id ?? 0n);
-  useQueue(cast.slice(0, vault?.seated ?? 0), !!vault);
+  // Until somebody comes, there is only the bank, and the crowd outside it.
+  const alone = seat <= 0 && (vault?.seated ?? 1) < 2 && !(vault && seat < 0);
+  useQueue(alone ? [] : cast.slice(0, vault?.seated ?? 0), !!vault);
+  useEffect(() => { stage.street(alone); return () => stage.street(false); }, [alone]);
   const share = async () => {
     try {
       if (navigator.share && matchMedia("(pointer: coarse)").matches) return await navigator.share({ title: "Bank Run", text: "Come and stand in a queue with me.", url: link });
@@ -137,7 +140,7 @@ function Waiting({ game }: { game: Game }) {
   const empty = SEATS - (vault?.seated ?? 0);
   const [title, line] = !vault ? [busy ?? "Opening a table", "This takes a few seconds."]
     : seat < 0 ? ["You are invited to a bank run", "Six people, $100 each, one bank. Play money. No wallet."]
-    : seat === 0 ? [empty === 5 ? "Nobody else is here" : `${NUMBER[vault.seated]} in the queue`, "Send the link. NPCs take the empty places."]
+    : seat === 0 ? [empty === 5 ? "The bank is open" : `${NUMBER[vault.seated]} in the queue`, "Send the link. NPCs take the empty places."]
     : [`You are ${nameOf(cast[seat])}`, `${NUMBER[vault.seated]} in the queue. The host opens the doors.`];
   return (
     <main className="hero">

@@ -59,19 +59,20 @@ export class Stage {
     this.#last = step;
     this.draw();
   };
-  /** On a slow phone, draw fewer pixels before dropping frames. */
-  #window = { from: 0, frames: 0 };
+  /** On a phone that stays slow, draw fewer pixels before dropping frames. A
+   *  stutter while things load does not count, nor does a 30 Hz battery saver. */
+  #window = { from: 0, frames: 0, slow: 0 };
   #ease = 1;
   #pace(time: number) {
     const w = this.#window;
     w.frames++;
     const span = time - w.from;
     if (span < 2) return;
-    if (span < 2.5 && w.frames / span < 45 && this.#ease > 0.5 && !document.hidden) {
-      this.#ease *= 0.7;
-      this.#fit();
-    }
-    this.#window = { from: time, frames: 0 };
+    const slow = span < 2.5 && w.frames / span < 24 && !document.hidden ? w.slow + 1 : 0;
+    this.#window = { from: time, frames: 0, slow };
+    if (slow < 2 || this.#ease < 1) return;
+    this.#ease = 0.7;
+    this.#fit();
   }
   touch() { this.#dirty = true; }
   draw() {
@@ -89,10 +90,29 @@ export class Stage {
     const t0 = performance.now();
     // Nothing below the ink block can be seen, so nothing there is drawn.
     const floor = Math.min(this.h, (this.#plan?.room().floor ?? this.h) + 16);
-    paint(c, this.w, floor, this.#scale, this.paper, [...this.cast.values()], this.scraps);
+    paint(c, this.w, floor, this.#scale, this.paper, [...this.cast.values()], this.scraps, this.#street && this.#bank ? (c) => this.#front(c) : undefined);
     this.cost.frames++;
     this.cost.ms += performance.now() - t0;
     this.#dirty = false;
+  }
+
+  /** The queue forms in the street, outside a real bank on a real bad day. */
+  #street = false;
+  #bank: HTMLImageElement | null = null;
+  street(on: boolean) {
+    this.#street = on;
+    this.#dirty = true;
+    if (!on || this.#bank) return;
+    const im = new Image();
+    im.src = "/figures/bank.webp";
+    im.decode().then(() => { this.#bank = im; this.#dirty = true; }).catch(() => {});
+  }
+  #front(c: CanvasRenderingContext2D) {
+    const [im, r] = [this.#bank!, this.#plan!.room()];
+    const wide = this.w > this.h * 1.1;
+    const shape = im.naturalWidth / im.naturalHeight;
+    const w = wide ? Math.min(this.w * 0.6, (r.floor - r.top) * shape) : Math.min(this.w * 1.16, (r.floor - r.top) * shape);
+    c.drawImage(im, wide ? this.w - w : (this.w - w) / 2, r.floor + 4 - w / shape, w, w / shape);
   }
 
   /** The paper changes in one frame, everywhere at once. */

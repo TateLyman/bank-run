@@ -3,6 +3,7 @@
   python3 tools/cut_figures.py <folder with page scans> <output folder> [name ...]
 
 Pages come from https://archive.org/download/publicprivatelif00stahrich/page/<n>_w1800.jpg
+and the bank from https://tile.loc.gov/storage-services/master/pnp/cph/3a00000/3a00000/3a00900/3a00900u.tif
 Anchor points were placed by eye. Between two anchors the cut follows the
 darkest line, which is the engraver's own outline.
 """
@@ -139,13 +140,27 @@ hen1 = hen([(90, 0), (515, 0), (515, 300), (483, 326), (483, 352), (520, 372), (
 hen2 = hen([(476, 100), (928, 100), (890, 1060), (540, 1060), (530, 950), (560, 700), (585, 640), (510, 510), (560, 420), (479, 356), (474, 338)], (470, 150, 892, 1056))
 
 
+def bank(pages, out):
+    """The 1873 bank run, lifted off its page. The crop stops above a hole in
+    the print; in the game that edge sits behind the button."""
+    g = cv2.imread(f"{pages}/3a00900u.tif", 0).astype(np.float32)[140:1096, 40:1118]
+    g = cv2.resize(g, None, fx=1.35, fy=1.35, interpolation=cv2.INTER_LANCZOS4)
+    t = g / cv2.GaussianBlur(cv2.morphologyEx(g, cv2.MORPH_CLOSE, np.ones((131, 131))), (0, 0), 60)
+    t += 0.9 * (t - cv2.GaussianBlur(t, (0, 0), 2.2))
+    ink = cv2.resize(np.clip((0.82 - t) / (0.82 - 0.52), 0, 1), (1080, 958), interpolation=cv2.INTER_AREA)
+    none = np.zeros(ink.shape, np.uint8)
+    cv2.imwrite(f"{out}/bank.png", cv2.merge([none, none, none, (ink * 255).astype(np.uint8)]))
+
+
 FIGURES = {"crow": (144, crow), "cat": (283, cat), "gossips": (144, gossips), "hen1": (144, hen1), "hen2": (144, hen2)}
 
 
 def main():
     """Also packs the two figures and four papers in art/cutouts the same way."""
     pages, out, *only = sys.argv[1:]
-    for name in only or FIGURES:
+    if not only or "bank" in only:
+        bank(pages, out)
+    for name in [n for n in only if n != "bank"] or ([] if only else FIGURES):
         page, cut = FIGURES[name]
         ink = ink_of(cv2.imread(f"{pages}/{page}.jpg", 0))
         mask, (x0, y0, x1, y1) = cut(ink)

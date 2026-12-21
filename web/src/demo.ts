@@ -17,7 +17,7 @@ export async function demo(game: Game, q: URLSearchParams) {
   const others = Array.from({ length: 5 }, () => Keypair.generate().publicKey);
   const mine = (at: number): Seat => ({ id, index: 0, bump: 0, player: me, dealt: true, drawer: whole(exit).drawers[0], exit: at, late: false });
   const vault = (seated: number) => ({ id, seated, locked: false, players: [me, ...others] }) as unknown as Vault;
-  const base = { id, seat: 0, players: [me], startSlot: 1000, watching: false };
+  const base = { id, seat: q.has("watch") ? -1 : 0, players: [me], startSlot: 1000, watching: false };
   switch (q.get("demo")) {
     case "lobby": return game.pretend({ stage: "lobby", ...base, vault: vault(Number(q.get("seated") ?? 1)) });
     case "invited": return game.pretend({ stage: "lobby", ...base, seat: -1, vault: vault(2) });
@@ -36,7 +36,7 @@ export async function demo(game: Game, q: URLSearchParams) {
   Object.assign(game, { withdraw: async () => { if (gone === NEVER) { gone = Math.round(clock()) + 20; game.pretend({ pressed: clock() }); } }, shout: async () => {} });
   posted = seen(from).posted;
   was = seen(from).said;
-  game.pretend({ stage: "play", ...base, phase: 4, round: seen(from), mine: mine(NEVER) }, from);
+  game.pretend({ stage: "play", ...base, phase: 4, round: seen(from), mine: q.has("watch") ? null : mine(NEVER) }, from);
   const id2 = setInterval(() => {
     const now = clock();
     const r = seen(now);
@@ -49,6 +49,6 @@ export async function demo(game: Game, q: URLSearchParams) {
       clearInterval(id2);
       return game.pretend({ stage: "reveal", final: { round: whole(gone), humans: 1, vrf, void: false } });
     }
-    game.pretend({ round: r, mine: mine(gone <= now ? gone : NEVER) }, undefined, ...events);
+    game.pretend({ round: r, mine: q.has("watch") ? null : mine(gone <= now ? gone : NEVER) }, undefined, ...events);
   }, 120);
 }
