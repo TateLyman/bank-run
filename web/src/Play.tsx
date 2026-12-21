@@ -158,7 +158,7 @@ export function Play({ game }: { game: Game }) {
               <Slam words={cry.run ? "Run!" : "It’s safe!"} beats={cry.beats} />
               <small>{cry.seat === seat ? "You" : `${cap(nameOf(cast[cry.seat]))}${cry.seat < players.length ? "" : ", an NPC"}`}</small>
             </p>
-          ) : <p className="coach">{game.heard && performance.now() - game.heard > 3000 ? "The line has gone dead. Still trying. Your money stays where it is." : coach(game, second, shown, newcomer, nameOf(cast[Math.max(0, seat)]))}</p>}
+          ) : <p className="coach">{game.heard && performance.now() - game.heard > 3000 ? "The line has gone dead. Still trying. Your money stays where it is." : coach(game, second, shown, newcomer)}</p>}
         </div>
       </header>
       <div className="ink" data-below>
@@ -196,11 +196,11 @@ function Peek({ game, big = false }: { game: Game; big?: boolean }) {
 }
 
 /** One line of help at a time, tied to what just happened. */
-function coach(game: Game, s: number, shown: number, newcomer: boolean, me: string): string {
+function coach(game: Game, s: number, shown: number, newcomer: boolean): string {
   const { mine } = game;
   if (game.seat < 0) return "Everyone who leaves burns five more seconds of cash.";
   if (mine && mine.exit !== NEVER) return "You get a bigger cut if the others stay too long. Tell them it’s safe.";
-  if (s < 0) return `You are ${me}. The other five drawers are hidden.`;
+  if (s < 0) return "The bank’s cash is six drawers like this. You may only look in yours.";
   if (!newcomer && s > 5) return shown ? `That burnt ${shown * 5} s of cash.` : "";
   if (s < 5) return "Stay and your shares grow. Stay too long and you lose the lot.";
   if (s > 12 && s < 16 && !game.shouted) return "You can shout too. It goes to everyone, true or not.";

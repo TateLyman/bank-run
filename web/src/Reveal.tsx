@@ -167,7 +167,7 @@ function End({ game, round, cast, me, humans, pay, v, isVoid }: EndProps) {
         {!nobody && <section>
           <h2>Who left when</h2>
           <table>
-            <thead><tr><th scope="col">Who</th><th scope="col">Drawer</th><th scope="col">Left at</th><th scope="col">Got</th></tr></thead>
+            <thead><tr><th scope="col">Who</th><th scope="col">Drawer</th><th scope="col">Left</th><th scope="col">Got</th></tr></thead>
             <tbody>{round.exit.map((slot, i) => ({ slot, i })).sort((a, b) => a.slot - b.slot).map(({ slot, i }) => (
               <tr key={i} className={slot === NEVER ? "lost" : ""}>
                 <th scope="row">{i === me ? "You" : cap(nameOf(cast[i]))}{i >= humans && <small> NPC</small>}</th>
