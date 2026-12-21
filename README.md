@@ -4,6 +4,8 @@
 
 **What if a bank run was a party game?**
 
+**[Play it now](https://bank-run-sigma.vercel.app)**, one click, no wallet. Or [watch a real round](https://bank-run-sigma.vercel.app/bank-run.mp4), 63 seconds with sound.
+
 Six depositors put $100 each into a bank that is secretly running out of cash. There is one button: Withdraw. The longer you wait, the more you take. When the cash is gone the doors shut, and anyone still inside pays for everyone who got out.
 
 Nobody can see who has left. Every five seconds the bank admits how many. In between, anyone can shout "It's safe!" or "Run!", and anyone can lie. When it is over, the game reads the lies back.
@@ -16,7 +18,7 @@ A real devnet round, 21 December 2026. [Its payout on Solana](https://explorer.s
 
 ## Try it in 30 seconds
 
-1. Open the site and press **Put in $100**. There is no wallet, no sign-up and nothing to approve.
+1. Open [bank-run-sigma.vercel.app](https://bank-run-sigma.vercel.app) and press **Put in $100**. There is no wallet, no sign-up and nothing to approve.
 2. You get one drawer to look in. The other five are hidden.
 3. Watch your share grow. Press **Withdraw** before the cash runs out. A round lasts about 40 seconds.
 

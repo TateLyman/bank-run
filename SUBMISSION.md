@@ -1,0 +1,64 @@
+# Submission text
+
+Paste each block into the matching field.
+
+## Project name
+
+Bank Run
+
+## Description
+
+What if a bank run was a party game?
+
+Six depositors put $100 each into a bank that is secretly running out of cash. There is one button: Withdraw. The longer you wait, the more you take. When the cash is gone the doors shut, and anyone still inside pays for everyone who got out. Nobody can see who has left. Anyone can shout "It's safe!", and anyone can lie. When it is over, the game reads the lies back.
+
+You are playing about six seconds after one click, alone against five NPCs or with friends by link. No wallet, no sign-up. Devnet and play money.
+
+How it uses MagicBlock:
+
+- Private Ephemeral Rollup. The six drawers, every withdrawal and the moment the bank dies are in an account no login can read. Without that there is no game. We attacked it 25 ways as a stranger with a valid login, and published the answers.
+- VRF. The oracle fills the drawers and sets the NPCs' nerve. Nobody can know when the bank dies, us included.
+- 10 ms blocks with no fees. When a statement drops, several people press at once. The order they land in decides who is ruined.
+- Hydra crank. The bank keeps time, posts statements and shuts its own doors with no server and no open browser tab.
+- Magic Action on commit. The round lands on Solana and pays real SPL tokens in the same step, about three seconds after the doors.
+
+Stakes stay in a vault on Solana that is never delegated. There is no house edge: in 104 of 104 scripted devnet rounds, what was paid out matched what was put in to the last unit. At the end of each round your browser replays it from the oracle's number with the program's own code, and compares every byte with what Solana recorded.
+
+## Categories
+
+Games, Consumer, Privacy
+
+## Website
+
+https://bank-run-sigma.vercel.app
+
+## GitHub repository
+
+https://github.com/TateLyman/bank-run
+
+## Pitch and demo
+
+https://bank-run-sigma.vercel.app/bank-run.mp4
+
+## Integration proof (Explorer)
+
+A payout sent by the rollup, with the whole round in its log:
+https://explorer.solana.com/tx/3kA42N6bGN78dCmCo57nLZbogtXejBexzabyAxjok5LAvmtyjwUY6F7GSFvRfpeP5ZRG1qyzDqMYX465WQf6R4C8?cluster=devnet
+
+The stake and delegation that opened the same round:
+https://explorer.solana.com/tx/SuSNGseoDFnUNd4GZMLR2MVRTo2YNhYnPLx1NzwC9PKnUPsPwYbNSc6dTaWuLsMwUUqr2Qxtyq4WWbuKTgJZuyP?cluster=devnet
+
+## Program and wallet addresses
+
+Program: H8KgAGRT6q1HK63KjN4QcFLKS7Y8kvsVE3UXtkZMpre7
+Sponsor wallet for the site: HLq49wWyAWvLcSCKHbtZMgi7QQVZgb9JfZubXjtzRukH
+Sponsor wallet for our test runs: 7GEyyzNZFAA8DMLGeEx4zazEZzBYPjX6Z8h1S6mCPuSP
+
+## Additional information
+
+- The round in the video is real. Its payout: https://explorer.solana.com/tx/wuoSreTmFnGRXe8Pi9JZZH2qKoptGhdb3tLapgHLWEaq2SeWzzWgHiU8PTENCS6Ds6adD2YYQVr4xwC3Li2v312?cluster=devnet
+- 60-second check: start a round and open its link in a private window. The page there has one button, "Read the books". It sends a real request with its own valid login, and the rollup answers null.
+- Empty seats are NPCs that live in the program. They are labelled everywhere and see only what a player sees.
+- Every number in the README comes from a file in `evidence/`. The scripts that made them are in the repo.
+- What doesn't work yet, and what you have to trust, are listed in the README.
+- The animals are J. J. Grandville's engravings, first published in 1842. The bank is from a newspaper of 1873, during its own run. The piano is James P. Johnson in 1921. Nothing was drawn, generated or synthesised for the game. Sources and licences are in CREDITS.md.

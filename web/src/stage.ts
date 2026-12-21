@@ -91,6 +91,11 @@ export class Stage {
     // Nothing below the ink block can be seen, so nothing there is drawn.
     const floor = Math.min(this.h, (this.#plan?.room().floor ?? this.h) + 16);
     paint(c, this.w, floor, this.#scale, this.paper, [...this.cast.values()], this.scraps, this.#street && this.#bank ? (c) => this.#front(c) : undefined);
+    // The block can shrink before the next drawing, so what it hides is kept clean.
+    c.setTransform(this.#scale, 0, 0, this.#scale, 0, 0);
+    c.globalCompositeOperation = "source-over";
+    c.fillStyle = PAPERS[this.paper].paper;
+    c.fillRect(0, floor, this.w, this.h - floor);
     this.cost.frames++;
     this.cost.ms += performance.now() - t0;
     this.#dirty = false;

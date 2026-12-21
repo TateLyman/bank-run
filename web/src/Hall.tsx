@@ -48,6 +48,7 @@ export function Hall({ game }: { game: Game }) {
           <h2>Who can see what</h2>
           <p>The cash, and who has left, sit in a private rollup until the doors shut. Not even this page can read them. Then everything lands on Solana, where you can check it.</p>
           <p><a href={REPO}>Read the code</a></p>
+          <p><a href="/bank-run.mp4">Watch a real round, 63 seconds with sound</a></p>
         </section>
         <Credits />
       </div>
