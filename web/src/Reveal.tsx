@@ -157,7 +157,7 @@ function End({ game, round, cast, me, humans, pay, v, isVoid }: EndProps) {
         <header data-above>
           <p className="lede">{v.small} {v.big} {v.after}</p>
           {me >= 0 && <h1 className="share"><Live read={() => money(pay)} say={money(pay)} className="big" tall={0.9} /></h1>}
-          {me >= 0 ? <p className="what">You put in {money(Number(STAKE) / 100)}. {record ? <a href={explorer("tx", record.signature)} target="_blank" rel="noreferrer">Paid on Solana</a> : "Being paid on Solana."}</p>
+          {me >= 0 ? <p className="what">You put in {money(Number(STAKE) / 100)}. {record ? <a href={explorer("tx", record.signature)} target="_blank" rel="noreferrer">{pay ? "Paid on Solana" : "The payout on Solana"}</a> : pay ? "Being paid on Solana." : "The others are being paid."}</p>
             : <h1 className="line">That was someone else’s money.</h1>}
         </header>
         <div className="ink" data-below>

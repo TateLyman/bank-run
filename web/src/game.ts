@@ -68,6 +68,8 @@ export class Game {
   watching = false;
   /** When the rollup last answered, to notice a dead connection. */
   heard = 0;
+  /** A press that has not got through at the first attempt. */
+  stuck = false;
 
   #tee: Promise<bank.Rpc> | null = null;
   #teeSince = 0;
@@ -134,7 +136,7 @@ export class Game {
     this.#seenSlot = this.#ticked = 0;
     Object.assign(this, {
       error: null, id: null, seat: -1, vault: null, players: [], phase: -1, round: null, mine: null, startSlot: 0,
-      final: null, record: null, verified: null, took: {}, txs: {}, pressed: null, shouted: 0, watching: false,
+      final: null, record: null, verified: null, took: {}, txs: {}, pressed: null, stuck: false, shouted: 0, watching: false,
     });
     return this.#run;
   }
@@ -361,18 +363,20 @@ export class Game {
     this.#set({ pressed: this.now() });
     const tee = await this.warm();
     const at = bank.addressesOf(this.id!).seat(this.seat);
-    // Pressing twice is harmless, so keep trying until the seat says it is done.
-    for (let tries = 0; tries < 6 && run === this.#run && !this.final; tries++) {
+    // Pressing twice is harmless, so keep trying until the seat says it is done
+    // or the doors shut. Giving up any sooner would ruin somebody in a tunnel.
+    while (run === this.#run && !this.final) {
       const seat = await this.#untilOut(tee, at, this.#fire(tee, bank.withdraw(this.me.publicKey, this.id!, this.seat)));
       if (run !== this.#run) return;
       if (seat) {
         this.took.withdraw ??= Math.round(performance.now() - t0);
         const first = (this.mine?.exit ?? bank.NEVER) === bank.NEVER;
-        this.#set({ mine: seat });
+        this.#set({ mine: seat, stuck: false });
         if (first && seat.exit !== bank.NEVER) this.#emit({ kind: "out" });
         return;
       }
       this.#hash = null;
+      this.#set({ stuck: true });
     }
   };
   /** Ask for the seat while the withdrawal is still on its way, so the answer

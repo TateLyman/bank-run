@@ -29,7 +29,7 @@ const drop = (plan: Plan, gone: Who[]): Plan => {
 export const queue = (gone: Who[] = []) => (): Plan => place(drop({
   hen1: { x: 0.76, h: 1.1, sink: 0.12, z: 1 },
   hen2: { x: 0.97, h: 1.02, sink: 0.16, z: 2 },
-  gossips: { x: 0.45, h: 0.98, sink: 0.02, z: 2 },
+  gossips: { x: 0.45, h: 1.05, sink: 0.09, z: 2 },
   crow: { x: 0.1, h: 1.36, sink: 0.38, z: 3 },
   cockatoo: { x: 0.68, h: 1.2, sink: 0.46, z: 5 },
   cat: { x: 0.9, h: 0.92, sink: 0.42, z: 6, flip: true },

@@ -27,4 +27,4 @@ Newest last. Each entry says what was chosen and why.
 22. **Nobody can spoil a payout.** Solana pays each winner's own token account. If a winner has closed it or given it away, their share goes to the till and everyone else is paid as usual. Before this, one spoiler could have made the whole payout fail.
 23. **The refund clock starts again when the doors open**, and a settled table cannot be refunded. Otherwise somebody losing could have refunded a table that had waited long enough in the lobby.
 24. **The site limits what it spends, not how often it is asked.** It stops opening tables once 1.2 SOL has gone in an hour, counted from its own transactions. Counting mentions of its address would have let a stranger close the bank for free.
-25. **The end reads back two calls at most, the plainest lies first.** With all six it took half a minute, and the best lie was often fifth.
+25. **The end reads back two calls at most, the plainest lies first.** With all six it ran long, and the best lie could come last.

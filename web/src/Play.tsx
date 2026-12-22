@@ -145,7 +145,7 @@ export function Play({ game }: { game: Game }) {
         </div>
         {open || drawer === null ? <>
           <h1 className="count" key={`${round?.posted}${open}${out}`}><span role="status">{count}.</span></h1>
-          <p className="share"><Live read={() => Math.floor(shares(facts.current.out ?? game.pressed ?? game.now())).toLocaleString("en-US")} say={Math.floor(shares(out ?? second * 100)).toLocaleString("en-US")} className="big" /></p>
+          <p className="share"><Live read={() => Math.floor(shares(facts.current.out ?? (game.stuck ? null : game.pressed) ?? game.now())).toLocaleString("en-US")} say={Math.floor(shares(out ?? second * 100)).toLocaleString("en-US")} className="big" /></p>
           <p className="what">{seat < 0 ? "shares, if you were inside" : out !== null ? `shares, kept at ${(out / 100).toFixed(2)} s` : "shares of the $600, if you leave now"}</p>
         </> : (
           <div className="slip" role="status">
@@ -160,7 +160,7 @@ export function Play({ game }: { game: Game }) {
               <Slam words={cry.run ? "Run!" : "It’s safe!"} beats={cry.beats} />
               <small>{cry.seat === seat ? "You" : `${cap(nameOf(cast[cry.seat]))}${cry.seat < players.length ? "" : many(cast[cry.seat]) ? ", NPCs" : ", an NPC"}`}</small>
             </p>
-          ) : <p className="coach">{game.heard && performance.now() - game.heard > 3000 ? "The line has gone dead. Still trying. Your money stays where it is." : coach(game, second, shown, newcomer)}</p>}
+          ) : <p className="coach">{game.stuck && out === null ? "Your withdrawal has not got through. Still trying. You are inside until it does." : game.heard && performance.now() - game.heard > 3000 ? "The line has gone dead. Still trying. Your money stays where it is." : coach(game, second, shown, newcomer)}</p>}
         </div>
       </header>
       <div className="ink" data-below>
@@ -172,7 +172,7 @@ export function Play({ game }: { game: Game }) {
             <button disabled={!open || left < 1} onClick={() => shout(true)}>Run!</button>
             <p>{left} left</p>
           </div>
-          {out === null && <button className="go withdraw" disabled={!open || pressed} onPointerDown={press} onClick={press}>{!open ? "Not yet" : pressed ? (mine?.late ? "Too late" : "Hold on") : "Withdraw"}</button>}
+          {out === null && <button className="go withdraw" disabled={!open || pressed} onPointerDown={press} onClick={press}>{!open ? "Wait" : pressed ? (mine?.late ? "Too late" : "Hold on") : "Withdraw"}</button>}
         </>}
       </div>
     </main>
