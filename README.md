@@ -20,7 +20,7 @@ A real devnet round, 22 December 2026, with our script on both pages: yours, and
 
 1. Open [bank-run-sigma.vercel.app](https://bank-run-sigma.vercel.app) and press **Put in $100**. There is no wallet, no sign-up and nothing to approve.
 2. You get one drawer to look in. The other five are hidden.
-3. Watch your share grow. Press **Withdraw** before the cash runs out. A round lasts about 40 seconds.
+3. Watch your share grow. Press **Withdraw** before the cash runs out. Half of all rounds are over in 36 seconds.
 
 Empty seats are filled by NPCs, and the game says so wherever they appear. Press **Or play with friends** to get a link. Whoever opens it takes one of those seats.
 
