@@ -29,7 +29,7 @@ Empty seats are filled by NPCs, and the game says so wherever they appear. Send 
 | Claim | How to check it |
 |---|---|
 | It is a real round on Solana | At the end press **What happened**, then open the payout transaction |
-| Nobody can read the books | Open a running round’s link in a private window. The page has one button, **Read the books**. It sends a real request with its own valid login, and the rollup answers `null`. Players get the same button once they are out |
+| Nobody can read the books | Start a round, copy the address from your browser’s bar and open it in a private window. That is a stranger. Its page has one button, **Read the books**. It sends a real request with its own valid login, and the rollup answers `null`. Players get the same button once they are out |
 | We could not have picked the numbers | The end screen replays the whole round from the oracle's number, using the program's own code, and compares every byte with what Solana recorded |
 | Payouts match stakes | 104 of 104 scripted rounds, listed with transactions in [`evidence/rounds.json`](evidence/rounds.json) |
 | Strangers were kept out | 25 attempts and two controls, with the raw answers, in [`evidence/privacy.json`](evidence/privacy.json) |

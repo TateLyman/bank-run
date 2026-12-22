@@ -176,6 +176,8 @@ export class Game {
     const id = await this.#sponsored("open", { alone: true });
     if (run !== this.#run) return;
     store.set("table", id.toString());
+    // A round in play always has its own link: to reload, or for a stranger to try the books.
+    history.replaceState(null, "", `#table=${id}`);
     this.#set({ id, seat: 0, players: [this.me.publicKey] });
     await this.#deal(id, 1);
     await this.#watch(run);

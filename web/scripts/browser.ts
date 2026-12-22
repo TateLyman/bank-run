@@ -48,18 +48,19 @@ async function play(n: number) {
     const clickToDoorsOpenMs = Date.now() - click;
     // Leave somewhere between 12 and 36 seconds. One round in five, never.
     const hold = n % 5 === 4 ? null : 12 + ((n * 7) % 25);
+    let pressed = false, withdrawShownMs: number | null = null;
     if (hold) {
       await Promise.race([page.waitForTimeout(hold * 1000), page.waitForSelector(".reveal", { timeout: 120_000 })]);
-      await page.click(".withdraw", { timeout: 1500 }).catch(() => {});
-      await page.waitForTimeout(2500);
+      pressed = await page.click(".withdraw", { timeout: 1500 }).then(() => true, () => false);
+      // The page itself says how long it took. Read it before the doors can shut.
+      const said = pressed && await page.waitForFunction(() => /in (\d+) ms/.exec(document.querySelector(".outside, .loud")?.textContent ?? "")?.[1], null, { timeout: 4000, polling: 50 }).catch(() => null);
+      if (said) withdrawShownMs = Number(await said.jsonValue());
     }
-    const told = await page.evaluate(() => document.querySelector(".outside, .loud")?.textContent ?? "");
-    const withdrawShownMs = Number(/in (\d+) ms/.exec(told)?.[1]) || null;
     await page.waitForSelector(".end", { timeout: 120_000 });
     await page.waitForFunction(() => /Every byte matches|does not match/.test(document.body.innerText), null, { timeout: 60_000 }).catch(() => {});
     const text: string = await page.evaluate(() => document.body.innerText);
     const payout = /#round=([^&]+)/.exec(page.url())?.[1] ?? null;
-    rounds.push({ at: new Date(from).toISOString(), screen: `${width}x${height}`, leftAfterS: hold, loadMs, clickToRoundMs, clickToDoorsOpenMs, withdrawShownMs, got: /\$[\d,.]+/.exec(text)?.[0] ?? null, payout, replayMatched: /Every byte matches/.test(text), errors });
+    rounds.push({ at: new Date(from).toISOString(), screen: `${width}x${height}`, pressedAfterS: pressed ? hold : null, loadMs, clickToRoundMs, clickToDoorsOpenMs, withdrawShownMs, got: /^\$[\d,]+\.\d\d$/m.exec(text)?.[0] ?? null, payout, replayMatched: /Every byte matches/.test(text), errors });
   } catch (e) {
     failures.push({ at: new Date().toISOString(), why: String((e as Error).message).slice(0, 200) });
   } finally {
