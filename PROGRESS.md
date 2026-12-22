@@ -16,7 +16,7 @@
 - [x] Shouts settled at the deal, so they say nothing about who has left. In force from rollup slot 1,114,430,000
 - [x] NPCs believe a person, so lying pays when you play alone. In force from rollup slot 1,114,660,000. The program is final
 - [x] Evidence and README redone on the final rules
-- [ ] Film redone on the final rules
+- [x] Film redone on the final rules
 
 ## Working on it
 

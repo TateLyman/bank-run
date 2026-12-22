@@ -56,7 +56,7 @@ Sponsor wallet for our test runs: 7GEyyzNZFAA8DMLGeEx4zazEZzBYPjX6Z8h1S6mCPuSP
 
 ## Additional information
 
-- The round in the video is real. Its payout: https://explorer.solana.com/tx/wuoSreTmFnGRXe8Pi9JZZH2qKoptGhdb3tLapgHLWEaq2SeWzzWgHiU8PTENCS6Ds6adD2YYQVr4xwC3Li2v312?cluster=devnet
+- The round in the video is real. Its payout: https://explorer.solana.com/tx/2XYsxX75NAWULeiAQmFbS9KMz9mdhXCpUksXwjTibx9feY6GYPzzgfgZJ4hRiUY3n3ZchKDT1PwpXjni9HFTbcsV?cluster=devnet
 - 60-second check: start a round, copy the address from the browser's bar and open it in a private window. The page there has one button, "Read the books". It sends a real request with its own valid login, and the rollup answers null.
 - Empty seats are NPCs that live in the program. They are labelled everywhere and see only what a player sees.
 - Every number in the README comes from a file in `evidence/`. The scripts that made them are in the repo.

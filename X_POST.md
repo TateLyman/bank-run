@@ -16,7 +16,7 @@ Attach: `docs/header.png`
 
 ## 2. Launch
 
-The cockatoo said it was safe. Then the cockatoo left.
+The gossips said it was safe. They had already left.
 
 Six depositors, one button. Get out last, but get out.
 

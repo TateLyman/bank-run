@@ -52,7 +52,7 @@ export function Hall({ game }: { game: Game }) {
           <p>Then the rollup pays the winners on Solana, and the whole round is there for anyone to check.</p>
           <p>What leaving “usually pays” is a guess, from four million simulated rounds. The rest is real.</p>
           <p><a href={REPO}>Read the code</a></p>
-          <p><a href="/bank-run.mp4">Watch a real round, 63 seconds with sound</a></p>
+          <p><a href="/bank-run.mp4">Watch a real round, 73 seconds with sound</a></p>
         </section>
         <Plate who="crow" />
         <Credits />
