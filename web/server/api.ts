@@ -119,7 +119,18 @@ const actions: Record<string, (ask: Ask) => Promise<unknown>> = {
     const player = key(ask.player, "player");
     const wallet = key(ask.wallet ?? ask.player, "wallet");
     await forEveryone(me);
-    const id = BigInt(Math.floor(Math.random() * 2 ** 48));
+    let id = BigInt(Math.floor(Math.random() * 2 ** 48));
+    if (ask.after) {
+      // Friends playing again: the first one back opens the table, the rest join it.
+      // Anyone can work out the number, so a table that a stranger opened there is passed over.
+      const friends = Array.isArray(ask.friends) ? ask.friends.slice(0, bank.SEATS).map(String) : [];
+      id = bank.nextTable(idOf(ask.after));
+      for (let i = 0; i < 6; i++, id = bank.nextTable(id)) {
+        const vault = await vaultOf(id);
+        if (vault && !vault.locked && vault.seated < bank.SEATS && friends.includes(vault.players[0].toBase58())) return actions.join({ ...ask, id: id.toString() });
+        if (!vault && !(await base.call<unknown[]>("getSignaturesForAddress", [bank.addressesOf(id).vault.toBase58(), { limit: 1 }])).length) break;
+      }
+    }
     const ixs = [bank.faucet(me, player)];
     if (!wallet.equals(player)) ixs.push(createPurse(me, wallet));
     ixs.push(bank.open(me, player, id, STAKE), bank.join(player, wallet, id));
@@ -136,6 +147,7 @@ const actions: Record<string, (ask: Ask) => Promise<unknown>> = {
     if (!vault) throw new Oops(404, "That table has closed.");
     if (vault.locked) throw new Oops(409, "That table has already started.");
     if (vault.seated >= bank.SEATS) throw new Oops(409, "That table is full.");
+    if (vault.stake !== STAKE) throw new Oops(409, "That table asks for a different stake.");
     const ixs = [bank.faucet(me, player)];
     if (!wallet.equals(player)) ixs.push(createPurse(me, wallet));
     ixs.push(bank.join(player, wallet, id));
@@ -185,7 +197,7 @@ async function mend(v: bank.Vault | null, asked: boolean): Promise<string> {
   try {
     if (!v.locked) {
       if (age < 1830) return "waiting for players";
-      await base.send([bank.refund(me.publicKey, v.id, v.rentPayer, wallets)], [me]);
+      await base.send([bank.refund(me.publicKey, v.id, v.rentPayer, wallets), bank.sweep(v.id, v.rentPayer)], [me]);
       return "refunded";
     }
     const books = await base.account(at.books);

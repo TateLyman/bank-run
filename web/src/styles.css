@@ -23,6 +23,7 @@ a { color: inherit; text-underline-offset: 0.16em; text-decoration-thickness: 0.
 button, input { font: inherit; color: inherit; background: none; border: 0; border-radius: 0; }
 button { cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
 button:disabled { cursor: default; }
+main:focus, .ink:focus { outline: 0; }
 :focus-visible { outline: 4px solid currentColor; outline-offset: -8px; }
 a:focus-visible, .switch:focus-visible { outline-offset: 2px; }
 
@@ -44,6 +45,13 @@ h1.line { font-size: clamp(40px, 12.4vw, 92px); }
 .under { padding: 0 var(--pad); font-size: 16px; font-weight: 600; }
 .loud, .loud .under { font-size: 19px; line-height: 1.2; }
 .loud { padding-top: 14px; }
+.loud .top { padding-right: var(--pad); }
+.loud .top > :first-child { width: auto; min-width: 0; }
+.loud .peek { min-height: 48px; padding: 0 0 0 var(--pad); }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.hero > .ink > .top { padding-right: var(--pad); }
+.end header .top { align-items: flex-start; }
+.end header .switch { min-height: 48px; margin-top: -10px; }
 .answer { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 56px; padding: 2px var(--pad) 8px; font-size: 16px; font-weight: 600; line-height: 1.2; text-align: left; }
 .answer b { font-size: 46px; font-weight: 900; letter-spacing: -0.045em; line-height: 0.9; }
 .big-answer { min-height: 96px; }
@@ -95,7 +103,9 @@ h1.line { font-size: clamp(40px, 12.4vw, 92px); }
 .voice { height: clamp(56px, 9dvh, 92px); padding: 8px var(--pad) 0; position: relative; }
 .voice .coach { font-size: 17px; font-weight: 500; max-width: 24em; text-wrap: pretty; line-height: 1.22; }
 .voice p[style] { position: absolute; top: 2px; left: clamp(var(--pad), calc(var(--x) * 100% - 4.6rem), calc(100% - 17.4rem)); }
-.voice p.run { left: clamp(var(--pad), calc(var(--x) * 100% - 4rem), calc(100% - 12rem)); }
+.voice p.run { left: clamp(var(--pad), calc(var(--x) * 100% - 4rem), calc(100% - 13.6rem)); }
+/* They land from below, over the hats, never over the numbers. */
+.voice .slam > span { transform-origin: 20% 0; }
 .voice small { display: block; font-size: 15px; font-weight: 600; margin-top: -2px; }
 .slam { display: inline-block; font-size: clamp(46px, 13.4vw, 88px); font-weight: 900; letter-spacing: -0.04em; line-height: 0.94; white-space: nowrap; }
 .run .slam { font-size: clamp(54px, 16vw, 104px); line-height: 0.8; }
@@ -104,7 +114,7 @@ h1.line { font-size: clamp(40px, 12.4vw, 92px); }
 .shouts { position: relative; display: grid; grid-template-columns: 1.5fr 1fr auto; align-items: stretch; border-bottom: 3px solid var(--paper); }
 .shouts button { min-height: 60px; padding: 8px var(--pad); font-size: clamp(27px, 7.6vw, 44px); font-weight: 900; letter-spacing: -0.025em; text-align: left; }
 .shouts button + button { border-left: 3px solid var(--paper); }
-.outside .shouts button { min-height: 100px; font-size: clamp(28px, 8vw, 64px); white-space: nowrap; }
+.outside .shouts button { min-height: 72px; font-size: clamp(28px, 8vw, 64px); white-space: nowrap; }
 .outside .shouts { border-bottom: 0; border-top: 3px solid var(--paper); margin-top: 4px; }
 .shouts button:active { background: var(--paper); color: var(--ink); }
 .shouts.hoarse button { text-decoration: line-through; text-decoration-thickness: 3px; }
@@ -132,6 +142,9 @@ h1.line { font-size: clamp(40px, 12.4vw, 92px); }
 .said .sum .slam { font-size: inherit; letter-spacing: inherit; line-height: inherit; white-space: normal; }
 /* Falling papers pass behind the words, never through them. */
 .said, .huge { background: var(--paper); width: fit-content; margin: -18px 0 0 calc(-1 * var(--pad)); padding: 18px 14px 8px var(--pad); }
+.sum + span { animation: show 1ms 1.25s both; }
+@keyframes show { from { opacity: 0; } to { opacity: 1; } }
+.poster h1 { line-height: 0.99; }
 .poster .then { margin-top: 0.5em; }
 .quote { padding-top: 10px; }
 .quote .slam { font-size: min(18.4vw, 22dvh); letter-spacing: -0.05em; }
@@ -154,6 +167,7 @@ th:first-child { text-align: left; }
 td, th { white-space: nowrap; }
 @media (max-width: 385px) { table { font-size: 15.5px; } :is(th, td) + :is(th, td) { padding-left: 9px; } }
 tbody th { font-weight: 800; }
+.spoke td { text-align: left; white-space: normal; border: 0; padding: 0 0 10px; margin-top: -4px; font-size: 0.9em; }
 th small { font-size: 14px; font-weight: 500; }
 .hindsight svg { display: block; width: 100%; height: 120px; margin-top: 16px; }
 .hindsight path { stroke: var(--paper); stroke-width: 1.6; fill: none; }
@@ -233,6 +247,7 @@ input[type="range"]::-moz-range-thumb { width: 16px; height: 34px; background: v
   .shouts button { min-height: 52px; }
   .what, .row { font-size: 15px; min-height: 0; }
 }
+@media (max-height: 600px) and (max-aspect-ratio: 1/1) { .slip + .voice, .watching .voice, .hall .ink .peek { display: none; } }
 /* The narrowest phones: everything on the ink stays on one line. */
 @media (max-width: 350px) {
   .row { font-size: 14px; white-space: nowrap; }
@@ -282,5 +297,5 @@ input[type="range"]::-moz-range-thumb { width: 16px; height: 34px; background: v
   .voice p[style] .slam { font-size: 10.5dvh; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .slam > span, .huge { animation-duration: 1ms; animation-timing-function: linear; }
+  .slam > span, .huge, .slip { animation-duration: 1ms; animation-timing-function: linear; }
 }

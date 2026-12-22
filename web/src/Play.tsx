@@ -64,12 +64,14 @@ export function Play({ game }: { game: Game }) {
   const out = mine && mine.exit !== NEVER ? mine.exit : null;
   const drawer = mine?.dealt ? mine.drawer : null;
   const open = second >= 0;
+  // Long enough to read it. For the first two seconds there is nothing else to see.
+  const look = drawer !== null && second < 2 && out === null;
   const facts = useRef({ shown, out });
   facts.current = { shown, out };
 
   useScene(queue(cast[Math.max(0, seat)]), paperFor(burntAt((round?.posted ?? 0) * 5, shown)), [game.id]);
   // The words above change size as the doors open. Nobody's hat may hide them.
-  useLayoutEffect(() => stage.refit(), [open, drawer === null]);
+  useLayoutEffect(() => stage.refit(), [open, look]);
 
   // The bank's clock, once a second: one tick, closer and harder as it goes.
   useEffect(() => {
@@ -136,12 +138,17 @@ export function Play({ game }: { game: Game }) {
   const burnt = useMemo(() => () => burntAt(Math.max(0, game.now() / 100), facts.current.shown), [game]);
 
   const others = SEATS - 1;
+  // How many times running the bank has said the same.
+  const same = round ? round.statements.slice(0, round.posted).reverse().findIndex((n) => n !== shown) : 0;
+  const times = same < 0 ? round!.posted : same;
   // Until the bank counts again, its last count is older than your exit.
-  const count = !open ? "Take a look in your drawer"
+  const count = !open ? (seat < 0 ? "They are looking" : "Take a look in your drawer")
     : out !== null && (round?.posted ?? 0) * 500 <= out ? "You have left"
     : !round?.posted ? "The doors are open"
     : out === null && shown === others && seat >= 0 ? "You are the last one"
-    : `${NUMBER[shown]} ${shown > 1 ? "have" : "has"} left`;
+    : times < 2 ? `${NUMBER[shown]} ${shown > 1 ? "have" : "has"} left`
+    : shown ? `Still only ${NUMBER[shown].toLowerCase()}`
+    : ["Still nobody", "Nobody yet", "Nobody. Odd", "Still nobody"][(times - 2) % 4];
   const left = 3 - game.shouted;
   const atExit = out === null ? 0 : Math.floor(out / 500);
   const pays = out === null ? usual(second * 100, shown) : usual(out, atExit ? round?.statements[atExit - 1] ?? 0 : 0);
@@ -154,7 +161,7 @@ export function Play({ game }: { game: Game }) {
           <p>{open ? <>At least <b>{Math.max(0, Math.floor(burnt()))} s</b> of cash burnt</> : <>Doors open in <b>{-second}</b></>}</p>
           <SoundSwitch />
         </div>
-        {open || drawer === null ? <>
+        {!look ? <>
           <h1 className="count" key={`${round?.posted}${open}${out}`}><span role="status">{count}.</span></h1>
           <p className="share"><Live read={() => Math.floor(shares(facts.current.out ?? (game.stuck ? null : game.pressed) ?? game.now())).toLocaleString("en-US")} say={Math.floor(shares(out ?? second * 100)).toLocaleString("en-US")} className="big" /></p>
           <p className="what">{seat < 0 ? "shares, if you were inside" : out !== null ? `shares, kept at ${(out / 100).toFixed(2)}\u00a0s.${pays === null ? "" : ` Usually $${pays}.`}` : pays === null ? "shares of the $600, if you leave now" : `shares. Leaving now usually pays $${pays}.`}</p>
@@ -176,8 +183,8 @@ export function Play({ game }: { game: Game }) {
       </header>
       <div className="ink" data-below>
         {seat < 0 ? <><p className="under loud">You are a stranger here.</p><Peek game={game} big /></> : <>
-          {out !== null && <div className="loud"><p className="under">You are out.{game.took.withdraw ? ` It took ${quick(game.took.withdraw)}.` : ""} Nobody inside can tell.</p><Peek game={game} /></div>}
-          {open && drawer !== null && <p className="stub">Your drawer<b>{drawer} s</b></p>}
+          {out !== null && <div className="loud"><p className="under">You are out.{game.took.withdraw ? ` It took ${quick(game.took.withdraw)}.` : ""} Nobody inside can tell.</p><div className="top"><Peek game={game} /><button className="switch" onClick={game.leave}>Go home</button></div></div>}
+          {open && !look && drawer !== null && <p className="stub">Your drawer<b>{drawer} s</b></p>}
           <div className={left < 1 ? "shouts hoarse" : "shouts"}>
             <button disabled={!open || left < 1} onClick={() => shout(false)}>It’s safe!</button>
             <button disabled={!open || left < 1} onClick={() => shout(true)}>Run!</button>
@@ -213,7 +220,7 @@ type Told = { run: boolean; at: number } | null;
 function coach(game: Game, s: number, shown: number, newcomer: boolean, told: Told): string {
   const { mine } = game;
   // The rule is public, so this gives nothing away: it says who listens, not who is left.
-  if (told && performance.now() - told.at < 6500 && game.players.length < SEATS) return told.run ? "NPCs take your word for it. Any still inside will leave about 3\u00a0s sooner." : "NPCs take your word for it. Any still inside will hold on about 3\u00a0s longer.";
+  if (told && performance.now() - told.at < 6500 && game.players.length < SEATS) return told.run ? "NPCs take your word for it. Any still inside will leave about 2\u00a0s sooner." : "NPCs take your word for it. Any still inside will hold on about 2\u00a0s longer.";
   if (game.seat < 0) return "Six depositors, one secret pile of cash. Last one out takes the most.";
   if (mine && mine.exit !== NEVER) return "You get a bigger cut if the others stay too long. Tell them it’s safe.";
   if (s < 0) return "The bank’s cash is six drawers like this. You may only look in yours.";

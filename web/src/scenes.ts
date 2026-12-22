@@ -22,14 +22,16 @@ export function room() {
 /** The whole queue, with the player's own figure in front. */
 export const queue = (me: Who = "hoopoe") => (): Plan => {
   const all: Plan = {
-    hen1: { x: 0.76, h: 1.1, sink: 0.12, z: 1 },
-    hen2: { x: 0.97, h: 1.02, sink: 0.16, z: 2 },
-    gossips: { x: 0.45, h: 1.05, sink: 0.09, z: 2 },
-    crow: { x: 0.1, h: 1.36, sink: 0.38, z: 3 },
-    cockatoo: { x: 0.68, h: 1.2, sink: 0.46, z: 5 },
-    cat: { x: 0.9, h: 0.92, sink: 0.42, z: 6, flip: true },
-    hoopoe: { x: 0.37, h: 1.42, sink: 0.5, z: 8 },
+    hen2: { x: 0.14, h: 1.04, sink: 0.1, z: 1 },
+    hen1: { x: 0.35, h: 1.12, sink: 0.09, z: 1 },
+    gossips: { x: 0.62, h: 1.05, sink: 0.09, z: 4 },
+    crow: { x: isWide() ? 0.1 : 0.04, h: 1.3, sink: 0.4, z: 5 },
+    cockatoo: { x: 0.68, h: 1.2, sink: 0.46, z: 6 },
+    cat: { x: 0.9, h: 0.92, sink: 0.42, z: 7, flip: true },
+    hoopoe: { x: 0.35, h: 1.42, sink: 0.5, z: 8 },
   };
+  // A tablet held upright has less height for them than width.
+  if (!isWide() && stage.w >= 600) for (const s of Object.values(all)) s.h *= 1.2;
   if (me !== "hoopoe") {
     const mine = me === "hens" ? "hen1" : me;
     [all.hoopoe!.x, all[mine]!.x] = [all[mine]!.x, 0.4];

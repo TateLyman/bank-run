@@ -4,7 +4,7 @@ import { sound } from "./sound.ts";
 import { stage } from "./stage.ts";
 import { Dealing, Hall, Lobby } from "./Hall.tsx";
 import { Play } from "./Play.tsx";
-import { jolt } from "./parts.tsx";
+import { jolt, landOn } from "./parts.tsx";
 import { Reveal } from "./Reveal.tsx";
 
 const game = new Game();
@@ -35,8 +35,8 @@ export function App() {
     taps.forEach((t) => addEventListener(t, wake));
     return () => taps.forEach((t) => removeEventListener(t, wake));
   }, []);
-  // A new screen starts at its top.
-  useEffect(() => { void scrollTo(0, 0); }, [game.stage]);
+  // A new screen starts at its top, for the eye and for the keyboard.
+  useEffect(() => { void scrollTo(0, 0); landOn(game.stage === "play" ? "main > .ink" : "main"); }, [game.stage]);
   const Screen = { hall: Hall, lobby: Lobby, dealing: Dealing, play: Play, reveal: Reveal }[game.stage];
   return (
     <div className="sheet">

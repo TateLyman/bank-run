@@ -159,6 +159,9 @@ export function settle(id: bigint, humans: number) {
   ]);
 }
 
+/** Where the people at one table meet for the next. Everyone works out the same number. */
+export const nextTable = (id: bigint) => (id * 6364136223846793005n + 1442695040888963407n) & ((1n << 48n) - 1n);
+
 /** Is this step a deposit? And is it exactly the one we would have written? */
 export const isJoin = (ix: TransactionInstruction) => ix.programId.equals(PROGRAM) && IX.join.every((b, k) => ix.data[k] === b);
 /** Somebody else's program, asking for this player's signature. */

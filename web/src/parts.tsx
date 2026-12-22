@@ -116,6 +116,14 @@ export function jolt() {
   ["translate(-4px, -5px)", "translate(3px, 4px)", ""].forEach((t, i) => setTimeout(() => { sheet.style.transform = t; }, i * 57));
 }
 
+/** The button that had the focus is gone. Put the keyboard where the new one is. */
+export function landOn(where: string) {
+  const el = document.querySelector<HTMLElement>(where);
+  if (!el || (document.activeElement && document.activeElement !== document.body)) return;
+  el.tabIndex = -1;
+  el.focus({ preventScroll: true });
+}
+
 /** What the paper should be, from facts everyone has: the clock and the count. */
 export const burntAt = (seconds: number, left: number) => seconds + 5 * left;
 export const paperFor = (burnt: number): "calm" | "worried" | "panic" => (burnt >= 42 ? "panic" : burnt >= 25 ? "worried" : "calm");

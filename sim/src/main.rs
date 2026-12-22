@@ -45,8 +45,8 @@ struct Plan {
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Say {
     Nothing,
-    /// All three, half a second apart, from three seconds in.
-    Early(bool),
+    /// All three, half a second apart, from this second on.
+    From(u32, bool),
     /// All three, half a second apart, as soon as they are out.
     Outside(bool),
 }
@@ -103,12 +103,12 @@ fn play(rng: &mut Rng, plans: &[Option<Plan>; SEATS], t: &mut Tally) {
         let next_word = match say {
             _ if words == 3 => NEVER,
             Say::Nothing => NEVER,
-            Say::Early(_) => 3 * SPS + words * SPS / 2,
+            Say::From(s, _) => s * SPS + words * SPS / 2,
             Say::Outside(_) if b.exit[me] == NEVER => NEVER,
             Say::Outside(_) => b.exit[me] + (words + 1) * SPS / 2,
         };
         if next_word <= due {
-            let (Say::Early(run) | Say::Outside(run)) = say else { unreachable!() };
+            let (Say::From(_, run) | Say::Outside(run)) = say else { unreachable!() };
             let _ = b.shout(me, run, next_word);
             words += 1;
         } else if who < SEATS {
@@ -166,12 +166,12 @@ fn vs_npcs(p: Plan) -> [Option<Plan>; SEATS] {
 }
 
 /// Best plan for seat 0 against `rest`, by grid search on `n` rounds each.
-fn best(n: u64, rest: Option<Plan>, slopes: &[f64], heeds: &[f64]) -> Plan {
+fn best(n: u64, rest: Option<Plan>, say: Say, slopes: &[f64], heeds: &[f64]) -> Plan {
     let mut top = (f64::MIN, at(0.0));
     for base in (8..=56).step_by(3) {
         for &slope in slopes {
             for &heed in heeds {
-                let p = Plan { base: base as f64, slope, heed, say: Say::Nothing };
+                let p = Plan { base: base as f64, slope, heed, say };
                 let mut plans = [rest; SEATS];
                 plans[0] = Some(p);
                 let r = run(n, plans).ret;
@@ -239,8 +239,8 @@ fn main() {
     let slopes = [0.0, 0.8, 1.2, 1.6, 2.0, 2.4, 2.8];
     let heeds = [0.0, 2.5, 5.0, 7.5, 10.0, 12.5, 15.0, 17.5];
 
-    let informed = best(grid, None, &slopes[1..], &heeds);
-    let steady = best(grid, None, &[0.0], &heeds);
+    let informed = best(grid, None, Say::Nothing, &slopes[1..], &heeds);
+    let steady = best(grid, None, Say::Nothing, &[0.0], &heeds);
     let mut rows = vec![];
     for (name, p) in [
         ("informed: best plan using drawer and statements", informed),
@@ -253,19 +253,29 @@ fn main() {
         rows.push(row(name, p, run(rounds, vs_npcs(p))));
     }
 
-    // Is it worth lying? The same plan, with three shouts.
+    // Is it worth shouting? Three shouts, and the best plan to go with them.
     for (name, say) in [
-        ("informed, and three times it's safe once outside", Say::Outside(false)),
-        ("informed, and three times run once outside", Say::Outside(true)),
-        ("informed, and three times it's safe at the start", Say::Early(false)),
-        ("informed, and three times run at the start", Say::Early(true)),
+        ("both clues, and three times it's safe at the start", Say::From(3, false)),
+        ("both clues, and three times it's safe at 25 s", Say::From(25, false)),
+        ("both clues, and three times it's safe once outside", Say::Outside(false)),
+        ("both clues, and three times run at the start", Say::From(3, true)),
+        ("both clues, and three times run once outside", Say::Outside(true)),
     ] {
-        let p = Plan { say, ..informed };
+        let p = best(grid, None, say, &slopes[1..], &heeds);
+        rows.push(row(name, p, run(rounds, vs_npcs(p))));
+    }
+    // And with no clue at all, only a clock?
+    for (name, say) in [
+        ("no clues, only the clock", Say::Nothing),
+        ("no clues, and three times it's safe at the start", Say::From(3, false)),
+        ("no clues, and three times it's safe at 25 s", Say::From(25, false)),
+    ] {
+        let p = best(grid, None, say, &[0.0], &[0.0]);
         rows.push(row(name, p, run(rounds, vs_npcs(p))));
     }
 
     // Is each clue worth reading? Drop one at a time and re-tune the rest.
-    let deaf = best(grid, None, &slopes, &[0.0]);
+    let deaf = best(grid, None, Say::Nothing, &slopes, &[0.0]);
     rows.push(row("best plan ignoring statements", deaf, run(rounds, vs_npcs(deaf))));
 
     // Six humans: one deviates while five follow the temperament rule.
@@ -273,9 +283,9 @@ fn main() {
     let mut six = vec![];
     for (name, p) in [
         ("follows the rule like the others", rule),
-        ("best reply to the rule", best(grid, Some(rule), &slopes, &heeds)),
-        ("best reply ignoring own drawer", best(grid, Some(rule), &[0.0], &heeds)),
-        ("best reply ignoring statements", best(grid, Some(rule), &slopes, &[0.0])),
+        ("best reply to the rule", best(grid, Some(rule), Say::Nothing, &slopes, &heeds)),
+        ("best reply ignoring own drawer", best(grid, Some(rule), Say::Nothing, &[0.0], &heeds)),
+        ("best reply ignoring statements", best(grid, Some(rule), Say::Nothing, &slopes, &[0.0])),
         ("the rule without the drawer (+16 s flat)", Plan { base: 42.0, slope: 0.0, heed: 5.0, say: Say::Nothing }),
         ("the rule without the statements", Plan { heed: 0.0, ..rule }),
     ] {

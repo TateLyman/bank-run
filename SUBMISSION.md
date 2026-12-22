@@ -59,6 +59,6 @@ Sponsor wallet for our test runs: 7GEyyzNZFAA8DMLGeEx4zazEZzBYPjX6Z8h1S6mCPuSP
 - The round in the video is real. Its payout: https://explorer.solana.com/tx/2XYsxX75NAWULeiAQmFbS9KMz9mdhXCpUksXwjTibx9feY6GYPzzgfgZJ4hRiUY3n3ZchKDT1PwpXjni9HFTbcsV?cluster=devnet
 - 60-second check: start a round, copy the address from the browser's bar and open it in a private window. The page there has one button, "Read the books". It sends a real request with its own valid login, and the rollup answers null.
 - Empty seats are NPCs that live in the program. They are labelled everywhere and see only what a player sees.
-- Every number in the README comes from a file in `evidence/`. The scripts that made them are in the repo.
+- Every measurement in the README comes from a file in `evidence/`. The scripts that made them are in the repo.
 - What doesn't work yet, and what you have to trust, are listed in the README.
 - The animals are J. J. Grandville's engravings, first published in 1842. The bank is from a newspaper of 1873, during its own run. The piano is James P. Johnson in 1921. Nothing was drawn, generated or synthesised for the game. Sources and licences are in CREDITS.md.

@@ -19,8 +19,8 @@ type Balance = { accountIndex: number; mint: string; owner: string; uiTokenAmoun
 type Paid = { blockTime: number; meta: { preTokenBalances: Balance[]; postTokenBalances: Balance[] } };
 
 async function play(n: number) {
-  // One round in eight has two humans, one in sixteen has three.
-  const people = Array.from({ length: n % 16 === 4 ? 3 : n % 8 === 0 ? 2 : 1 }, () => Keypair.generate());
+  // Most have one person. In every sixteen rounds there is also one each with two to six.
+  const people = Array.from({ length: [2, 1, 1, 3, 1, 1, 4, 1, 1, 5, 1, 1, 6, 1, 1, 1][n % 16] }, () => Keypair.generate());
   const [me, ...others] = people;
   const id = BigInt(Math.floor(Math.random() * 2 ** 48));
   const at = bank.addressesOf(id);
@@ -35,12 +35,21 @@ async function play(n: number) {
     await base.send(last, [sponsor, me]);
   } else stakeTx = await base.send([...first, ...last], [sponsor, me]);
   const stakeMs = Date.now() - t0;
-  const sealTx = await tees[0].send([bank.seal(id), ...people.map((_, i) => bank.takeSeat(id, i)), bank.deal(id)], [me]);
+  const sealTx = await bank.setOut(tees[0], id, people.length, me);
   const dealMs = Date.now() - t0 - stakeMs;
 
   // Each player picks a moment before the doors open. One in ten never leaves.
   const plans = people.map(() => (Math.random() < 0.1 ? Infinity : 1200 + Math.random() * 3300));
   const asked = people.map(() => false);
+  // Half of them shout, up to three times, whatever they feel like.
+  const words = people.flatMap((_, i) => (Math.random() < 0.5 ? [] : Array.from({ length: 1 + Math.floor(Math.random() * 3) }, () => ({ i, at: 300 + Math.random() * 3000, run: Math.random() < 0.5, said: false }))));
+  const say = async (w: (typeof words)[number], n: number) => {
+    const ix = bank.shout(people[w.i].publicKey, id, w.i, w.run);
+    ix.data = Uint8Array.of(...ix.data, n) as Buffer; // or the same word twice would be one transaction
+    const tx = new Transaction({ feePayer: people[w.i].publicKey, recentBlockhash: hash }).add(ix);
+    tx.sign(people[w.i]);
+    await tees[w.i].sendRaw(tx.serialize());
+  };
   const withdrawals: { ms: number; slots: number }[] = [];
   let hash = "";
   const press = async (i: number, start: number, due: number) => {
@@ -65,6 +74,7 @@ async function play(n: number) {
     if (t.phase === bank.Phase.Open) {
       if (i % 40 === 0 || !hash) hash = await tees[0].blockhash();
       const start = Number(t.startSlot);
+      words.forEach((w, n) => { if (!w.said && slot - start >= w.at) { w.said = true; void say(w, n).catch(() => {}); } });
       plans.forEach((plan, p) => { if (!asked[p] && slot - start >= plan) { asked[p] = true; void press(p, start, slot).catch(() => {}); } });
     }
     await bank.sleep(150);
@@ -102,6 +112,8 @@ function save() {
     measuredFrom: "a cloud machine behind a proxy, so times include its distance from the rollup",
     summary: {
       rounds: rounds.length, humansInAll: rounds.reduce((a, r) => a + r.humans, 0),
+      roundsByHumans: [1, 2, 3, 4, 5, 6].map((h) => rounds.filter((r) => r.humans === h).length),
+      shoutsByPeople: rounds.reduce((a, r) => a + r.shouts.filter((x) => x.seat < r.humans).length, 0),
       payoutsMatchedStakesExactly: rounds.filter((r) => r.payoutsMatch).length,
       replayMatchedByteForByte: rounds.filter((r) => r.replayMatches).length,
       paidAutomatically: rounds.filter((r) => r.automaticPayout).length,

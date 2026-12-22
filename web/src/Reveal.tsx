@@ -1,12 +1,12 @@
 // The end of a round: the doors, the dark, then who left when and what they
 // were shouting at the time.
-import { useEffect, useLayoutEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { drawCard } from "./card.ts";
 import { NEVER } from "./chain.ts";
 import type { Round } from "./chain.ts";
 import type { Game } from "./game.ts";
 import { POT, store } from "./game.ts";
-import { Live, Plate, Proof, Slam, SoundSwitch, burntAt, explorer, jolt, money, paperFor } from "./parts.tsx";
+import { Live, Plate, Proof, Slam, SoundSwitch, burntAt, explorer, jolt, landOn, money, paperFor } from "./parts.tsx";
 import type { Paper, Who } from "./puppets.ts";
 import { hindsight, payouts } from "./replay.ts";
 import { room, solo, trapped } from "./scenes.ts";
@@ -29,7 +29,7 @@ export function Reveal({ game }: { game: Game }) {
   const { round, void: isVoid, humans } = game.final!;
   const { seat: me } = game;
   const cast = useMemo(() => castFor(game.id!), [game.id]);
-  const late = game.pressed !== null && me >= 0 && round.exit[me] === NEVER ? game.pressed + 12 - round.shut : null;
+  const late = game.pressed !== null && me >= 0 && round.exit[me] === NEVER ? game.pressed - round.shut : null;
   // Whose story this is: yours, or that of the friend who sent the link.
   const seat = me >= 0 ? me : game.about;
   const pay = seat >= 0 ? game.payoutOf(seat) : 0;
@@ -157,15 +157,21 @@ type EndProps = { game: Game; round: Round; cast: Who[]; me: number; seat: numbe
 function End({ game, round, cast, me, seat, humans, pay, v, isVoid }: EndProps) {
   const lost = 100 - pay;
   const paid = payouts(round, POT);
-  const again = () => { sound.wake(); sound.play("coins"); sound.heard.clear(); void game.playAlone(); };
+  const again = () => { sound.wake(); sound.play("coins"); sound.heard.clear(); void game.again(); };
   const { record, verified } = game;
   const nobody = isVoid || !round.exits;
+  const last = cast[Math.max(0, round.exit.indexOf(Math.max(...round.exit.filter((x) => x !== NEVER))))];
+  useEffect(() => landOn("main"), []);
+  const spoke = (seat: number) => {
+    const all = round.shouts.slice(0, round.said).filter((s) => s.seat === seat).map((s) => `${s.run ? "“Run!”" : "“It’s safe!”"} at ${secs(s.slot)}${s.slot >= round.exit[seat] ? ", from outside" : ""}`);
+    return all.length ? `Said ${all.join(", then ")}.` : "";
+  };
   return (
-    <main className={`end ${v.kind}`}>
+    <main className={`end ${v.kind}`} aria-label={`${v.small} ${v.big} ${v.after}${seat >= 0 ? ` ${money(pay)}` : ""}`}>
       <div className="hero">
         <header data-above>
-          <p className="lede">{v.small} {v.big} {v.after}</p>
-          {seat >= 0 && <h1 className="share"><Live read={() => money(pay)} say={money(pay)} className="big" tall={0.9} /></h1>}
+          <div className="top"><p className="lede" role="status">{v.small} {v.big} {v.after}</p><SoundSwitch /></div>
+          {seat >= 0 && <h1 className="share" role="status"><Live read={() => money(pay)} say={money(pay)} className="big" tall={0.9} /></h1>}
           {seat >= 0 ? <p className="what">{me >= 0 ? "You" : "They"} put in $100{pay === 0 ? ", and it is gone" : lost > 0 ? `, so ${money(lost)} is gone` : lost < 0 ? `, and made ${money(-lost)}` : ""}. {record ? <a href={explorer("tx", record.signature)} target="_blank" rel="noreferrer">{pay ? "Paid on Solana" : "The payout on Solana"}</a> : pay ? "Being paid on Solana." : "The others are being paid."}</p>
             : <h1 className="line">That was someone else’s money.</h1>}
         </header>
@@ -183,16 +189,16 @@ function End({ game, round, cast, me, seat, humans, pay, v, isVoid }: EndProps) 
           <table>
             <thead><tr><th scope="col">Who</th><th scope="col">Drawer</th><th scope="col">Left</th><th scope="col">Got</th></tr></thead>
             <tbody>{round.exit.map((slot, i) => ({ slot, i })).sort((a, b) => a.slot - b.slot).map(({ slot, i }) => (
-              <tr key={i} className={slot === NEVER ? "lost" : ""}>
-                <th scope="row">{i === me ? "You" : cap(nameOf(cast[i]))}{i >= humans && <small> NPC</small>}</th>
-                <td>{round.drawers[i]} s</td><td>{slot === NEVER ? "never" : secs(slot)}</td><td>${(Number(paid[i]) / 100).toFixed(0)}</td>
-              </tr>
+              <Fragment key={i}><tr>
+                <th scope="row">{i === me ? "You" : cap(nameOf(cast[i]).replace("the ", ""))}{i >= humans && <small> NPC</small>}</th>
+                <td>{round.drawers[i]} s</td><td>{slot === NEVER ? "never" : secs(slot)}</td><td>{money(Number(paid[i]) / 100)}</td>
+              </tr>{spoke(i) && <tr className="spoke"><td colSpan={4}>{spoke(i)}</td></tr>}</Fragment>
             ))}</tbody>
           </table>
           <p>The doors shut at {secs(round.shut)}.</p>
         </section>}
         {!nobody && me >= 0 && <Hindsight game={game} />}
-        {!nobody && <Plate who={cast[round.exit.indexOf(Math.max(...round.exit.filter((x) => x !== NEVER)))]} />}
+        {!nobody && <Plate who={last === "hens" ? "gossips" : last} />}
         <section className="check">
           <div><h2>Check it yourself</h2>
           <p>{verified ? "This page has replayed the round from the oracle’s number, with the program’s own code. Every byte matches what Solana recorded." : verified === false ? "The replay does not match what Solana recorded. Please tell us." : "When the round lands on Solana, this page will replay it and compare."}</p></div>
@@ -248,7 +254,7 @@ function Hindsight({ game }: { game: Game }) {
         <path className="now" d={`M${got.indexOf(shown) + 0.5} ${h}V0`} vectorEffect="non-scaling-stroke" />
       </svg>
       <input type="range" min={0} max={got.length - 1} value={got.indexOf(shown)} onChange={(e) => setPick(Number(e.target.value))} aria-label="Time you leave" aria-valuetext={`${secs(shown.slot)}, ${money(shown.paid)}`} />
-      <p>Only your exit moves. The others react to the new counts.</p>
+      <p>Only your exit moves. The others react to the new counts, so the doors can shut later too.</p>
     </section>
   );
 }

@@ -2,7 +2,7 @@
 import { useEffect, useLayoutEffect, useMemo, useState } from "react";
 import type { Game } from "./game.ts";
 import { SEATS } from "./chain.ts";
-import { Plate, Proof, REPO, money, useScene } from "./parts.tsx";
+import { Plate, Proof, REPO, SoundSwitch, money, useScene } from "./parts.tsx";
 import type { Who } from "./puppets.ts";
 import { isWide, queue, solo } from "./scenes.ts";
 import { sound } from "./sound.ts";
@@ -29,6 +29,7 @@ export function Hall({ game }: { game: Game }) {
         <div className="ink" data-below>
           <button className="go" onClick={() => { sound.wake(); sound.play("coins"); void game.playAlone(); }}>Put in $100</button>
           <p className="under">Play money on Solana devnet. MagicBlock keeps the secret. No wallet, no sign‑up.</p>
+          <button className="peek" onClick={() => { sound.wake(); void game.host(); }}>Or bring up to five friends</button>
         </div>
       </div>
       <div className="ink more street">
@@ -166,7 +167,7 @@ function Waiting({ game }: { game: Game }) {
         {vault && seat >= 0 && <button className="second" onClick={share}>{copied ? "Link copied" : "Send the link"}</button>}
         {vault && seat === 0 && <button className="go doorman" disabled={!!busy} onClick={() => { sound.wake(); void game.start(); }}>{busy ?? "Open the doors"}</button>}
         {vault && seat === 0 && <p className="under">{empty ? `You start with ${NUMBER[empty].toLowerCase()} NPC${empty > 1 ? "s" : ""}.` : "Six people, no NPCs."}</p>}
-        {vault && seat >= 0 && <button className="peek" disabled={!!busy} onClick={seat ? game.leave : game.close}>{seat ? "Leave, and lose your $100" : vault.seated > 1 ? "Close it and give the money back" : "Close it and take your $100 back"}</button>}
+        {vault && seat >= 0 && <div className="top"><button className="peek" disabled={!!busy} onClick={seat ? game.leave : game.close}>{seat ? "Leave, and lose your $100" : vault.seated > 1 ? "Close it and give the money back" : "Close it and take your $100 back"}</button><SoundSwitch /></div>}
         {!vault && <p className="under">Play money on Solana devnet.</p>}
       </div>
     </main>
@@ -197,6 +198,7 @@ function Gathering({ game }: { game: Game }) {
   }, []);
   const [title, line] = game.watching && game.busy ? [game.busy, "Every finished round stays on the chain."]
     : game.finding ? game.seat < 0 ? ["Finding the round", "You can watch. You can’t look in the books."] : ["Getting you back in", "Your place is kept in the rollup, not on this page."]
+    : game.id !== null && game.seat < 0 && game.phase < 0 ? ["The queue is closed", "You can watch. You can’t look in the books."]
     : !game.took.stake && game.phase < 0 ? ["Your $100 is going in", "So is everyone else’s."]
     : !game.txs.seal && game.phase < 2 ? ["The books are being sealed", "In MagicBlock’s private rollup. Nobody can see who leaves, not even this page."]
     : ["The cash is being counted", `By MagicBlock’s oracle. ${game.seat < 0 ? "Nobody may look." : "You will only see your own drawer."}`];
@@ -209,7 +211,7 @@ function Gathering({ game }: { game: Game }) {
         <p className="lede">{line}</p>
       </header>
       <div className="ink" data-below>
-        <p className="under">{game.watching || game.id === null ? "Play money on Solana devnet." : `You are ${nameOf(cast[Math.max(0, game.seat)])}. ${npcs === 5 ? "The other five are NPCs." : npcs ? `${NUMBER[npcs]} of the others ${npcs > 1 ? "are NPCs" : "is an NPC"}.` : "Everyone else is human."}`}</p>
+        <div className="top"><p className="under">{game.watching || game.id === null ? "Play money on Solana devnet." : `You are ${nameOf(cast[Math.max(0, game.seat)])}. ${npcs === 5 ? "The other five are NPCs." : npcs ? `${NUMBER[npcs]} of the others ${npcs > 1 ? "are NPCs" : "is an NPC"}.` : "Everyone else is human."}`}</p><SoundSwitch /></div>
         <Proof game={game} />
       </div>
     </main>

@@ -220,6 +220,27 @@ export class Game {
     await this.#lobby(run);
   });
 
+  /** Alone, straight into another round. With friends, back to a queue they will find too. */
+  again = () => {
+    const { id, seat, final } = this;
+    const friends = this.players.map((p) => p.toBase58());
+    if (id === null || seat < 0 || !final || final.humans < 2) return this.playAlone();
+    return this.#guard("lobby", async (run) => {
+      void this.warm();
+      this.#set({ busy: "Back in the queue" });
+      const sit = () => this.#sponsored("open", { after: id.toString(), friends });
+      const next = await sit().catch((e) => { if (e instanceof bank.RpcError) return sit(); throw e; }); // two opened it at once
+      if (run !== this.#run) return;
+      store.set("table", next.toString());
+      history.replaceState(null, "", `#table=${next}`);
+      const vault = await this.#vault(next).catch(() => null);
+      if (run !== this.#run) return;
+      this.#set({ id: next, busy: null });
+      if (vault) this.#seated(vault);
+      await this.#lobby(run);
+    });
+  };
+
   /** Look at a table from its link, before sitting down or after a reload. */
   visit = (id: bigint) => this.#guard("lobby", async (run) => {
     void this.warm();
@@ -227,6 +248,7 @@ export class Game {
     const vault = await this.#vault(id);
     if (run !== this.#run) return;
     if (!vault) return this.#payday(run);
+    if (vault.stake !== STAKE) throw new Error("That table asks for a different stake.");
     this.#seated(vault);
     if (vault.locked) {
       this.#set({ busy: null, finding: true, stage: "dealing" });
@@ -303,13 +325,13 @@ export class Game {
   async #watch(run: number) {
     const tee = await this.warm();
     const at = bank.addressesOf(this.id!);
-    const ask = this.seat >= 0 ? [at.table, at.seat(this.seat)] : [at.table];
-    let [flying, missing, dealtBy] = [0, 0, performance.now() + 4000];
+    const look = this.seat >= 0 ? [at.table, at.seat(this.seat)] : [at.table];
+    let [flying, missing, dealtBy, helpAt] = [0, 0, performance.now() + 4000, performance.now() + 60_000];
     while (run === this.#run && !this.final) {
       if (flying < 4) {
         flying++;
         const sent = performance.now();
-        tee.accounts(ask).then(({ slot, data }) => {
+        tee.accounts(look).then(({ slot, data }) => {
           if (run !== this.#run || this.final) return;
           const back = (this.heard = performance.now());
           this.#clock = [...this.#clock.slice(-24), { rtt: back - sent, at: (back + sent) / 2, slot }];
@@ -325,6 +347,12 @@ export class Game {
       if (this.seat >= 0 && performance.now() > dealtBy && (this.phase < 0 ? missing > 5 : this.phase < bank.Phase.Open)) {
         dealtBy = performance.now() + 6000;
         void this.#deal(this.id!, this.players.length).catch(() => {});
+      }
+      // A minute and no doors: have the bank look at it, and see if the money is already back.
+      if (this.phase < bank.Phase.Open && performance.now() > helpAt) {
+        helpAt = performance.now() + 30_000;
+        void ask("tidy", { id: this.id!.toString() }).catch(() => {});
+        if ((await this.#vault(this.id!).catch(() => this.vault ?? undefined)) === null && !(await findRecord(at.vault).catch(() => null))) throw new Error("This table never opened, so everyone got their $100 back.");
       }
       // The table is gone but we never saw the end, after a reload for example.
       if (missing > 20 && !(await this.#vault(this.id!).catch(() => this.vault))) return this.#payday(run);

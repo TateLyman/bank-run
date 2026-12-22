@@ -54,21 +54,27 @@ export function posters(r: Round, cast: Who[], me: number): Poster[] {
     const all = r.shouts.slice(0, r.said).map((s, shout) => ({ ...s, shout, tone: toneOf(r, s) })).filter((s) => s.seat === seat);
     return all.filter((s) => s.tone === "lie").at(-1) ?? all.filter((s) => s.tone === "bluff").at(-1) ?? all.at(-1);
   };
-  // Two calls are worth hearing again: the plainest lies first.
+  const last = Math.max(-1, ...r.exit.filter((x) => x !== NEVER));
+  // Two calls are worth hearing again. "It's safe!" from outside comes first, then
+  // "Run!" from the one who stayed and took the most, then the smaller lies.
   const worth = (seat: number) => {
     const s = said(seat);
     if (!s || r.exit[seat] === NEVER) return 0;
-    if (s.tone === "lie") return s.slot >= r.exit[seat] ? 4 : 3;
-    return s.tone === "true" && s.run && s.slot >= r.exit[seat] ? 2 : 0;
+    if (s.tone === "lie") return s.slot >= r.exit[seat] ? 5 : 3;
+    if (s.tone === "bluff") return r.exit[seat] === last ? 4 : 2;
+    return s.run && s.slot >= r.exit[seat] ? 1 : 0;
   };
   const quoted = r.exit.map((_, seat) => seat).filter((seat) => worth(seat)).sort((a, b) => worth(b) - worth(a)).slice(0, 2);
   for (const { slot, seat } of order) {
-    if (slot === NEVER || (seat !== me && quoted.length && !quoted.includes(seat))) continue;
+    // Nobody worth quoting? Then only you, and whoever left last.
+    if (slot === NEVER || (seat !== me && (quoted.length ? !quoted.includes(seat) : slot !== last))) continue;
     const you = seat === me;
     const s = quoted.includes(seat) ? said(seat) : undefined;
-    const p: Poster = { seats: [seat], line: `${you ? "You" : cap(nameOf(cast[seat]))} left at ${secs(slot)}.`, tone: "plain", slot, hold: 1150 };
+    const p: Poster = { seats: [seat], line: `${you ? "You" : cap(nameOf(cast[seat]))} left${slot === last && r.exits > 1 ? " last," : ""} at ${secs(slot)}.`, tone: "plain", slot, hold: 1150 };
     if (s && s.tone === "lie") {
       Object.assign(p, { run: s.run, shout: s.shout, tone: "lie", hold: 3100, then: s.slot >= slot ? `${you ? "You said" : "Said"} this at ${secs(s.slot)}:` : `${you ? "You said" : "Said"} this ${gap(slot - s.slot)} before:` });
+    } else if (s && s.tone === "bluff") {
+      Object.assign(p, { run: true, shout: s.shout, tone: "lie", hold: 3100, then: `${you ? "You said" : "Said"} this ${gap(slot - s.slot)} before:` });
     } else if (s && s.run && s.slot >= slot) {
       Object.assign(p, { run: true, shout: s.shout, tone: "true", hold: 2100, then: "Then, from outside:" });
     }
@@ -80,8 +86,9 @@ export function posters(r: Round, cast: Who[], me: number): Poster[] {
     if (me >= 0) names.sort((a, b) => Number(b === "you") - Number(a === "you"));
     const list = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0];
     const p: Poster = { seats: lost, line: `${cap(list)} never left.`, tone: "trapped", slot: r.shut, hold: 2300 };
-    const s = lost.map(said).find((x) => x && !x.run);
-    if (s) Object.assign(p, { run: false, shout: s.shout, hold: 3000, then: `${s.seat === me ? "You" : cap(nameOf(cast[s.seat]))} had said, at ${secs(s.slot)}:` });
+    const all = lost.map(said);
+    const s = all.find((x) => x && !x.run) ?? all.find((x) => x);
+    if (s) Object.assign(p, { run: s.run, shout: s.shout, hold: 3000, then: `${s.seat === me ? "You" : cap(nameOf(cast[s.seat]))} had said, at ${secs(s.slot)}:` });
     out.push(p);
   }
   return out;
@@ -97,6 +104,7 @@ export function verdict(r: Round, isVoid: boolean, seat: number, paid: number, l
   const exit = r.exit[seat];
   if (exit === NEVER) {
     if (late !== null && late >= 0) return { kind: "ruined", small: "You were", big: gap(Math.max(1, Math.round(late))), after: "too late." };
+    if (late !== null) return { kind: "ruined", small: "You pressed", big: gap(Math.max(1, Math.round(-late))), after: "before the doors. It did not get there in time." };
     return { kind: "ruined", small: `${who} ${were}`, big: "still inside.", after: `${NUMBER[r.exits]} got out. They have ${other ? "that" : "your"} $100.` };
   }
   const margin = r.shut - exit;
