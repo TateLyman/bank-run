@@ -14,6 +14,7 @@ export const NUMBER = ["Nobody", "One", "Two", "Three", "Four", "Five", "Six"];
 export const secs = (slots: number) => `${(slots / 100).toFixed(1)}\u00a0s`;
 /** A rollup slot is 10 ms on the bank's clock. */
 export const gap = (slots: number) => (slots < 100 ? `${slots * 10} ms` : `${(slots / 100).toFixed(slots < 1000 ? 2 : 1)} s`);
+export const quick = (ms: number) => (ms < 1000 ? `${ms}\u00a0ms` : `${(ms / 1000).toFixed(1)}\u00a0s`);
 
 /** The player at seat 0 is always the hoopoe; the rest change places by table. */
 export function castFor(id: bigint): Who[] {
@@ -58,7 +59,7 @@ export function posters(r: Round, cast: Who[], me: number): Poster[] {
     const s = said(seat);
     if (!s || r.exit[seat] === NEVER) return 0;
     if (s.tone === "lie") return s.slot >= r.exit[seat] ? 4 : 3;
-    return s.tone === "true" && s.run && s.slot >= r.exit[seat] ? 2 : s.tone === "bluff" ? 1 : 0;
+    return s.tone === "true" && s.run && s.slot >= r.exit[seat] ? 2 : 0;
   };
   const quoted = r.exit.map((_, seat) => seat).filter((seat) => worth(seat)).sort((a, b) => worth(b) - worth(a)).slice(0, 2);
   for (const { slot, seat } of order) {
@@ -68,8 +69,6 @@ export function posters(r: Round, cast: Who[], me: number): Poster[] {
     const p: Poster = { seats: [seat], line: `${you ? "You" : cap(nameOf(cast[seat]))} left at ${secs(slot)}.`, tone: "plain", slot, hold: 1150 };
     if (s && s.tone === "lie") {
       Object.assign(p, { run: s.run, shout: s.shout, tone: "lie", hold: 3100, then: s.slot >= slot ? `${you ? "You said" : "Said"} this at ${secs(s.slot)}:` : `${you ? "You said" : "Said"} this ${gap(slot - s.slot)} before:` });
-    } else if (s && s.tone === "bluff") {
-      Object.assign(p, { run: true, shout: s.shout, tone: "bluff", hold: 2500, then: `Said this at ${secs(s.slot)}, then stayed ${secs(slot - s.slot)}:` });
     } else if (s && s.run && s.slot >= slot) {
       Object.assign(p, { run: true, shout: s.shout, tone: "true", hold: 2100, then: "Then, from outside:" });
     }
@@ -88,19 +87,20 @@ export function posters(r: Round, cast: Who[], me: number): Poster[] {
   return out;
 }
 
-export type Verdict = { kind: "out" | "ruined" | "void" | "watch"; small: string; big: string; after: string };
-/** The headline for this player. */
-export function verdict(r: Round, isVoid: boolean, me: number, late: number | null): Verdict {
+export type Verdict = { kind: "out" | "early" | "ruined" | "void" | "watch"; small: string; big: string; after: string };
+/** The headline for one seat: yours, or whoever's round this link shows. */
+export function verdict(r: Round, isVoid: boolean, seat: number, paid: number, late: number | null, other: Who | null): Verdict {
   if (isVoid) return { kind: "void", small: "The bank", big: "never opened.", after: "Everyone gets their $100 back." };
   if (r.exits === 0) return { kind: "void", small: "Nobody", big: "got out.", after: "So everyone gets their $100 back." };
-  if (me < 0) return { kind: "watch", small: "The doors shut at", big: `${secs(r.shut)}.`, after: `${NUMBER[r.exits]} got out.` };
-  const exit = r.exit[me];
+  if (seat < 0) return { kind: "watch", small: "The doors shut at", big: `${secs(r.shut)}.`, after: `${NUMBER[r.exits]} got out.` };
+  const [who, were] = other ? [cap(nameOf(other)), many(other) ? "were" : "was"] : ["You", "were"];
+  const exit = r.exit[seat];
   if (exit === NEVER) {
     if (late !== null && late >= 0) return { kind: "ruined", small: "You were", big: gap(Math.max(1, Math.round(late))), after: "too late." };
-    return { kind: "ruined", small: "You were", big: "still inside.", after: `${NUMBER[r.exits]} got out. They have your $100.` };
+    return { kind: "ruined", small: `${who} ${were}`, big: "still inside.", after: `${NUMBER[r.exits]} got out. They have ${other ? "that" : "your"} $100.` };
   }
   const margin = r.shut - exit;
-  if (margin > 0) return { kind: "out", small: "You got out", big: gap(margin), after: "before the doors." };
-  if (r.exits === 6) return { kind: "out", small: "Everyone got out.", big: "You were last.", after: "That pays the most." };
-  return { kind: "out", small: "You took", big: "the last of it.", after: "The doors shut behind you." };
+  if (margin > 0) return paid < 100 ? { kind: "early", small: `${who} left`, big: gap(margin), after: "too early." } : { kind: "out", small: `${who} got out`, big: gap(margin), after: "before the doors." };
+  if (r.exits === 6) return { kind: "out", small: "Everyone got out.", big: `${who} ${were} last.`, after: "That pays the most." };
+  return { kind: "out", small: `${who} took`, big: "the last of it.", after: `The doors shut behind ${other ? NAMES[other].they === "they" ? "them" : NAMES[other].they === "she" ? "her" : "him" : "you"}.` };
 }

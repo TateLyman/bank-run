@@ -1,13 +1,17 @@
 {
   "rounds_per_row":300000,
   "one_player_vs_five_npcs":[
-    {"plan":"informed: best plan using drawer and statements","base":32,"per_drawer":2,"per_exit_shown":12.5,"return":1.1518,"std_err":0.0016,"mean_round_s":37.8,"this_player_ruined":0.199,"all_six_ruined_on_average":0.241,"nobody_escaped":0.0066,"payout_mismatches":0},
-    {"plan":"steady: best plan ignoring own drawer","base":44,"per_drawer":0,"per_exit_shown":10,"return":1.0985,"std_err":0.0015,"mean_round_s":37.4,"this_player_ruined":0.168,"all_six_ruined_on_average":0.237,"nobody_escaped":0.0069,"payout_mismatches":0},
-    {"plan":"npc temperament without the noise","base":26,"per_drawer":1.6,"per_exit_shown":5,"return":1.1032,"std_err":0.0017,"mean_round_s":37.6,"this_player_ruined":0.214,"all_six_ruined_on_average":0.239,"nobody_escaped":0.0056,"payout_mismatches":0},
-    {"plan":"always leave at 20 s","base":20,"per_drawer":0,"per_exit_shown":0,"return":0.5181,"std_err":0.0014,"mean_round_s":34.8,"this_player_ruined":0.006,"all_six_ruined_on_average":0.186,"nobody_escaped":0.0017,"payout_mismatches":0},
-    {"plan":"panic at 8 s","base":8,"per_drawer":0,"per_exit_shown":0,"return":0.0726,"std_err":0.0009,"mean_round_s":34.4,"this_player_ruined":0.000,"all_six_ruined_on_average":0.176,"nobody_escaped":0.0000,"payout_mismatches":0},
-    {"plan":"never leave","base":1000000,"per_drawer":0,"per_exit_shown":0,"return":0.0069,"std_err":0.0002,"mean_round_s":41.4,"this_player_ruined":0.993,"all_six_ruined_on_average":0.335,"nobody_escaped":0.0069,"payout_mismatches":0},
-    {"plan":"best plan ignoring statements","base":26,"per_drawer":0.8,"per_exit_shown":0,"return":1.0015,"std_err":0.0017,"mean_round_s":37.3,"this_player_ruined":0.226,"all_six_ruined_on_average":0.237,"nobody_escaped":0.0051,"payout_mismatches":0}
+    {"plan":"informed: best plan using drawer and statements","base":32,"per_drawer":2,"per_exit_shown":12.5,"return":1.1523,"std_err":0.0016,"mean_round_s":37.8,"this_player_ruined":0.199,"all_six_ruined_on_average":0.241,"nobody_escaped":0.0067,"payout_mismatches":0},
+    {"plan":"steady: best plan ignoring own drawer","base":44,"per_drawer":0,"per_exit_shown":10,"return":1.0993,"std_err":0.0015,"mean_round_s":37.4,"this_player_ruined":0.168,"all_six_ruined_on_average":0.237,"nobody_escaped":0.0070,"payout_mismatches":0},
+    {"plan":"npc temperament without the noise","base":26,"per_drawer":1.6,"per_exit_shown":5,"return":1.1037,"std_err":0.0017,"mean_round_s":37.6,"this_player_ruined":0.214,"all_six_ruined_on_average":0.239,"nobody_escaped":0.0056,"payout_mismatches":0},
+    {"plan":"always leave at 20 s","base":20,"per_drawer":0,"per_exit_shown":0,"return":0.5183,"std_err":0.0014,"mean_round_s":34.8,"this_player_ruined":0.006,"all_six_ruined_on_average":0.186,"nobody_escaped":0.0017,"payout_mismatches":0},
+    {"plan":"panic at 8 s","base":8,"per_drawer":0,"per_exit_shown":0,"return":0.0727,"std_err":0.0009,"mean_round_s":34.4,"this_player_ruined":0.000,"all_six_ruined_on_average":0.176,"nobody_escaped":0.0000,"payout_mismatches":0},
+    {"plan":"never leave","base":1000000,"per_drawer":0,"per_exit_shown":0,"return":0.0070,"std_err":0.0002,"mean_round_s":41.4,"this_player_ruined":0.993,"all_six_ruined_on_average":0.335,"nobody_escaped":0.0070,"payout_mismatches":0},
+    {"plan":"informed, and three times it's safe once outside","base":32,"per_drawer":2,"per_exit_shown":12.5,"return":1.2218,"std_err":0.0018,"mean_round_s":39.3,"this_player_ruined":0.199,"all_six_ruined_on_average":0.282,"nobody_escaped":0.0067,"payout_mismatches":0},
+    {"plan":"informed, and three times run once outside","base":32,"per_drawer":2,"per_exit_shown":12.5,"return":1.1427,"std_err":0.0015,"mean_round_s":36.5,"this_player_ruined":0.199,"all_six_ruined_on_average":0.214,"nobody_escaped":0.0067,"payout_mismatches":0},
+    {"plan":"informed, and three times it's safe at the start","base":32,"per_drawer":2,"per_exit_shown":12.5,"return":1.2437,"std_err":0.0020,"mean_round_s":42.9,"this_player_ruined":0.230,"all_six_ruined_on_average":0.359,"nobody_escaped":0.0283,"payout_mismatches":0},
+    {"plan":"informed, and three times run at the start","base":32,"per_drawer":2,"per_exit_shown":12.5,"return":1.2165,"std_err":0.0014,"mean_round_s":31.7,"this_player_ruined":0.137,"all_six_ruined_on_average":0.127,"nobody_escaped":0.0006,"payout_mismatches":0},
+    {"plan":"best plan ignoring statements","base":26,"per_drawer":0.8,"per_exit_shown":0,"return":1.0019,"std_err":0.0017,"mean_round_s":37.3,"this_player_ruined":0.226,"all_six_ruined_on_average":0.237,"nobody_escaped":0.0051,"payout_mismatches":0}
   ],
   "one_human_vs_five_humans_on_the_rule":[
     {"plan":"follows the rule like the others","base":26,"per_drawer":1.6,"per_exit_shown":5,"return":0.9986,"std_err":0.0015,"mean_round_s":37.9,"this_player_ruined":0.238,"all_six_ruined_on_average":0.237,"nobody_escaped":0.0106,"payout_mismatches":0},

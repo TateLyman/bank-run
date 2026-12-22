@@ -146,6 +146,16 @@ const actions: Record<string, (ask: Ask) => Promise<unknown>> = {
     return { id: id.toString(), tx: await halfSigned([...ixs, bank.sendIn(sponsor().publicKey, id)]) };
   },
 
+  /** The host gives up before the doors open. Every stake goes back. */
+  async close(ask) {
+    const id = idOf(ask.id);
+    const vault = await vaultOf(id);
+    if (!vault) throw new Oops(404, "That table has closed.");
+    if (vault.locked) throw new Oops(409, "That table has already started.");
+    const back = bank.refund(key(ask.player, "player"), id, vault.rentPayer, vault.wallets.slice(0, vault.seated));
+    return { id: id.toString(), tx: await halfSigned([back, bank.sweep(id, vault.rentPayer)]) };
+  },
+
   /** Finish tables that stopped half way. Every step here is open to anyone. */
   async tidy(ask) {
     if (ask.id !== undefined) return { done: [await mend(await vaultOf(idOf(ask.id)), 0)] };

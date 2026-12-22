@@ -29,7 +29,7 @@ export async function drawCard({ round, cast, me, pay }: { round: Round; cast: W
   const seat = me >= 0 ? me : 0;
   const lost = round.exit[seat] === NEVER;
   const who = cast[seat];
-  const paper: Paper = lost ? "shut" : pay > 150 ? "panic" : "calm";
+  const paper: Paper = lost ? "shut" : pay > 150 ? "panic" : pay < 100 ? "worried" : "calm";
   const sheets: Sheet[] = who === "hens" ? ["hen2", "hen1"] : [who];
   await Promise.all([...sheets.map(load), document.fonts.load(font(100)), document.fonts.load(font(40, 600))]);
   const canvas = Object.assign(document.createElement("canvas"), { width: W, height: H });
@@ -46,13 +46,16 @@ export async function drawCard({ round, cast, me, pay }: { round: Round; cast: W
   c.fillStyle = PAPERS[paper].ink;
   const margin = round.shut - round.exit[seat];
   const y = stack(c, lost ? [{ text: "Still inside.", weight: 900 }] : [{ text: `$${Math.round(pay)}` }], 48, 24, W - 96, 330);
-  stack(c, [{ text: lost ? `The doors shut at ${secs(round.shut)}.` : margin > 0 ? `Out ${gap(margin)} before the doors.` : "Took the last of it.", size: 58, weight: 700 }], 52, y + 36, W);
+  stack(c, [{ text: lost ? `The doors shut at ${secs(round.shut)}.` : pay < 100 ? "left of my $100. Out too early." : margin > 0 ? `Out ${gap(margin)} before the doors.` : "Took the last of it.", size: 58, weight: 700 }], 52, y + 36, W);
   c.fillRect(0, H - 150, W, 150);
   c.fillStyle = PAPERS[paper].paper;
   c.font = font(84);
   c.fillText("Bank Run", 48, H - 48);
+  // The address takes what room the name leaves, however long it is.
+  const room = W - 96 - c.measureText("Bank Run").width - 48;
   c.font = font(38, 600);
+  c.font = font(Math.min(38, (38 * room) / c.measureText(location.host).width), 600);
   c.textAlign = "right";
-  c.fillText(/localhost|127/.test(location.host) ? "Get out last." : location.host, W - 48, H - 54);
+  c.fillText(location.host, W - 48, H - 54);
   return new Promise((done, fail) => canvas.toBlob((b) => (b ? done(b) : fail(new Error("The card did not print."))), "image/png"));
 }

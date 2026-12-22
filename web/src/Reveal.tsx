@@ -5,7 +5,7 @@ import { drawCard } from "./card.ts";
 import { NEVER } from "./chain.ts";
 import type { Round } from "./chain.ts";
 import type { Game } from "./game.ts";
-import { POT, STAKE, store } from "./game.ts";
+import { POT, store } from "./game.ts";
 import { Live, Plate, Proof, Slam, SoundSwitch, burntAt, explorer, jolt, money, paperFor } from "./parts.tsx";
 import type { Paper, Who } from "./puppets.ts";
 import { hindsight, payouts } from "./replay.ts";
@@ -30,7 +30,10 @@ export function Reveal({ game }: { game: Game }) {
   const { seat: me } = game;
   const cast = useMemo(() => castFor(game.id!), [game.id]);
   const late = game.pressed !== null && me >= 0 && round.exit[me] === NEVER ? game.pressed + 12 - round.shut : null;
-  const v = useMemo(() => verdict(round, isVoid, me, late), [round, isVoid, me]);
+  // Whose story this is: yours, or that of the friend who sent the link.
+  const seat = me >= 0 ? me : game.about;
+  const pay = seat >= 0 ? game.payoutOf(seat) : 0;
+  const v = useMemo(() => verdict(round, isVoid, seat, pay, late, me < 0 && seat >= 0 ? cast[seat] : null), [round, isVoid, me, seat]);
   const steps = useMemo<Step[]>(() => [
     { kind: "doors", hold: 590 }, { kind: "shut", hold: 1700 }, { kind: "verdict", hold: 2700 },
     ...(isVoid || !round.exits ? [] : [{ kind: "cash" as const, hold: 3900 }, ...posters(round, cast, me).map((poster, i) => ({ kind: "poster" as const, hold: poster.hold, poster, i }))]),
@@ -38,7 +41,6 @@ export function Reveal({ game }: { game: Game }) {
   ], [round, cast, me, isVoid]);
   const [at, setAt] = useState(0);
   const step = steps[at];
-  const pay = me >= 0 ? game.payoutOf(me) : 0;
   const lost = cast.filter((_, i) => round.exit[i] === NEVER);
   const [beats, setBeats] = useState<number[]>([0]);
   const [dark, setDark] = useState(0);
@@ -101,9 +103,14 @@ export function Reveal({ game }: { game: Game }) {
       case "end":
         sound.trappedCrowd(false);
         if (v.kind === "out") {
-          set(solo(cast[me]), "calm");
+          set(solo(cast[seat]), "calm");
           sound.play("thump");
           sound.play("payout", { take: pay < 120 ? 0 : pay < 200 ? 1 : 2, delay: 0.1 });
+        } else if (v.kind === "early") { // Out, and poorer for it. No coins.
+          set(solo(cast[seat]), "worried");
+          stage.trap(cast[seat]);
+          sound.play("thump");
+          sound.play("paper-slap", { delay: 0.1 });
         } else if (v.kind === "ruined") set(trapped(lost), "shut");
         else set(isVoid || !round.exits ? trapped(cast) : solo("hoopoe"), isVoid || !round.exits ? "worried" : "calm");
     }
@@ -113,13 +120,14 @@ export function Reveal({ game }: { game: Game }) {
   useEffect(() => { if (!game.watching && me >= 0) store.set("rounds", String(Number(store.get("rounds") ?? 0) + 1)); }, []);
   useEffect(() => {
     if (!game.record) return;
-    const q = `#round=${game.record.signature}${me >= 0 ? `&seat=${me}` : ""}`;
+    const q = `#round=${game.record.signature}${seat >= 0 ? `&seat=${seat}` : ""}`;
     if (location.hash !== q) history.replaceState(null, "", q);
-  }, [game.record, me]);
+  }, [game.record, seat]);
 
-  if (step.kind === "end") return <End {...{ game, round, cast, me, humans, pay, v, isVoid }} />;
+  if (step.kind === "end") return <End {...{ game, round, cast, me, seat, humans, pay, v, isVoid }} />;
   const on = () => { if (at > 0) setAt(at + 1); };
   const cash = round.drawers.reduce((a, b) => a + b, 0);
+  const spare = cash - Math.round(round.shut / 100) - 5 * round.exits;
   const p = step.kind === "poster" ? step.poster : null;
   return (
     <main className="hero reveal" onClick={on}>
@@ -127,7 +135,7 @@ export function Reveal({ game }: { game: Game }) {
       <header data-above aria-live="polite">
         {step.kind === "shut" && <h1 className="huge">Shut.</h1>}
         {step.kind === "verdict" && <h1 className="said"><span>{v.small}</span> <b>{v.big}</b> <span>{v.after}</span></h1>}
-        {step.kind === "cash" && <h1 className="said"><span>The six drawers held</span> <b className="sum"><Slam words={round.drawers.map((d, i) => (i ? `+\u00a0${d}` : String(d))).join(" ")} beats={round.drawers.map((_, i) => 0.1 + i * 0.17)} /></b><span>That is {cash} seconds of cash. The clock burnt {Math.round(round.shut / 100)}. Everyone who left burnt the rest.</span></h1>}
+        {step.kind === "cash" && <h1 className="said"><span>The six drawers held</span> <b className="sum"><Slam words={round.drawers.map((d, i) => (i ? `+\u00a0${d}` : String(d))).join(" ")} beats={round.drawers.map((_, i) => 0.1 + i * 0.17)} /></b><span>That is {cash} seconds of cash. The clock burnt {Math.round(round.shut / 100)}. {round.exits === 6 && spare > 0 ? `Six people burnt 30, and left ${spare} behind.` : "Everyone who left burnt the rest."}</span></h1>}
         {p && <div className="poster" key={at}>
           <h1 className={p.line.length > 34 ? "line long" : "line"}>{p.line}</h1>
           {p.then && <p className="lede then">{p.then}</p>}
@@ -145,8 +153,9 @@ export function Reveal({ game }: { game: Game }) {
 /** The words wait for the voice, 900 ms in. */
 const Quote = ({ words, beats }: { words: string; beats: number[] }) => <p className="quote"><Slam words={words} beats={beats.map((b) => b + 0.9)} /></p>;
 
-type EndProps = { game: Game; round: Round; cast: Who[]; me: number; humans: number; pay: number; v: ReturnType<typeof verdict>; isVoid: boolean };
-function End({ game, round, cast, me, humans, pay, v, isVoid }: EndProps) {
+type EndProps = { game: Game; round: Round; cast: Who[]; me: number; seat: number; humans: number; pay: number; v: ReturnType<typeof verdict>; isVoid: boolean };
+function End({ game, round, cast, me, seat, humans, pay, v, isVoid }: EndProps) {
+  const lost = 100 - pay;
   const paid = payouts(round, POT);
   const again = () => { sound.wake(); sound.play("coins"); sound.heard.clear(); void game.playAlone(); };
   const { record, verified } = game;
@@ -156,8 +165,8 @@ function End({ game, round, cast, me, humans, pay, v, isVoid }: EndProps) {
       <div className="hero">
         <header data-above>
           <p className="lede">{v.small} {v.big} {v.after}</p>
-          {me >= 0 && <h1 className="share"><Live read={() => money(pay)} say={money(pay)} className="big" tall={0.9} /></h1>}
-          {me >= 0 ? <p className="what">You put in {money(Number(STAKE) / 100)}. {record ? <a href={explorer("tx", record.signature)} target="_blank" rel="noreferrer">{pay ? "Paid on Solana" : "The payout on Solana"}</a> : pay ? "Being paid on Solana." : "The others are being paid."}</p>
+          {seat >= 0 && <h1 className="share"><Live read={() => money(pay)} say={money(pay)} className="big" tall={0.9} /></h1>}
+          {seat >= 0 ? <p className="what">{me >= 0 ? "You" : "They"} put in $100{pay === 0 ? ", and it is gone" : lost > 0 ? `, so ${money(lost)} is gone` : lost < 0 ? `, and made ${money(-lost)}` : ""}. {record ? <a href={explorer("tx", record.signature)} target="_blank" rel="noreferrer">{pay ? "Paid on Solana" : "The payout on Solana"}</a> : pay ? "Being paid on Solana." : "The others are being paid."}</p>
             : <h1 className="line">That was someone else’s money.</h1>}
         </header>
         <div className="ink" data-below>

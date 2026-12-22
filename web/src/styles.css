@@ -141,6 +141,7 @@ h1.line { font-size: clamp(40px, 12.4vw, 92px); }
 .end header .lede { margin-top: 0; }
 .end header .share { padding: 6px 0 0; margin-left: -4px; }
 .end header .what { padding: 14px 0 0; }
+.end header .what a { display: inline-block; padding: 14px 0; margin: -14px 0; }
 .end .pair .second { font-size: 20px; min-height: 60px; display: flex; align-items: center; white-space: nowrap; }
 h1.long { font-size: clamp(31px, 8.6vw, 64px); }
 table { width: 100%; border-collapse: collapse; font-size: 17px; }
@@ -168,6 +169,7 @@ input[type="range"]::-moz-range-thumb { width: 16px; height: 34px; background: v
   .hero > header { width: 50%; }
   .play > header { width: 100%; }
   .play > header > :not(.fuse, .row) { max-width: 49%; }
+  .play > header > p.share { max-width: 43.4%; padding-right: 0; }
   .queue > header { width: 40%; }
   .queue h1.line { font-size: min(4.9vw, 12dvh); }
   .hall h1 { font-size: min(18.4vw, 38dvh); }
@@ -232,7 +234,11 @@ input[type="range"]::-moz-range-thumb { width: 16px; height: 34px; background: v
 }
 /* The narrowest phones: everything on the ink stays on one line. */
 @media (max-width: 350px) {
-  .row { font-size: 14.5px; white-space: nowrap; }
+  .row { font-size: 14px; white-space: nowrap; }
+  .switch { padding-left: 8px; font-size: 14px; }
+  .what { font-size: 14px; }
+  .peek { font-size: 16px; }
+  .loud .under { font-size: 16.5px; }
   .go { font-size: 42px; min-height: 76px; }
   .withdraw { font-size: 15.6vw; }
   .shouts button, .outside .shouts button { font-size: 23px; padding-inline: 14px; white-space: nowrap; }
@@ -253,6 +259,8 @@ input[type="range"]::-moz-range-thumb { width: 16px; height: 34px; background: v
   .loud, .loud .under { font-size: 27px; }
   .hero .proof { font-size: 20px; }
   .voice { height: 132px; }
+  .voice p[style] { left: clamp(var(--pad), calc(var(--x) * 100% - 7rem), calc(100% - 28.6rem)); }
+  .voice p.run { left: clamp(var(--pad), calc(var(--x) * 100% - 6rem), calc(100% - 21rem)); }
   .switch { font-size: 21px; }
   .quote { padding-top: 44px; }
   .stub b { font-size: 44px; }
@@ -267,7 +275,8 @@ input[type="range"]::-moz-range-thumb { width: 16px; height: 34px; background: v
   .go { padding-block: 8px 4px; }
   .under { font-size: 14px; }
   .voice .coach { max-width: 21em; font-size: 16px; }
-  .voice p[style] { display: flex; align-items: baseline; gap: 10px; white-space: nowrap; }
+  .voice p[style] { top: 0; }
+  .voice p[style] .slam { font-size: 10.5dvh; }
 }
 @media (prefers-reduced-motion: reduce) {
   .slam > span, .huge { animation-duration: 1ms; animation-timing-function: linear; }

@@ -50,6 +50,7 @@ export function Hall({ game }: { game: Game }) {
           <p>MagicBlock’s private rollup. The cash, and who has left, sit in there until the doors shut, and no login can read them. Not even ours.</p>
           <p>MagicBlock’s oracle fills the drawers. A crank in the rollup keeps the time and shuts the doors, even if everyone closes the page. A press counts to the hundredth of a second.</p>
           <p>Then the rollup pays the winners on Solana, and the whole round is there for anyone to check.</p>
+          <p>What leaving “usually pays” is a guess, from four million simulated rounds. The rest is real.</p>
           <p><a href={REPO}>Read the code</a></p>
           <p><a href="/bank-run.mp4">Watch a real round, 63 seconds with sound</a></p>
         </section>
@@ -105,10 +106,11 @@ function Winnings({ game, purse }: { game: Game; purse: number | null }) {
 }
 
 /** Seats as people: the ones sitting are on stage, the rest are not here yet. */
-function useQueue(who: Who[], known: boolean) {
+function useQueue(who: Who[], known: boolean, me?: Who) {
   const [seen] = useState(() => new Set<Who>());
   const here = known ? who : [];
-  useScene(queue(), "calm", []);
+  useScene(queue(me), "calm", []);
+  useEffect(() => stage.replan(queue(me)), [me]);
   useEffect(() => {
     if (!known && seen.size) return; // taking a seat: everyone stays where they are
     for (const w of WHO) {
@@ -137,7 +139,7 @@ function Waiting({ game }: { game: Game }) {
   const cast = castFor(game.id ?? 0n);
   // Until somebody comes, there is only the bank, and the crowd outside it.
   const alone = seat <= 0 && (vault?.seated ?? 1) < 2 && !(vault && seat < 0);
-  useQueue(alone ? [] : cast.slice(0, vault?.seated ?? 0), !!vault);
+  useQueue(alone ? [] : cast.slice(0, vault?.seated ?? 0), !!vault, cast[Math.max(0, seat)]);
   useEffect(() => { stage.street(alone); return () => stage.street(false); }, [alone]);
   const share = async () => {
     try {
@@ -164,6 +166,7 @@ function Waiting({ game }: { game: Game }) {
         {vault && seat >= 0 && <button className="second" onClick={share}>{copied ? "Link copied" : "Send the link"}</button>}
         {vault && seat === 0 && <button className="go" disabled={!!busy} onClick={() => { sound.wake(); void game.start(); }}>{busy ?? "Open the doors"}</button>}
         {vault && seat === 0 && !busy && <p className="under">{empty ? `You start with ${NUMBER[empty].toLowerCase()} NPC${empty > 1 ? "s" : ""}.` : "Six people, no NPCs."}</p>}
+        {vault && seat >= 0 && !busy && <button className="peek" onClick={seat ? game.leave : game.close}>{seat ? "Leave, and lose your $100" : vault.seated > 1 ? "Close it and give the money back" : "Close it and take your $100 back"}</button>}
         {!vault && <p className="under">Play money on Solana devnet.</p>}
       </div>
     </main>
@@ -187,15 +190,16 @@ export function Trouble({ game }: { game: Game }) {
 export const Dealing = ({ game }: { game: Game }) => (game.error ? <Trouble game={game} /> : <Gathering game={game} />);
 function Gathering({ game }: { game: Game }) {
   const cast = castFor(game.id ?? 0n);
-  useQueue(game.id === null ? ["hoopoe"] : cast, true);
+  useQueue(game.id === null ? ["hoopoe"] : cast, true, cast[Math.max(0, game.seat)]);
   useEffect(() => {
     const id = setInterval(() => { sound.music(true); sound.crowd(0); }, 400);
     return () => clearInterval(id);
   }, []);
   const [title, line] = game.watching && game.busy ? [game.busy, "Every finished round stays on the chain."]
+    : game.finding ? game.seat < 0 ? ["Finding the round", "You can watch. You can’t look in the books."] : ["Getting you back in", "Your place is kept in the rollup, not on this page."]
     : !game.took.stake && game.phase < 0 ? ["Your $100 is going in", "So is everyone else’s."]
     : !game.txs.seal && game.phase < 2 ? ["The books are being sealed", "In MagicBlock’s private rollup. Nobody can see who leaves, not even this page."]
-    : ["The cash is being counted", "By MagicBlock’s oracle. You will only see your own drawer."];
+    : ["The cash is being counted", `By MagicBlock’s oracle. ${game.seat < 0 ? "Nobody may look." : "You will only see your own drawer."}`];
   const npcs = SEATS - Math.max(1, game.players.length);
   useLayoutEffect(() => stage.refit(), [title, line]);
   return (

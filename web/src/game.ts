@@ -66,6 +66,10 @@ export class Game {
   pressed: number | null = null;
   shouted = 0;
   watching = false;
+  /** On the way back into a round that is already running. */
+  finding = false;
+  /** Whose end a shared link shows, when it is not ours. */
+  about = -1;
   /** When the rollup last answered, to notice a dead connection. */
   heard = 0;
   /** A press that has not got through at the first attempt. */
@@ -136,7 +140,7 @@ export class Game {
     this.#seenSlot = this.#ticked = 0;
     Object.assign(this, {
       error: null, id: null, seat: -1, vault: null, players: [], phase: -1, round: null, mine: null, startSlot: 0,
-      final: null, record: null, verified: null, took: {}, txs: {}, pressed: null, stuck: false, shouted: 0, watching: false,
+      final: null, record: null, verified: null, took: {}, txs: {}, pressed: null, stuck: false, shouted: 0, watching: false, finding: false, about: -1,
     });
     return this.#run;
   }
@@ -216,8 +220,12 @@ export class Game {
     const vault = await this.#vault(id);
     if (run !== this.#run) return;
     if (!vault) return this.#payday(run);
-    this.#set({ busy: null });
     this.#seated(vault);
+    if (vault.locked) {
+      this.#set({ busy: null, finding: true, stage: "dealing" });
+      return this.#watch(run);
+    }
+    this.#set({ busy: null });
     await this.#lobby(run);
   });
 
@@ -245,6 +253,19 @@ export class Game {
       await bank.sleep(900);
     }
   }
+
+  /** Nobody else is coming. The host gives every stake back and goes home. */
+  close = async () => {
+    this.#run++; // stop looking at a table that is about to be gone
+    this.#set({ busy: "Hold on" });
+    try {
+      await this.#sponsored("close", { id: this.id!.toString() });
+      this.leave();
+    } catch (e) {
+      console.error(e);
+      this.#set({ error: friendly(e as Error), busy: null });
+    }
+  };
 
   /** The host shuts the queue; NPCs take the seats nobody came for. */
   start = async () => {
@@ -343,7 +364,7 @@ export class Game {
     this.#set({
       phase: t.phase, round: t.round, mine: mine ?? this.mine, startSlot: Number(t.startSlot),
       shouted: Math.max(this.shouted, t.round.shouts.slice(0, t.round.said).filter((s) => s.seat === this.seat).length),
-      players: t.players.slice(0, t.humans), error: null,
+      players: t.players.slice(0, t.humans), error: null, finding: false,
       stage: t.phase >= bank.Phase.Open ? "play" : "dealing",
     });
     if (over) this.#over({ round: t.round, humans: t.humans, vrf: t.vrf, askedSlot: t.startSlot, void: t.phase === bank.Phase.Void });
@@ -451,7 +472,8 @@ export class Game {
     const found = await recordOf(signature).catch((e) => { if (e instanceof bank.RpcError) return null; throw e; });
     if (run !== this.#run) return;
     if (!found) throw new Error("That link does not lead to a finished round.");
-    this.#set({ id: found.books.id, seat });
+    // Only the browser that held the seat may say "you".
+    this.#set({ id: found.books.id, about: seat >= 0 && seat < bank.SEATS ? seat : -1 });
     await this.#recorded(found);
   });
 

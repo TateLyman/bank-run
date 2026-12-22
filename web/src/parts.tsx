@@ -4,6 +4,7 @@ import { PROGRAM } from "./chain.ts";
 import type { Game } from "./game.ts";
 import { room } from "./scenes.ts";
 import { calmer, stage } from "./stage.ts";
+import { quick } from "./story.ts";
 import type { Plan } from "./scenes.ts";
 import { FIGURES, isLoaded, load, paint, puppet } from "./puppets.ts";
 import type { Paper, Sheet, Who } from "./puppets.ts";
@@ -37,9 +38,9 @@ export function Proof({ game }: { game: Game }) {
   const { took, txs, record, final } = game;
   const rows: [string, React.ReactNode][] = [];
   const link = (sig: string, text: string) => <a href={explorer("tx", sig)} target="_blank" rel="noreferrer">{text}</a>;
-  if (txs.stake) rows.push(["Stakes locked on Solana", <>{link(txs.stake, "transaction")}{took.stake ? ` in ${(took.stake / 1000).toFixed(1)}\u00a0s` : ""}</>]);
-  if (took.deal) rows.push(["Books sealed in MagicBlock’s private rollup", `in ${(took.deal / 1000).toFixed(1)}\u00a0s`]);
-  if (took.withdraw) rows.push(["Your withdrawal confirmed", `in ${took.withdraw}\u00a0ms, there and back`]);
+  if (txs.stake) rows.push(["Stakes locked on Solana", <>{link(txs.stake, "transaction")}{took.stake ? ` in\u00a0${(took.stake / 1000).toFixed(1)}\u00a0s` : ""}</>]);
+  if (took.deal) rows.push(["Books sealed in MagicBlock’s private rollup", `in\u00a0${(took.deal / 1000).toFixed(1)}\u00a0s`]);
+  if (took.withdraw) rows.push(["Your withdrawal confirmed", `in\u00a0${quick(took.withdraw)}, there\u00a0and\u00a0back`]);
   if (final && !final.void) rows.push(["Drawers filled by MagicBlock’s VRF oracle", `${[...final.vrf.slice(0, 4)].map((b) => b.toString(16).padStart(2, "0")).join("")}…`], ["Doors shut, on the Hydra crank’s clock", `at\u00a0${(final.round.shut / 100).toFixed(2)}\u00a0s`]);
   if (record) rows.push(["Winnings sent to Solana by the rollup", link(record.signature, "transaction")]);
   rows.push(["Program on devnet", <a href={explorer("address", PROGRAM.toBase58())} target="_blank" rel="noreferrer">{PROGRAM.toBase58().slice(0, 6)}…</a>]);
@@ -67,7 +68,9 @@ export function Live({ read, say, className, max = 400, tall = 1 }: { read: () =
         const box = getComputedStyle(el.parentElement!);
         const room = el.parentElement!.clientWidth - parseFloat(box.paddingLeft) - parseFloat(box.paddingRight);
         el.style.fontSize = "100px";
-        el.style.fontSize = `${Math.floor(Math.min(max, innerHeight * 0.2 * tall, (room / el.offsetWidth) * 100))}px`;
+        // A wide screen has the height to spare, unless it is a phone on its side.
+        const share = innerWidth > innerHeight * 1.1 && innerHeight > 560 ? 0.3 : 0.2;
+        el.style.fontSize = `${Math.floor(Math.min(max, innerHeight * share * tall, (room / el.offsetWidth) * 100))}px`;
       }
       id = requestAnimationFrame(step);
     };

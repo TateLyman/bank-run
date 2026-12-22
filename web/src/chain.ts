@@ -171,6 +171,12 @@ export function refund(caller: PublicKey, id: bigint, rentPayer: PublicKey, wall
     [s(caller), w(a.vault), w(a.cash), r(a.books), w(TILL), w(rentPayer), r(TOKEN), ...wallets.map((x) => w(purseOf(x)))]);
 }
 
+/** The rent of the books of a table that was refunded. */
+export function sweep(id: bigint, rentPayer: PublicKey) {
+  const a = addressesOf(id);
+  return ix("sweep", [w(a.books), r(a.vault), w(rentPayer)]);
+}
+
 // ---------------------------------------------------------------- accounts
 
 class Reader {

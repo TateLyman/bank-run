@@ -1,5 +1,5 @@
 // The round itself. Three things matter: your share, the last count, the button.
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { NEVER, SEATS } from "./chain.ts";
 import type { Game } from "./game.ts";
 import { store } from "./game.ts";
@@ -7,10 +7,15 @@ import { LEVEL, Live, Slam, SoundSwitch, burntAt, jolt, paperFor, useScene } fro
 import { queue } from "./scenes.ts";
 import { sound } from "./sound.ts";
 import { calmer, stage } from "./stage.ts";
-import { NUMBER, cap, castFor, many, nameOf } from "./story.ts";
+import { NUMBER, cap, castFor, many, nameOf, quick } from "./story.ts";
+import USUAL from "./usual.json";
 
 /** What the payout splits by: seconds to the fourth power, scaled to read well. */
 export const shares = (slots: number) => Math.max(0, slots / 100) ** 4 / 100;
+
+/** What that has usually paid, in the simulator's rounds, going by the clock and
+ *  the last count alone. Nothing here knows anything about this round. */
+const usual = (slots: number, shown: number): number | null => USUAL[Math.floor(slots / 100) - 1]?.[shown] ?? null;
 
 /** Chance of each total for `n` drawers of 0 to 20. */
 function totals(n: number): number[] {
@@ -52,6 +57,7 @@ export function Play({ game }: { game: Game }) {
   const { round, mine, seat, players } = game;
   const cast = useMemo(() => castFor(game.id!), [game.id]);
   const [cry, setCry] = useState<Cry | null>(null);
+  const [told, setTold] = useState<Told>(null);
   const newcomer = useMemo(() => Number(store.get("rounds") ?? 0) < 2, []);
   const [second, setSecond] = useState(() => Math.floor(game.now() / 100));
   const shown = round?.posted ? round.statements[round.posted - 1] : 0;
@@ -61,7 +67,9 @@ export function Play({ game }: { game: Game }) {
   const facts = useRef({ shown, out });
   facts.current = { shown, out };
 
-  useScene(queue(), paperFor(burntAt((round?.posted ?? 0) * 5, shown)), [game.id]);
+  useScene(queue(cast[Math.max(0, seat)]), paperFor(burntAt((round?.posted ?? 0) * 5, shown)), [game.id]);
+  // The words above change size as the doors open. Nobody's hat may hide them.
+  useLayoutEffect(() => stage.refit(), [open, drawer === null]);
 
   // The bank's clock, once a second: one tick, closer and harder as it goes.
   useEffect(() => {
@@ -122,6 +130,7 @@ export function Play({ game }: { game: Game }) {
     if (!open || seat < 0 || game.shouted >= 3) return;
     sound.wake();
     say(seat, run);
+    setTold({ run, at: performance.now() });
     void game.shout(run);
   };
   const burnt = useMemo(() => () => burntAt(Math.max(0, game.now() / 100), facts.current.shown), [game]);
@@ -134,6 +143,8 @@ export function Play({ game }: { game: Game }) {
     : out === null && shown === others && seat >= 0 ? "You are the last one"
     : `${NUMBER[shown]} ${shown > 1 ? "have" : "has"} left`;
   const left = 3 - game.shouted;
+  const atExit = out === null ? 0 : Math.floor(out / 500);
+  const pays = out === null ? usual(second * 100, shown) : usual(out, atExit ? round?.statements[atExit - 1] ?? 0 : 0);
 
   return (
     <main className={`hero play ${seat < 0 ? "watching" : out !== null ? "outside" : ""}`}>
@@ -146,7 +157,7 @@ export function Play({ game }: { game: Game }) {
         {open || drawer === null ? <>
           <h1 className="count" key={`${round?.posted}${open}${out}`}><span role="status">{count}.</span></h1>
           <p className="share"><Live read={() => Math.floor(shares(facts.current.out ?? (game.stuck ? null : game.pressed) ?? game.now())).toLocaleString("en-US")} say={Math.floor(shares(out ?? second * 100)).toLocaleString("en-US")} className="big" /></p>
-          <p className="what">{seat < 0 ? "shares, if you were inside" : out !== null ? `shares, kept at ${(out / 100).toFixed(2)} s` : "shares of the $600, if you leave now"}</p>
+          <p className="what">{seat < 0 ? "shares, if you were inside" : out !== null ? `shares, kept at ${(out / 100).toFixed(2)}\u00a0s.${pays === null ? "" : ` Usually $${pays}.`}` : pays === null ? "shares of the $600, if you leave now" : `shares. Leaving now usually pays $${pays}.`}</p>
         </> : (
           <div className="slip" role="status">
             <p>In your drawer</p>
@@ -160,12 +171,12 @@ export function Play({ game }: { game: Game }) {
               <Slam words={cry.run ? "Run!" : "It’s safe!"} beats={cry.beats} />
               <small>{cry.seat === seat ? "You" : `${cap(nameOf(cast[cry.seat]))}${cry.seat < players.length ? "" : many(cast[cry.seat]) ? ", NPCs" : ", an NPC"}`}</small>
             </p>
-          ) : <p className="coach">{game.stuck && out === null ? "Your withdrawal has not got through. Still trying. You are inside until it does." : game.heard && performance.now() - game.heard > 3000 ? "The line has gone dead. Still trying. Your money stays where it is." : coach(game, second, shown, newcomer)}</p>}
+          ) : <p className="coach">{game.stuck && out === null ? "Your withdrawal has not got through. Still trying. You are inside until it does." : game.heard && performance.now() - game.heard > 3000 ? "The line has gone dead. Still trying. Your money stays where it is." : coach(game, second, shown, newcomer, told)}</p>}
         </div>
       </header>
       <div className="ink" data-below>
         {seat < 0 ? <><p className="under loud">You are a stranger here.</p><Peek game={game} big /></> : <>
-          {out !== null && <div className="loud"><p className="under">You are out.{game.took.withdraw ? ` It took ${game.took.withdraw}\u00a0ms.` : ""} Nobody inside can tell.</p><Peek game={game} /></div>}
+          {out !== null && <div className="loud"><p className="under">You are out.{game.took.withdraw ? ` It took ${quick(game.took.withdraw)}.` : ""} Nobody inside can tell.</p><Peek game={game} /></div>}
           {open && drawer !== null && <p className="stub">Your drawer<b>{drawer} s</b></p>}
           <div className={left < 1 ? "shouts hoarse" : "shouts"}>
             <button disabled={!open || left < 1} onClick={() => shout(false)}>It’s safe!</button>
@@ -197,9 +208,12 @@ function Peek({ game, big = false }: { game: Game; big?: boolean }) {
   return <button className={big ? "go" : "peek"} disabled={asking} onClick={ask}>{asking ? "Asking" : big ? "Read the books" : "Try to read the books"}</button>;
 }
 
+type Told = { run: boolean; at: number } | null;
 /** One line of help at a time, tied to what just happened. */
-function coach(game: Game, s: number, shown: number, newcomer: boolean): string {
+function coach(game: Game, s: number, shown: number, newcomer: boolean, told: Told): string {
   const { mine } = game;
+  // The rule is public, so this gives nothing away: it says who listens, not who is left.
+  if (told && performance.now() - told.at < 6500 && game.players.length < SEATS) return told.run ? "NPCs take your word for it. Any still inside will leave about 3\u00a0s sooner." : "NPCs take your word for it. Any still inside will hold on about 3\u00a0s longer.";
   if (game.seat < 0) return "Six depositors, one secret pile of cash. Last one out takes the most.";
   if (mine && mine.exit !== NEVER) return "You get a bigger cut if the others stay too long. Tell them it’s safe.";
   if (s < 0) return "The bank’s cash is six drawers like this. You may only look in yours.";

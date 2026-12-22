@@ -194,7 +194,46 @@ fn row(name: &str, p: Plan, t: Tally) -> String {
     )
 }
 
+/// What leaving at each second usually pays, going only on what everyone can
+/// see: the clock and the last count. Median in whole dollars of a $100 stake
+/// against five NPCs, over rounds whose doors were still open. The page shows it
+/// under the player's shares.
+fn usual(rounds: u64) -> String {
+    const LAST: usize = 70;
+    let mut rng = Rng(0x5AFE);
+    let mut paid: Vec<[Vec<u32>; SEATS]> = (0..=LAST).map(|_| Default::default()).collect();
+    for n in 0..rounds {
+        let s = 1 + n as usize % LAST;
+        let me = rng.below(SEATS as u64) as usize;
+        let mut b = rng.deal(core::array::from_fn(|i| i != me));
+        if b.withdraw(me, s as u32 * SPS).is_err() {
+            continue;
+        }
+        let shown = if b.posted == 0 { 0 } else { b.statements[b.posted as usize - 1] } as usize;
+        b.advance(NEVER - 1);
+        paid[s][shown].push((b.payouts(60_000)[me] / 100) as u32);
+    }
+    let rows: Vec<String> = paid[1..]
+        .iter_mut()
+        .map(|by_count| {
+            let all: Vec<String> = by_count
+                .iter_mut()
+                .map(|p| {
+                    p.sort_unstable();
+                    // Too rare to say anything about.
+                    if p.len() < 60 { "null".into() } else { p[p.len() / 2].to_string() }
+                })
+                .collect();
+            format!("[{}]", all.join(","))
+        })
+        .collect();
+    format!("[\n{}\n]", rows.join(",\n"))
+}
+
 fn main() {
+    if std::env::args().nth(1).as_deref() == Some("usual") {
+        return println!("{}", usual(4_000_000));
+    }
     let rounds: u64 = std::env::args().nth(1).and_then(|a| a.parse().ok()).unwrap_or(300_000);
     let grid = rounds / 15;
     let slopes = [0.0, 0.8, 1.2, 1.6, 2.0, 2.4, 2.8];

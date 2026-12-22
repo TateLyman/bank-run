@@ -32,7 +32,7 @@ Empty seats are filled by NPCs, and the game says so wherever they appear. Send 
 | Nobody can read the books | Start a round, copy the address from your browser’s bar and open it in a private window. That is a stranger. Its page has one button, **Read the books**. It sends a real request with its own valid login, and the rollup answers `null`. Players get the same button once they are out |
 | We could not have picked the numbers | The end screen replays the whole round from the oracle's number, using the program's own code, and compares every byte with what Solana recorded |
 | Payouts match stakes | 104 of 104 scripted rounds, listed with transactions in [`evidence/rounds.json`](evidence/rounds.json) |
-| Nobody got in, from outside or from the next seat | 39 attempts by a stranger, a visitor with no login and a rival at the table, with the raw answers, in [`evidence/privacy.json`](evidence/privacy.json) |
+| Nobody got in, from outside or from the next seat | 39 attempts by a stranger, a visitor with no login, a rival at the table and a player who had already left, with the raw answers, in [`evidence/privacy.json`](evidence/privacy.json) |
 
 Program: [`H8KgAGRT6q1HK63KjN4QcFLKS7Y8kvsVE3UXtkZMpre7`](https://explorer.solana.com/address/H8KgAGRT6q1HK63KjN4QcFLKS7Y8kvsVE3UXtkZMpre7?cluster=devnet)
 
@@ -40,14 +40,14 @@ Program: [`H8KgAGRT6q1HK63KjN4QcFLKS7Y8kvsVE3UXtkZMpre7`](https://explorer.solan
 
 1. **Stake.** One Solana transaction opens a table, takes $100 of play money from every seat into a vault, and delegates `Books` to the private rollup. The vault itself never leaves Solana.
 2. **Seal.** On the rollup, `Books` gets a permission with no members, so no login can read it. Each player gets a private `Seat` that only they can read. Only then is randomness requested, so a secret is never written somewhere readable.
-3. **Deal.** VRF fills six drawers with 0 to 20 seconds of cash each, and draws every NPC's nerve. It also settles what each NPC will shout and when, before the doors open, so a shout never tells you who has left.
+3. **Deal.** VRF fills six drawers with 0 to 20 seconds of cash each, and draws every NPC's nerve. It also settles when each NPC will shout and whether it will lie, before the doors open, so a shout never tells you who has left.
 4. **Run.** Every second burns cash. Every withdrawal burns five seconds more. The doors shut the instant `seconds + 5 × withdrawals` reaches the total in the drawers. A withdrawal at second *t* earns *t*⁴ shares of the $600.
 5. **Shut.** The result is published, the temporary accounts are closed and `Books` is committed to Solana.
 6. **Pay.** Solana pays the winners in the same step, as a scheduled action. The full round goes into that transaction's log, and all rent goes back.
 
 If nobody gets out, everyone is refunded. There is no house edge: what is paid out always equals what was put in. If the rollup never answers, anyone can have every stake refunded from the vault after 15 minutes.
 
-All timing lives in one pure function, [`advance`](crates/bank-core/src/lib.rs#L233), shared by the program, the simulator and the browser. It applies departures, statements and the collapse in exact slot order, so it makes no difference when the crank fires.
+All timing lives in one pure function, [`advance`](crates/bank-core/src/lib.rs#L246), shared by the program, the simulator and the browser. It applies departures, statements and the collapse in exact slot order, so it makes no difference when the crank fires.
 
 ## What MagicBlock does here
 
@@ -109,11 +109,23 @@ The proxy slows each request from Chrome on that machine, so a browser on an ord
 | Panic at 8 seconds | $0.073 | 0% |
 | Never leave | $0.007 | 99% |
 
+NPCs believe people. Each time you shout "It's safe!", every NPC still inside holds on about three seconds longer, and "Run!" sends it out three seconds sooner. So lying pays, even when you play alone:
+
+| The best plan, and three shouts | Back per $1.00 | How often you are ruined |
+|---|---|---|
+| Quiet | $1.152 | 20% |
+| "It's safe!" at the start | $1.244 | 23% |
+| "It's safe!" once you are out | $1.222 | 20% |
+| "Run!" at the start | $1.217 | 14% |
+| "Run!" once you are out | $1.143 | 20% |
+
 Across all six seats, 24% are still inside when the doors shut in a round with the best plan. Both clues are worth money, waiting blindly is not, and no row had a single payout mismatch. NPCs see only what a player sees: their own drawer, the statements and the shouts.
+
+While you play, a line under your shares says what leaving now "usually pays". That is a guess and the only one on the screen. It is the middle result of four million simulated rounds that had the same clock and the same count (`cargo run --release -p sim -- usual`), and it knows nothing about the round you are in.
 
 ## Trying to break in
 
-**The secrets.** [`web/scripts/breakin.ts`](web/scripts/breakin.ts) plays a live table with two people and sets three kinds of spy on it: a stranger with a valid rollup login, a visitor with none, and the rival in the next seat. They ask for the accounts directly, read their histories, follow the oracle, subscribe to every feed, simulate transactions, run a [hostile program](programs/peek/src/lib.rs) that tries to log the books, and count compute units to guess at departures. That is 39 attempts. None gave away a drawer, a departure or the moment the doors would shut. Two controls that should work did.
+**The secrets.** [`web/scripts/breakin.ts`](web/scripts/breakin.ts) plays a live table with two people and sets four kinds of spy on it: a stranger with a valid rollup login, a visitor with none, the rival in the next seat, and a player who has already left. They ask for the accounts directly, read their histories, follow the oracle, subscribe to every feed, simulate transactions, run a [hostile program](programs/peek/src/lib.rs) that tries to log the books, and count compute units to guess at departures. That is 39 attempts. None gave away a drawer, a departure or the moment the doors would shut. Two controls that should work did.
 
 One thing can be learnt. Whoever holds the signature of a withdrawal can ask the rollup which slot it landed in. Only the browser that sent it has that signature, and the script records this case separately. The raw answers are in [`evidence/privacy.json`](evidence/privacy.json).
 
@@ -143,7 +155,8 @@ You need Rust 1.89, the Solana CLI 4.4 or later, Node 24 and a devnet key with a
 
 ```sh
 cargo test -p bank-core                 # the rules
-cargo run --release -p sim              # rewrites evidence/simulator.json
+cargo run --release -p sim > evidence/simulator.json
+cargo run --release -p sim -- usual > web/src/usual.json
 
 cd web && npm install
 export SPONSOR=path/to/devnet-key.json
