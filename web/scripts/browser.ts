@@ -53,8 +53,8 @@ async function play(n: number) {
       await Promise.race([page.waitForTimeout(hold * 1000), page.waitForSelector(".reveal", { timeout: 120_000 })]);
       pressed = await page.click(".withdraw", { timeout: 1500 }).then(() => true, () => false);
       // The page itself says how long it took. Read it before the doors can shut.
-      const said = pressed && await page.waitForFunction(() => /in (\d+) ms/.exec(document.querySelector(".outside, .loud")?.textContent ?? "")?.[1], null, { timeout: 4000, polling: 50 }).catch(() => null);
-      if (said) withdrawShownMs = Number(await said.jsonValue());
+      const said = pressed && await page.waitForFunction(() => /took ([\d.]+\sm?s)/.exec(document.querySelector(".outside, .loud")?.textContent ?? "")?.[1], null, { timeout: 4000, polling: 50 }).catch(() => null);
+      if (said) withdrawShownMs = parseFloat(await said.jsonValue()) * (/ms$/.test(await said.jsonValue()) ? 1 : 1000);
     }
     await page.waitForSelector(".end", { timeout: 120_000 });
     await page.waitForFunction(() => /Every byte matches|does not match/.test(document.body.innerText), null, { timeout: 60_000 }).catch(() => {});
