@@ -20,7 +20,7 @@ How it uses MagicBlock:
 - VRF. The oracle fills the drawers and sets the NPCs' nerve. Nobody can know when the bank dies, us included.
 - 10 ms blocks with no fees. When a statement drops, several people press at once. The order they land in decides who is ruined.
 - Hydra crank. The bank keeps time, posts statements and shuts its own doors with no server and no open browser tab.
-- Magic Action on commit. The round lands on Solana and pays real SPL tokens in the same step, about three seconds after the doors.
+- Magic Action on commit. The round lands on Solana and pays real SPL tokens in the same step, about three and a half seconds after the doors.
 
 Stakes stay in a vault on Solana that is never delegated. There is no house edge: in 104 of 104 scripted devnet rounds, what was paid out matched what was put in to the last unit. At the end of each round your browser replays it from the oracle's number with the program's own code, and compares every byte with what Solana recorded.
 
@@ -43,10 +43,10 @@ https://bank-run-sigma.vercel.app/bank-run.mp4
 ## Integration proof (Explorer)
 
 A payout sent by the rollup, with the whole round in its log:
-https://explorer.solana.com/tx/3kA42N6bGN78dCmCo57nLZbogtXejBexzabyAxjok5LAvmtyjwUY6F7GSFvRfpeP5ZRG1qyzDqMYX465WQf6R4C8?cluster=devnet
+https://explorer.solana.com/tx/2eAZY4xRaYtXrpxWqQBA3XBv3V4BJVQn1Q2LHht9oDTRJZZapwRvwDPJ2aJcmAD3wpE66x3DpmC4e17FPmdayMq2?cluster=devnet
 
 The stake and delegation that opened the same round:
-https://explorer.solana.com/tx/SuSNGseoDFnUNd4GZMLR2MVRTo2YNhYnPLx1NzwC9PKnUPsPwYbNSc6dTaWuLsMwUUqr2Qxtyq4WWbuKTgJZuyP?cluster=devnet
+https://explorer.solana.com/tx/MaAGRmejC4oZPY6scr4LFJ2G5M69im1yr6LkYYgRFB3KDfcnvS7Ua45uVPgWjRGgxkBvmBU6SQLu9wR4R4wkQ2S?cluster=devnet
 
 ## Program and wallet addresses
 

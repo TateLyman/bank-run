@@ -15,7 +15,8 @@
 - [x] A rival at the table as well as a stranger outside, in `evidence/privacy.json`; attempts to spoil a payout, in `evidence/money.json`
 - [x] Shouts settled at the deal, so they say nothing about who has left. In force from rollup slot 1,114,430,000
 - [x] NPCs believe a person, so lying pays when you play alone. In force from rollup slot 1,114,660,000. The program is final
-- [ ] Evidence, film and README redone on the final rules
+- [x] Evidence and README redone on the final rules
+- [ ] Film redone on the final rules
 
 ## Working on it
 

@@ -31,7 +31,7 @@ Attach: `web/public/bank-run.mp4`
 
 How it works:
 
-The cash and every withdrawal sit in a private rollup. VRF decides when the bank dies. A crank shuts the doors. Solana pays the winners about three seconds later.
+The cash and every withdrawal sit in a private rollup. VRF decides when the bank dies. A crank shuts the doors. Solana pays the winners about three and a half seconds later.
 
 Devnet and play money. Code, 104 test rounds and our break-in attempts:
 https://github.com/TateLyman/bank-run

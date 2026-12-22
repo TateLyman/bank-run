@@ -54,34 +54,33 @@ All timing lives in one pure function, [`advance`](crates/bank-core/src/lib.rs#L
 | Piece | What it does | Why the game needs it | Code | On devnet |
 |---|---|---|---|---|
 | Private Ephemeral Rollup | Holds `Books` and each `Seat` where only the right login can read them | If drawers or withdrawals were public, there would be nothing to guess | [`seal`](programs/bank-run/src/lib.rs#L265), [`take_seat`](programs/bank-run/src/lib.rs#L361) | [39 attempts to read them](evidence/privacy.json) |
-| Delegation | Hands `Books` to the TEE validator in the staking transaction | One signature takes a table from Solana to the rollup | [`send_in`](programs/bank-run/src/lib.rs#L189) | [stake and delegate](https://explorer.solana.com/tx/SuSNGseoDFnUNd4GZMLR2MVRTo2YNhYnPLx1NzwC9PKnUPsPwYbNSc6dTaWuLsMwUUqr2Qxtyq4WWbuKTgJZuyP?cluster=devnet) |
+| Delegation | Hands `Books` to the TEE validator in the staking transaction | One signature takes a table from Solana to the rollup | [`send_in`](programs/bank-run/src/lib.rs#L189) | [stake and delegate](https://explorer.solana.com/tx/MaAGRmejC4oZPY6scr4LFJ2G5M69im1yr6LkYYgRFB3KDfcnvS7Ua45uVPgWjRGgxkBvmBU6SQLu9wR4R4wkQ2S?cluster=devnet) |
 | VRF | Draws the drawers and the NPCs' nerve | Nobody can know when the bank dies, us included | [`deal`](programs/bank-run/src/lib.rs#L407), [`on_deal`](programs/bank-run/src/lib.rs#L452) | The oracle's number is in every payout log |
 | 10 ms blocks, no fees | Orders withdrawals to the hundredth of a second | After a statement several people press at once, and the order decides who is ruined | [`withdraw`](programs/bank-run/src/lib.rs#L501) | Slots of every withdrawal in [`rounds.json`](evidence/rounds.json) |
 | Hydra crank | Ticks every half second, posts statements, shuts the doors, settles | The bank keeps time with no server and no open browser tab | [`seal`](programs/bank-run/src/lib.rs#L320), [`tick`](programs/bank-run/src/lib.rs#L464) | 104 of 104 rounds settled by themselves |
 | Ephemeral accounts | Create `Table` and `Seat` on the rollup only | Opening a round takes one Solana transaction instead of many | [`take_seat`](programs/bank-run/src/lib.rs#L361) | Closed again in [`settle`](programs/bank-run/src/lib.rs#L535) |
-| Commit with a Magic Action | Brings `Books` home and runs the payout with it | Winnings are real tokens in your wallet about three seconds after the doors | [`settle`](programs/bank-run/src/lib.rs#L627), [`payout`](programs/bank-run/src/lib.rs#L205) | [payout, sent by the rollup](https://explorer.solana.com/tx/3kA42N6bGN78dCmCo57nLZbogtXejBexzabyAxjok5LAvmtyjwUY6F7GSFvRfpeP5ZRG1qyzDqMYX465WQf6R4C8?cluster=devnet) |
+| Commit with a Magic Action | Brings `Books` home and runs the payout with it | Winnings are real tokens in your wallet about three and a half seconds after the doors | [`settle`](programs/bank-run/src/lib.rs#L627), [`payout`](programs/bank-run/src/lib.rs#L205) | [payout, sent by the rollup](https://explorer.solana.com/tx/2eAZY4xRaYtXrpxWqQBA3XBv3V4BJVQn1Q2LHht9oDTRJZZapwRvwDPJ2aJcmAD3wpE66x3DpmC4e17FPmdayMq2?cluster=devnet) |
 
 `withdraw` writes only to private accounts and never fails for being late. A public write or a failed transaction would have told the table that somebody had pressed the button.
 
 ## Measured
 
-From [`evidence/rounds.json`](evidence/rounds.json): 104 rounds played by our own scripts on devnet on 21 December 2026, with one to three scripted players and NPCs in the other seats. These are our test runs. Nobody else played them.
+From [`evidence/rounds.json`](evidence/rounds.json): 104 rounds played by our own scripts on devnet on 22 December 2026, with one to three scripted players and NPCs in the other seats. These are our test runs. Nobody else played them.
 
 | | Median | 95th percentile |
 |---|---|---|
-| Withdrawal, from pressing to confirmed | 491 ms | 1,116 ms |
-| Slots from sending a withdrawal to its landing | 27 | 29 |
-| VRF, from request to dealt | 510 ms | 510 ms |
-| Stake confirmed on Solana | 1,081 ms | 3,826 ms |
-| Doors shut to winners paid on Solana | 3,397 ms | 3,848 ms |
-| Length of a round | 38.0 s | 50.6 s |
+| Withdrawal, from pressing to confirmed | 495 ms | 1,100 ms |
+| Slots from sending a withdrawal to its landing | 28 | 30 |
+| Stake confirmed on Solana | 1,106 ms | 3,946 ms |
+| Doors shut to winners paid on Solana | 3,486 ms | 4,131 ms |
+| Length of a round | 36.5 s | 49.6 s |
 
 | | |
 |---|---|
 | Payouts matched stakes to the last unit | 104 of 104 |
 | Replay in the program's own code matched byte for byte | 104 of 104 |
 | Paid by the rollup with no help from us | 104 of 104 |
-| Attempts that failed and were run again | 1 (a staking transaction did not land in 45 seconds) |
+| Attempts that failed and were run again | 1 (a network request failed) |
 
 The scripts ran in a cloud machine behind a proxy, so the times include its distance from the rollup.
 
@@ -89,10 +88,10 @@ From [`evidence/browser.json`](evidence/browser.json): 12 rounds our script play
 
 | | Median | Slowest |
 |---|---|---|
-| Opening the page to the button | 930 ms | 1,528 ms |
-| Pressing **Put in $100** to the round | 5,029 ms | 5,494 ms |
-| Pressing **Put in $100** to the doors opening | 6,816 ms | 7,289 ms |
-| Withdrawal, from pressing to the page saying so (9 withdrawals) | 794 ms | 908 ms |
+| Opening the page to the button | 1,206 ms | 1,798 ms |
+| Pressing **Put in $100** to the round | 5,477 ms | 7,522 ms |
+| Pressing **Put in $100** to the doors opening | 7,283 ms | 9,334 ms |
+| Withdrawal, from pressing to the page saying so (9 withdrawals) | 814 ms | 1,000 ms |
 
 The proxy slows each request from Chrome on that machine, so a browser on an ordinary connection should see shorter times.
 
