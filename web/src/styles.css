@@ -58,7 +58,7 @@ h1.line { font-size: clamp(40px, 12.4vw, 92px); }
 .switch { min-height: 48px; padding: 0 0 0 16px; font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 0.18em; white-space: nowrap; }
 
 /* Further down, the ink carries on and the words are paper. */
-.more { position: relative; padding: 26px var(--pad) max(48px, env(safe-area-inset-bottom)); display: grid; gap: 52px; }
+.more { position: relative; padding: 26px var(--pad) max(48px, env(safe-area-inset-bottom)); display: grid; grid-template-columns: minmax(0, 1fr); gap: 52px; }
 .more section { max-width: 34rem; }
 .more h2 { font-size: clamp(36px, 10.4vw, 60px); margin-bottom: 0.4em; }
 .more p { font-size: 18px; margin-top: 0.7em; }
@@ -239,6 +239,9 @@ input[type="range"]::-moz-range-thumb { width: 16px; height: 34px; background: v
   .shouts button:first-child { padding-left: var(--pad); }
   .shouts p { padding-right: 14px; font-size: 14px; }
   .skip { font-size: 17px; white-space: nowrap; }
+  table { font-size: 14px; }
+  thead th, th small { font-size: 12.5px; }
+  :is(th, td) + :is(th, td) { padding-left: 6px; }
   .end .pair .second { font-size: 17px; padding-inline: 14px; }
   .end .pair .second:first-child { padding-left: var(--pad); }
 }
