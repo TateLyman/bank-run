@@ -10,9 +10,9 @@ Bank Run
 
 What if a bank run was a party game?
 
-Six depositors put $100 each into a bank that is secretly running out of cash. There is one button: Withdraw. The longer you wait, the more you take. When the cash is gone the doors shut, and anyone still inside pays for everyone who got out. Nobody can see who has left. Anyone can shout "It's safe!", and anyone can lie. The NPCs will believe you. When it is over, the game reads the lies back.
+Six depositors put $100 each into a bank that is secretly running out of cash. One button gets you out: Withdraw. The longer you wait, the more you take. When the cash is gone the doors shut, and anyone still inside pays for everyone who got out. Nobody can see who has left. Anyone can shout "It's safe!", and anyone can lie. The NPCs will believe you. When it is over, the game reads the lies back.
 
-The doors open about seven seconds after one click. Play alone against five NPCs, or with friends by link. No wallet, no sign-up. Devnet and play money.
+The doors open about eight seconds after one click. Play alone against five NPCs, or with friends by link. No wallet, no sign-up. Devnet and play money.
 
 How it uses MagicBlock:
 
@@ -43,10 +43,10 @@ https://bank-run-sigma.vercel.app/bank-run.mp4
 ## Integration proof (Explorer)
 
 A payout sent by the rollup, with the whole round in its log:
-https://explorer.solana.com/tx/2eAZY4xRaYtXrpxWqQBA3XBv3V4BJVQn1Q2LHht9oDTRJZZapwRvwDPJ2aJcmAD3wpE66x3DpmC4e17FPmdayMq2?cluster=devnet
+https://explorer.solana.com/tx/4TJvSR9EQs9Dr4KbdkhSfZkvjL3bhTZ9vriaSnmvWDahbmWbtuAKqKhLpYgidGQUPE7sJaiwREXPFRFhE3eiZvDr?cluster=devnet
 
 The stake and delegation that opened the same round:
-https://explorer.solana.com/tx/MaAGRmejC4oZPY6scr4LFJ2G5M69im1yr6LkYYgRFB3KDfcnvS7Ua45uVPgWjRGgxkBvmBU6SQLu9wR4R4wkQ2S?cluster=devnet
+https://explorer.solana.com/tx/2ZsZmKj24Us3ksFBmhuugGuaZUiW3tbjWdWp2bXEVfZyz4MCFV3mPKZ3Hz5ypvFe4Qd3ETYH3mzxJGaCqDR3o7Na?cluster=devnet
 
 ## Program and wallet addresses
 

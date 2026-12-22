@@ -177,13 +177,16 @@ await attack("learn when the withdrawal landed", "stranger", () => spy.call("get
 await attack("count exits by the compute used by my own tick", "stranger", async () => readTx(spy, await spy.send([bank.tick(id, 2)], [stranger])), txShows);
 await attack("live feeds of Books, Seat, logs and the oracle", "stranger",
   async () => {
-    // Other projects share this oracle, so look each event up and keep what touches this table.
+    // Other projects share this oracle, and other tables this program: their last tick is
+    // public. So look each event up, and keep what touches this table or cannot be read.
+    const here = [books, seat, at.table, at.crank, at.vault].map(String);
     const events = heard.filter((h) => h.feed !== "accounts of the program" && !/"value":null/.test(JSON.stringify(h.result)));
     const ours = [];
     for (const e of events) {
       const sig = (e.result as { value?: { signature?: string } }).value?.signature;
-      const text = JSON.stringify(e.result) + (sig ? JSON.stringify(await readTx(spy, sig)) : "");
-      if (!sig || [books, seat, bank.PROGRAM.toBase58()].some((x) => text.includes(x))) ours.push(e);
+      const tx = sig ? await readTx(spy, sig).catch(() => null) : null;
+      const text = JSON.stringify(e.result) + JSON.stringify(tx);
+      if (!sig || here.some((x) => text.includes(x)) || (!tx && text.includes(bank.PROGRAM.toBase58()))) ours.push(e);
     }
     return { events: events.length, touchingThisTable: ours };
   }, (a) => !a.includes('"touchingThisTable":[]'));

@@ -1,0 +1,22 @@
+{
+ "what": "A table with two stakes was locked and sent to the rollup, and nobody ever dealt it. A stranger refunded it.",
+ "program": "H8KgAGRT6q1HK63KjN4QcFLKS7Y8kvsVE3UXtkZMpre7",
+ "at": "2026-12-22T03:33:10.297Z",
+ "table": "210680804144551",
+ "stake": "MWPcA7DrCJmM2jci3bBZXmmD3d4RDSQbFdqyfMwe22AdwZhyg8ngwqWeHbqgnSxPiSsYdYp92gXXoXNKnfnCS5D",
+ "refund": "392js5cCWpeGfuhKCb81yxj8CKoYus3dq1RVBb4Nz2FHPvdL9cGnL53T98K85YobFywTexa77tptoQvY2UYfWT9D",
+ "refundTriedAtOnce": "refused, TooEarly",
+ "dealtAfterTenMinutes": "refused, WrongPhase",
+ "waitedSeconds": 903,
+ "purses": {
+  "whileLocked": [
+   900,
+   900
+  ],
+  "afterRefund": [
+   1000,
+   1000
+  ]
+ },
+ "everyStakeCameBack": true
+}
