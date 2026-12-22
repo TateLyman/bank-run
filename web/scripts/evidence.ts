@@ -87,7 +87,7 @@ async function play(n: number) {
     payoutsMatch: due.reduce((a, b) => a + b, 0n) === POT && got.every((g, i) => g === due[i]),
     replayMatches: await verify(books, raw),
     stakeMs, dealMs, withdrawals, shutToPaidMs: payMs,
-    vrfMs: books.startSlot ? Number(books.startSlot - books.askedSlot - BigInt(COUNTDOWN)) * 10 : null,
+    oracleAnsweredByTickMs: books.startSlot ? Number(books.startSlot - books.askedSlot - BigInt(COUNTDOWN)) * 10 : null,
   };
 }
 
@@ -105,7 +105,7 @@ function save() {
       replayMatchedByteForByte: rounds.filter((r) => r.replayMatches).length,
       paidAutomatically: rounds.filter((r) => r.automaticPayout).length,
       withdrawalConfirmedMs: spread(w.map((x) => x.ms)), withdrawalLandedSlots: spread(w.map((x) => x.slots)),
-      vrfMs: spread(rounds.flatMap((r) => (r.vrfMs === null ? [] : [r.vrfMs]))),
+      oracleAnsweredByTickMs: spread(rounds.flatMap((r) => (r.oracleAnsweredByTickMs === null ? [] : [r.oracleAnsweredByTickMs]))),
       stakeMs: spread(rounds.map((r) => r.stakeMs)), shutToPaidOnSolanaMs: spread(rounds.map((r) => r.shutToPaidMs)),
       roundSeconds: spread(rounds.flatMap((r) => (r.shut === null ? [] : [r.shut]))), attemptsThatFailed: failures.length,
     },

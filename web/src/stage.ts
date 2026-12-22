@@ -151,6 +151,8 @@ export class Stage {
     this.draw();
   }
   /** Move the same people to new places without resetting them. */
+  /** The words changed size: stand everyone where there is room again. */
+  refit() { this.#place(); }
   replan(plan: () => Plan) {
     if (this.#plan) this.#plan.plan = plan;
     this.#place();

@@ -7,7 +7,7 @@ import { LEVEL, Live, Slam, SoundSwitch, burntAt, jolt, paperFor, useScene } fro
 import { queue } from "./scenes.ts";
 import { sound } from "./sound.ts";
 import { calmer, stage } from "./stage.ts";
-import { NUMBER, cap, castFor, nameOf } from "./story.ts";
+import { NUMBER, cap, castFor, many, nameOf } from "./story.ts";
 
 /** What the payout splits by: seconds to the fourth power, scaled to read well. */
 export const shares = (slots: number) => Math.max(0, slots / 100) ** 4 / 100;
@@ -127,7 +127,9 @@ export function Play({ game }: { game: Game }) {
   const burnt = useMemo(() => () => burntAt(Math.max(0, game.now() / 100), facts.current.shown), [game]);
 
   const others = SEATS - 1;
+  // Until the bank counts again, its last count is older than your exit.
   const count = !open ? "Take a look in your drawer"
+    : out !== null && (round?.posted ?? 0) * 500 <= out ? "You have left"
     : !round?.posted ? "The doors are open"
     : out === null && shown === others && seat >= 0 ? "You are the last one"
     : `${NUMBER[shown]} ${shown > 1 ? "have" : "has"} left`;
@@ -142,8 +144,8 @@ export function Play({ game }: { game: Game }) {
           <SoundSwitch />
         </div>
         {open || drawer === null ? <>
-          <h1 className="count" role="status" key={`${round?.posted}${open}`}>{count}.</h1>
-          <p className="share"><Live read={() => Math.floor(shares(facts.current.out ?? game.now())).toLocaleString("en-US")} className="big" /></p>
+          <h1 className="count" key={`${round?.posted}${open}${out}`}><span role="status">{count}.</span></h1>
+          <p className="share"><Live read={() => Math.floor(shares(facts.current.out ?? game.pressed ?? game.now())).toLocaleString("en-US")} say={Math.floor(shares(out ?? second * 100)).toLocaleString("en-US")} className="big" /></p>
           <p className="what">{seat < 0 ? "shares, if you were inside" : out !== null ? `shares, kept at ${(out / 100).toFixed(2)} s` : "shares of the $600, if you leave now"}</p>
         </> : (
           <div className="slip" role="status">
@@ -156,21 +158,21 @@ export function Play({ game }: { game: Game }) {
           {cry ? (
             <p key={cry.key} style={{ "--x": cry.x } as React.CSSProperties} className={cry.run ? "run" : ""}>
               <Slam words={cry.run ? "Run!" : "It’s safe!"} beats={cry.beats} />
-              <small>{cry.seat === seat ? "You" : `${cap(nameOf(cast[cry.seat]))}${cry.seat < players.length ? "" : ", an NPC"}`}</small>
+              <small>{cry.seat === seat ? "You" : `${cap(nameOf(cast[cry.seat]))}${cry.seat < players.length ? "" : many(cast[cry.seat]) ? ", NPCs" : ", an NPC"}`}</small>
             </p>
           ) : <p className="coach">{game.heard && performance.now() - game.heard > 3000 ? "The line has gone dead. Still trying. Your money stays where it is." : coach(game, second, shown, newcomer)}</p>}
         </div>
       </header>
       <div className="ink" data-below>
         {seat < 0 ? <><p className="under loud">You are a stranger here.</p><Peek game={game} big /></> : <>
-          {out !== null && <div className="loud"><p className="under">You are out{game.took.withdraw ? `, in ${game.took.withdraw} ms` : ""}. Nobody inside can tell.</p><Peek game={game} /></div>}
+          {out !== null && <div className="loud"><p className="under">You are out.{game.took.withdraw ? ` It took ${game.took.withdraw}\u00a0ms.` : ""} Nobody inside can tell.</p><Peek game={game} /></div>}
           {open && drawer !== null && <p className="stub">Your drawer<b>{drawer} s</b></p>}
-          <div className="shouts">
+          <div className={left < 1 ? "shouts hoarse" : "shouts"}>
             <button disabled={!open || left < 1} onClick={() => shout(false)}>It’s safe!</button>
             <button disabled={!open || left < 1} onClick={() => shout(true)}>Run!</button>
             <p>{left} left</p>
           </div>
-          {out === null && <button className="go withdraw" disabled={!open || pressed} onPointerDown={press} onClick={press}>{pressed ? (mine?.late ? "Too late" : "Hold on") : "Withdraw"}</button>}
+          {out === null && <button className="go withdraw" disabled={!open || pressed} onPointerDown={press} onClick={press}>{!open ? "Not yet" : pressed ? (mine?.late ? "Too late" : "Hold on") : "Withdraw"}</button>}
         </>}
       </div>
     </main>
@@ -188,7 +190,7 @@ function Peek({ game, big = false }: { game: Game; big?: boolean }) {
     sound.play("knocks", { gain: 0.5 });
     setSaid(!got ? ["Nothing.", "It did not even answer. Try again."]
       : got.rollup ? ["Open!", "It let you in. That should not happen. Please tell us."]
-      : got.solana ? ["null", "That is all the rollup will say. Solana knows the books exist."]
+      : got.solana ? ["null", "That is all MagicBlock’s private rollup will say. Solana knows the books exist."]
       : ["Closed.", "The books have already gone home."]);
   };
   if (said && !asking) return <button className={big ? "answer big-answer" : "answer"} onClick={ask}><b>{said[0]}</b><span role="status">{said[1]}</span></button>;
@@ -198,13 +200,14 @@ function Peek({ game, big = false }: { game: Game; big?: boolean }) {
 /** One line of help at a time, tied to what just happened. */
 function coach(game: Game, s: number, shown: number, newcomer: boolean): string {
   const { mine } = game;
-  if (game.seat < 0) return "Everyone who leaves burns five more seconds of cash.";
+  if (game.seat < 0) return "Six depositors, one secret pile of cash. Last one out takes the most.";
   if (mine && mine.exit !== NEVER) return "You get a bigger cut if the others stay too long. Tell them it’s safe.";
   if (s < 0) return "The bank’s cash is six drawers like this. You may only look in yours.";
-  if (!newcomer && s > 5) return shown ? `That burnt ${shown * 5} s of cash.` : "";
-  if (s < 5) return "Stay and your shares grow. Stay too long and you lose the lot.";
+  const burnt = shown === 1 ? "That burnt 5\u00a0s of cash." : `They burnt ${shown * 5}\u00a0s of cash between them.`;
+  if (!newcomer && s > 5) return shown ? burnt : "";
+  if (s < 5) return "Stay twice as long, get sixteen times the shares. Stay too long, get nothing.";
+  if (s < 10) return "The lines at the top are where the cash may run out. Black is already burnt.";
   if (s > 12 && s < 16 && !game.shouted) return "You can shout too. It goes to everyone, true or not.";
-  if (shown > 0) return `Each one burnt five seconds of cash. That is ${shown * 5} so far.`;
-  if (s < 10) return "The bank counts again every five seconds. It never says who.";
-  return "When the cash is gone the doors shut. You don’t want to be here.";
+  if (shown > 0) return burnt;
+  return s < 20 ? "The bank counts again every five seconds. It never says who." : "When the cash is gone the doors shut. You don’t want to be here.";
 }

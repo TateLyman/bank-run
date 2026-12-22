@@ -1,8 +1,8 @@
 // Everything before the doors open: the street, the queue, the deposit.
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useState } from "react";
 import type { Game } from "./game.ts";
 import { SEATS } from "./chain.ts";
-import { Proof, REPO, money, useScene } from "./parts.tsx";
+import { Plate, Proof, REPO, money, useScene } from "./parts.tsx";
 import type { Who } from "./puppets.ts";
 import { isWide, queue, solo } from "./scenes.ts";
 import { sound } from "./sound.ts";
@@ -28,28 +28,32 @@ export function Hall({ game }: { game: Game }) {
         </header>
         <div className="ink" data-below>
           <button className="go" onClick={() => { sound.wake(); sound.play("coins"); void game.playAlone(); }}>Put in $100</button>
-          <p className="under">Play money on Solana devnet. No wallet, no sign-up.</p>
+          <p className="under">Play money on Solana devnet. MagicBlock keeps the secret. No wallet, no sign‑up.</p>
         </div>
       </div>
-      <div className="ink more">
+      <div className="ink more street">
         <section>
           <h2>How it goes</h2>
           <p>Six of you put $100 in a bank. It has a secret pile of cash, and it burns down every second. Your share grows the longer you stay.</p>
           <p>Every five seconds the bank says how many have left. It never says who. Each one who leaves burns five more seconds of cash.</p>
-          <p>Shout that it’s safe. Shout run. Nobody checks. When the cash is gone the doors shut, and those outside split all $600.</p>
+          <p>Shout that it’s safe. Shout run. Nobody checks. When the cash is gone the doors shut, and those outside split all $600.</p>
         </section>
         <section>
           <h2>Bring friends</h2>
           <p>Up to six of you, by link. NPCs fill the empty places.</p>
           <button className="second" onClick={() => { sound.wake(); void game.host(); }}>Open a table</button>
         </section>
+        <Plate who="gossips" />
         <Winnings game={game} purse={purse} />
         <section>
-          <h2>Who can see what</h2>
-          <p>The cash, and who has left, sit in a private rollup until the doors shut. Not even this page can read them. Then everything lands on Solana, where you can check it.</p>
+          <h2>What runs the bank</h2>
+          <p>MagicBlock’s private rollup. The cash, and who has left, sit in there until the doors shut, and no login can read them. Not even ours.</p>
+          <p>MagicBlock’s oracle fills the drawers. A crank in the rollup keeps the time and shuts the doors, even if everyone closes the page. A press counts to the hundredth of a second.</p>
+          <p>Then the rollup pays the winners on Solana, and the whole round is there for anyone to check.</p>
           <p><a href={REPO}>Read the code</a></p>
           <p><a href="/bank-run.mp4">Watch a real round, 63 seconds with sound</a></p>
         </section>
+        <Plate who="crow" />
         <Credits />
       </div>
     </main>
@@ -83,7 +87,7 @@ function Winnings({ game, purse }: { game: Game; purse: number | null }) {
   return (
     <section>
       <h2>Your winnings</h2>
-      <p>{game.wallet ? `They go to ${game.wallet.slice(0, 4)}…${game.wallet.slice(-4)}` : "They are kept in this browser"}{purse !== null && `, which holds ${money(purse)}`}. They are play-money tokens on devnet, worth nothing.</p>
+      <p>{game.wallet ? `They go to ${game.wallet.slice(0, 4)}…${game.wallet.slice(-4)}` : "They go to a key kept in this browser"}{purse !== null && `, which holds ${money(purse)}`}. They are play-money tokens on devnet, worth nothing.</p>
       <button className="second" onClick={() => (game.wallet ? game.setWallet(null) : setOpen(!open))}>{game.wallet ? "Keep them here" : "Use my wallet"}</button>
       {open && (
         <div className="choose">
@@ -106,6 +110,7 @@ function useQueue(who: Who[], known: boolean) {
   const here = known ? who : [];
   useScene(queue(), "calm", []);
   useEffect(() => {
+    if (!known && seen.size) return; // taking a seat: everyone stays where they are
     for (const w of WHO) {
       const [is, was] = [here.includes(w), seen.has(w)];
       if (is && !was) {
@@ -115,10 +120,13 @@ function useQueue(who: Who[], known: boolean) {
         else stage.arrive(w, from, seen.size * 0.16);
         sound.play("felt", { delay: seen.size * 0.16 + 0.5 });
       }
-      if (!is) stage.of(w).forEach((p) => (p.on = false));
+      if (!is) {
+        seen.delete(w);
+        stage.of(w).forEach((p) => (p.on = false));
+      }
     }
     stage.touch();
-  }, [here.join()]);
+  }, [here.join(), known]);
 }
 
 export const Lobby = ({ game }: { game: Game }) => (game.error ? <Trouble game={game} /> : <Waiting game={game} />);
@@ -141,10 +149,12 @@ function Waiting({ game }: { game: Game }) {
   const empty = SEATS - (vault?.seated ?? 0);
   const [title, line] = !vault ? [busy ?? "Opening a table", "This takes a few seconds."]
     : seat < 0 ? ["You are invited to a bank run", "Six people, $100 each, one bank. Play money. No wallet."]
-    : seat === 0 ? [empty === 5 ? "The bank is open" : `${NUMBER[vault.seated]} in the queue`, "Send the link. NPCs take the empty places."]
+    : seat === 0 ? [empty === 5 ? "The bank is open" : `${NUMBER[vault.seated]} in the queue`, empty ? "NPCs take the empty places." : "Everyone is here."]
     : [`You are ${nameOf(cast[seat])}`, `${NUMBER[vault.seated]} in the queue. The host opens the doors.`];
+  // Longer words push the queue down, so nobody's hat hides them.
+  useLayoutEffect(() => stage.refit(), [title, line, !!vault]);
   return (
-    <main className="hero">
+    <main className="hero queue">
       <header data-above role="status">
         <h1 className="line">{title}</h1>
         <p className="lede">{line}</p>
@@ -153,7 +163,7 @@ function Waiting({ game }: { game: Game }) {
         {vault && seat < 0 && <button className="go" disabled={!!busy} onClick={() => { sound.wake(); sound.play("coins"); void game.join(game.id!); }}>Put in $100</button>}
         {vault && seat >= 0 && <button className="second" onClick={share}>{copied ? "Link copied" : "Send the link"}</button>}
         {vault && seat === 0 && <button className="go" disabled={!!busy} onClick={() => { sound.wake(); void game.start(); }}>{busy ?? "Open the doors"}</button>}
-        {vault && seat === 0 && !busy && <p className="under">{empty ? `You start with ${NUMBER[empty].toLowerCase()} NPC${empty > 1 ? "s" : ""}.` : "Everyone is here."}</p>}
+        {vault && seat === 0 && !busy && <p className="under">{empty ? `You start with ${NUMBER[empty].toLowerCase()} NPC${empty > 1 ? "s" : ""}.` : "Six people, no NPCs."}</p>}
         {!vault && <p className="under">Play money on Solana devnet.</p>}
       </div>
     </main>
@@ -184,17 +194,18 @@ function Gathering({ game }: { game: Game }) {
   }, []);
   const [title, line] = game.watching && game.busy ? [game.busy, "Every finished round stays on the chain."]
     : !game.took.stake && game.phase < 0 ? ["Your $100 is going in", "So is everyone else’s."]
-    : !game.txs.seal && game.phase < 2 ? ["The books are being sealed", "Nobody can see who leaves. Not even this page."]
-    : ["The cash is being counted", "It will not tell you how much. Only your own drawer."];
+    : !game.txs.seal && game.phase < 2 ? ["The books are being sealed", "In MagicBlock’s private rollup. Nobody can see who leaves, not even this page."]
+    : ["The cash is being counted", "By MagicBlock’s oracle. You will only see your own drawer."];
   const npcs = SEATS - Math.max(1, game.players.length);
+  useLayoutEffect(() => stage.refit(), [title, line]);
   return (
-    <main className="hero">
+    <main className="hero queue">
       <header data-above role="status">
         <h1 className="line">{title}</h1>
         <p className="lede">{line}</p>
       </header>
       <div className="ink" data-below>
-        <p className="under">{game.watching || game.id === null ? "Play money on Solana devnet." : `You are ${nameOf(cast[Math.max(0, game.seat)])}. ${npcs === 5 ? "The other five are NPCs." : npcs ? `${NUMBER[npcs]} of the others ${npcs > 1 ? "are NPCs" : "is an NPC"}.` : "Everyone else is human."}`}</p>
+        <p className="under">{game.watching || game.id === null ? "Play money on Solana devnet." : `You are ${nameOf(cast[Math.max(0, game.seat)])}. ${npcs === 5 ? "The other five are NPCs." : npcs ? `${NUMBER[npcs]} of the others ${npcs > 1 ? "are NPCs" : "is an NPC"}.` : "Everyone else is human."}`}</p>
         <Proof game={game} />
       </div>
     </main>

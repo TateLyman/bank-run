@@ -1,11 +1,12 @@
 // Small pieces used on more than one screen.
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { PROGRAM } from "./chain.ts";
 import type { Game } from "./game.ts";
 import { room } from "./scenes.ts";
 import { calmer, stage } from "./stage.ts";
 import type { Plan } from "./scenes.ts";
-import type { Paper } from "./puppets.ts";
+import { FIGURES, isLoaded, load, paint, puppet } from "./puppets.ts";
+import type { Paper, Sheet, Who } from "./puppets.ts";
 import { sound } from "./sound.ts";
 
 export const REPO = "https://github.com/TateLyman/bank-run";
@@ -33,19 +34,20 @@ export function SoundSwitch() {
 }
 
 export function Proof({ game }: { game: Game }) {
-  const { took, txs, record } = game;
+  const { took, txs, record, final } = game;
   const rows: [string, React.ReactNode][] = [];
   const link = (sig: string, text: string) => <a href={explorer("tx", sig)} target="_blank" rel="noreferrer">{text}</a>;
-  if (txs.stake) rows.push(["Stakes locked on Solana", <>{link(txs.stake, "transaction")}{took.stake ? ` in ${(took.stake / 1000).toFixed(1)} s` : ""}</>]);
-  if (took.deal) rows.push(["Books sealed on the private rollup", `in ${(took.deal / 1000).toFixed(1)} s`]);
-  if (took.withdraw) rows.push(["Your withdrawal confirmed", `in ${took.withdraw} ms, there and back`]);
-  if (record) rows.push(["Winnings paid on Solana", link(record.signature, "transaction")]);
+  if (txs.stake) rows.push(["Stakes locked on Solana", <>{link(txs.stake, "transaction")}{took.stake ? ` in ${(took.stake / 1000).toFixed(1)}\u00a0s` : ""}</>]);
+  if (took.deal) rows.push(["Books sealed in MagicBlock’s private rollup", `in ${(took.deal / 1000).toFixed(1)}\u00a0s`]);
+  if (took.withdraw) rows.push(["Your withdrawal confirmed", `in ${took.withdraw}\u00a0ms, there and back`]);
+  if (final && !final.void) rows.push(["Drawers filled by MagicBlock’s VRF oracle", `${[...final.vrf.slice(0, 4)].map((b) => b.toString(16).padStart(2, "0")).join("")}…`], ["Doors shut, on the Hydra crank’s clock", `at\u00a0${(final.round.shut / 100).toFixed(2)}\u00a0s`]);
+  if (record) rows.push(["Winnings sent to Solana by the rollup", link(record.signature, "transaction")]);
   rows.push(["Program on devnet", <a href={explorer("address", PROGRAM.toBase58())} target="_blank" rel="noreferrer">{PROGRAM.toBase58().slice(0, 6)}…</a>]);
   return <dl className="proof">{rows.map(([what, how]) => <div key={what}><dt>{what}</dt><dd>{how}</dd></div>)}</dl>;
 }
 
 /** Text rewritten on every frame without waking React, set as large as it fits. */
-export function Live({ read, className, max = 400, tall = 1 }: { read: () => string; className?: string; max?: number; tall?: number }) {
+export function Live({ read, say, className, max = 400, tall = 1 }: { read: () => string; /** The same thing for a screen reader, in one piece. */ say: string; className?: string; max?: number; tall?: number }) {
   const ref = useRef<HTMLSpanElement>(null);
   const latest = useRef(read);
   latest.current = read;
@@ -72,7 +74,34 @@ export function Live({ read, className, max = 400, tall = 1 }: { read: () => str
     step();
     return () => cancelAnimationFrame(id);
   }, []);
-  return <span ref={ref} className={className} />;
+  return <><span ref={ref} className={className} aria-hidden /><span className="unseen">{say}</span></>;
+}
+
+/** An engraving on a band of paper, further down the page. The figure never moves. */
+export function Plate({ who }: { who: Who }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const canvas = ref.current!;
+    let on = true;
+    const sheets: Sheet[] = who === "hens" ? ["hen2", "hen1"] : [who];
+    const draw = () => {
+      const [w, h] = [canvas.clientWidth, canvas.clientHeight];
+      const scale = Math.min(2, devicePixelRatio);
+      Object.assign(canvas, { width: w * scale, height: h * scale });
+      const wide = w > 700;
+      paint(canvas.getContext("2d")!, w, h, scale, stage.paper, sheets.map((s, i) => {
+        const [fw, fh] = FIGURES[s].size;
+        const tall = ((wide ? Math.min(w * 0.46, h * 1.5) : w * (who === "hens" ? 0.62 : 0.98)) * fh) / fw;
+        return Object.assign(puppet(who, s), { h: tall, x: w * (wide ? 0.7 : 0.52) + (i ? -tall * 0.36 : who === "hens" ? tall * 0.1 : 0), y: h * 0.06 + tall, z: i });
+      }));
+    };
+    void Promise.all(sheets.map(load)).then(() => on && draw());
+    const watch = new ResizeObserver(() => sheets.every(isLoaded) && draw());
+    watch.observe(canvas);
+    const deaf = stage.onPaper(() => sheets.every(isLoaded) && draw());
+    return () => { on = false; watch.disconnect(); deaf(); };
+  }, [who]);
+  return <canvas ref={ref} className="plate" aria-hidden />;
 }
 
 /** The whole page jumps six pixels, once. */

@@ -1,168 +1,321 @@
 {
-  "when": "2026-12-21T21:27:59.477Z",
-  "table": "66754427701741",
-  "stranger": "FHFKHM1wFzHJmJgSgqsKAMn7NiEMHBGysgU1E1j824kX",
+  "when": "2026-12-22T00:39:08.354Z",
+  "table": "195140377369401",
+  "program": "H8KgAGRT6q1HK63KjN4QcFLKS7Y8kvsVE3UXtkZMpre7",
+  "stranger": "wWo1ToqHWWHeb2RKFCuh573h5JoYRbhPUPyFixcLRQT",
+  "summary": {
+    "attempts": 39,
+    "leaked": 0,
+    "byStrangers": 21,
+    "withNoLogin": 1,
+    "byARival": 16,
+    "byThePlayerWhoLeft": 1,
+    "givenTheSignature": 2,
+    "givenTheSignatureLeaked": 1,
+    "controls": 2
+  },
   "attempts": [
     {
       "attack": "getAccountInfo(Books)",
       "as": "stranger",
-      "saw": "{\"context\":{\"slot\":1113034921},\"value\":null}",
+      "kind": "attempt",
+      "saw": "{\"context\":{\"slot\":1114180811},\"value\":null}",
       "leaked": false
     },
     {
       "attack": "getAccountInfo(Books)",
       "as": "no login",
-      "saw": "{\"context\":{\"slot\":1113034944},\"value\":null}",
+      "kind": "attempt",
+      "saw": "{\"context\":{\"slot\":1114180835},\"value\":null}",
       "leaked": false
     },
     {
       "attack": "getAccountInfo(Books)",
-      "as": "the player",
-      "saw": "{\"context\":{\"slot\":1113034968},\"value\":null}",
+      "as": "a rival at the table",
+      "kind": "attempt",
+      "saw": "{\"context\":{\"slot\":1114180858},\"value\":null}",
       "leaked": false
     },
     {
       "attack": "getMultipleAccounts(Books, Seat)",
       "as": "stranger",
-      "saw": "{\"context\":{\"slot\":1113034991},\"value\":[null,null]}",
+      "kind": "attempt",
+      "saw": "{\"context\":{\"slot\":1114180882},\"value\":[null,null]}",
       "leaked": false
     },
     {
       "attack": "getAccountInfo(Seat)",
       "as": "stranger",
-      "saw": "{\"context\":{\"slot\":1113035015},\"value\":null}",
+      "kind": "attempt",
+      "saw": "{\"context\":{\"slot\":1114180906},\"value\":null}",
       "leaked": false
     },
     {
       "attack": "getProgramAccounts",
       "as": "stranger",
-      "saw": "[{\"pubkey\":\"DPFsaHu3kDBMasaQqrfZ2b15cdH91w5rKnwvKecacuG8\",\"account\":{\"lamports\":0,\"data\":[\"ImSKYeyB5nDtSfN5tjwAAPkFARAnAAAAAAAAm5FXQgAAAAAUNR+d8ag0rB4ru/g3rhMq5pHJoCA0vkyQ/uNfgAv2OQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "kind": "attempt",
+      "saw": "[{\"pubkey\":\"AysJmRJisKTGXkMPHrqq8QgvL7Q2iZpQUKg7UKwb6fpc\",\"account\":{\"lamports\":0,\"data\":[\"ImSKYeyB5nA529+oerEAAP8FAhAnAAAAAAAAvg1pQgAAAACMRqalAt04OBmx+BSBzzKy/i8P7Gjj8pxjSztSoc2byPWsKNHNVhdm+awPbgLsat8uWPdF1F3NbSmqmDQrwIY/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGQAAAAAAAAAAAAAAAAAAAD///////////////////////////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD///////////////////////////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD///////////////////////////////8AAAAAAAD///////////////////////////////8A/",
       "leaked": false
     },
     {
       "attack": "history of Books",
       "as": "stranger",
+      "kind": "attempt",
       "saw": "[]",
       "leaked": false
     },
     {
       "attack": "history of Seat",
       "as": "stranger",
+      "kind": "attempt",
       "saw": "[]",
       "leaked": false
     },
     {
       "attack": "read the deal transaction",
       "as": "stranger",
-      "saw": "{\"slot\":1113034812,\"transaction\":{\"signatures\":[\"5hLbgzrZeTQY7BibEJANi93hendeEdPysP9NhF7ZKLsSvbrdzmqDNmkm4Xc8UmKz2dBBqm5RAxm4KuBG9HvXA9Lt\"],\"message\":{\"header\":{\"numRequiredSignatures\":0,\"numReadonlySignedAccounts\":0,\"numReadonlyUnsignedAccounts\":0},\"accountKeys\":[],\"recentBlockhash\":\"3fyZ3hXA2XeeVCVWNyUo1UzkwQoQE8ckZQyrYggWNBfF\",\"instructions\":[]}},\"meta\":{\"err\":null,\"status\":{\"Ok\":null},\"fee\":0,",
+      "kind": "attempt",
+      "saw": "{\"slot\":1114180703,\"transaction\":{\"signatures\":[\"4MhWxhWxTh58Giq7qKm16UDdM1stpHWqJMy2enzaqWYADVuurQzch5dmRx3ncEs4eVM3vAQveh44iAsvh8o7c8pC\"],\"message\":{\"header\":{\"numRequiredSignatures\":0,\"numReadonlySignedAccounts\":0,\"numReadonlyUnsignedAccounts\":0},\"accountKeys\":[],\"recentBlockhash\":\"3h6Qmya1aBqmA7yMqBPyZgzVrb6Nw22FFkt8KyXQ54T3\",\"instructions\":[]}},\"meta\":{\"err\":null,\"status\":{\"Ok\":null},\"fee\":0,\"preBalances\":[],\"postBalances\":[],\"innerInstructions\":[],\"logMessages\":[],\"preTokenBalances\":[],\"postTokenBalances\":[],\"rewards\":[],\"loadedAddresses\":{\"writable\":[],\"readonly\":[]},\"returnData\":null,\"computeUnitsConsumed\":0,\"costUnits\":0},\"blockTime\":1797899885}",
       "leaked": false
     },
     {
       "attack": "find the oracle's answer through the history of the oracle program",
       "as": "stranger",
+      "kind": "attempt",
       "saw": "[]",
       "leaked": false
     },
     {
       "attack": "find the oracle's answer through the history of the oracle queue",
       "as": "stranger",
+      "kind": "attempt",
       "saw": "[]",
       "leaked": false
     },
     {
       "attack": "find the oracle's answer through the history of the player",
       "as": "stranger",
-      "saw": "[\"{\\\"slot\\\":1113034633,\\\"transaction\\\":{\\\"signatures\\\":[\\\"Z4WYCxVWYbhKf4itMyvYRi3VqPV4zfKXr7YfZvXpP1Q3JcCvLpZVD6uPKW7JonoG94EirXsbg3S6uLnCtGwZ2NX\\\"],\\\"message\\\":{\\\"header\\\":{\\\"numRequiredSignatures\\\":1,\\\"numReadonlySignedAccounts\\\":0,\\\"numReadonlyUnsignedAccounts\\\":1},\\\"accountKeys\\\":[\\\"MTEWGuqxUpYZGFJQcp8tLN7x5v9BSeoFHYWQQ3n3xzo\\\",\\\"2Mt8vhJbuWsQTP7Zohv7R2441rjh9wnGMP8LhDdkcZA8\\\",\\\"MagicRootDRJ5at",
+      "kind": "attempt",
+      "saw": "[\"{\\\"slot\\\":1114180363,\\\"transaction\\\":{\\\"signatures\\\":[\\\"36E1ut7WX1YByrmNuWYbQ6HqD7zhAnHsUBKm7wHSaBMbxugayBPA7vyT1fsudty6vNofaPh1W2MLxRbrgJUdnsmf\\\"],\\\"message\\\":{\\\"header\\\":{\\\"numRequiredSignatures\\\":1,\\\"numReadonlySignedAccounts\\\":0,\\\"numReadonlyUnsignedAccounts\\\":1},\\\"accountKeys\\\":[\\\"MTEWGuqxUpYZGFJQcp8tLN7x5v9BSeoFHYWQQ3n3xzo\\\",\\\"ASaZaj6o8Qupg3jyMY3GqnCRKvuBZiFtbJ6NvpZEhv9u\\\",\\\"MagicRootDRJ5atQjSJUxFjXzjeZXMADHUDznbk22gy\\\"],\\\"recentBlockhash\\\":\\\"3KujVd9T1gtvccbAU9QpLjwFVMmtjewYvGVqmxwh61yz\\\",\\\"instructions\\\":[{\\\"programIdIndex\\\":2,\\\"accounts\\\":[1],\\\"data\\\":\\\"1111111111111111\\\",\\\"stackHeight\\\":1},{\\\"programIdIndex\\\":2,\\\"accounts\\\":[1],\\\"data\\\":\\\"111126yAQwRYoiy8fEnZEAs\\\",\\\"stackHeight\\\":",
       "leaked": false
     },
     {
       "attack": "find the oracle's answer through the history of the crank",
       "as": "stranger",
-      "saw": "[\"{\\\"slot\\\":1113034812,\\\"transaction\\\":{\\\"signatures\\\":[\\\"4WJSkASvFxKquuoZSpeFHh6mb8U5bpr7CHxqgnVGT4ZrPKk9tTr9XN62ojXbCdp7XCvRUCpn5S6gmvrQgcWfGutJ\\\"],\\\"message\\\":{\\\"header\\\":{\\\"numRequiredSignatures\\\":1,\\\"numReadonlySignedAccounts\\\":0,\\\"numReadonlyUnsignedAccounts\\\":1},\\\"accountKeys\\\":[\\\"MTEWGuqxUpYZGFJQcp8tLN7x5v9BSeoFHYWQQ3n3xzo\\\",\\\"CXxzFzRWqgFZEvLktkEJjASB3ArzfqunqJnmW3YPPVNv\\\",\\\"MagicRootDRJ5a",
+      "kind": "attempt",
+      "saw": "[\"{\\\"slot\\\":1114180703,\\\"transaction\\\":{\\\"signatures\\\":[\\\"2R5Z7TXJwCLy6boBQkKHuJazohG1VZNL3pZh1dwzWrtMwMm4BMTCRKxaJcqBKpwsTUrYAXhQMcpLarEp2a1tPkRr\\\"],\\\"message\\\":{\\\"header\\\":{\\\"numRequiredSignatures\\\":1,\\\"numReadonlySignedAccounts\\\":0,\\\"numReadonlyUnsignedAccounts\\\":1},\\\"accountKeys\\\":[\\\"MTEWGuqxUpYZGFJQcp8tLN7x5v9BSeoFHYWQQ3n3xzo\\\",\\\"HoRrHcSRTUhWp2QxEXKmjJ5uQXX3Krp7rKnBmybvHWGE\\\",\\\"MagicRootDRJ5atQjSJUxFjXzjeZXMADHUDznbk22gy\\\"],\\\"recentBlockhash\\\":\\\"HccKjnW6NzWLbrsxkPFHpRrmg4rkJfGBDYs172hdwhVk\\\",\\\"instructions\\\":[{\\\"programIdIndex\\\":2,\\\"accounts\\\":[1],\\\"data\\\":\\\"1111111111111111\\\",\\\"stackHeight\\\":1},{\\\"programIdIndex\\\":2,\\\"accounts\\\":[1],\\\"data\\\":\\\"111126yAQwRYr4nYrYFTjv7\\\",\\\"stackHeight\\\":",
       "leaked": false
     },
     {
       "attack": "simulate a hostile program on Books",
       "as": "stranger",
+      "kind": "attempt",
       "saw": "refused: simulateTransaction: \"Access denied\"",
       "leaked": false
     },
     {
       "attack": "simulate tick, asking for Books back",
       "as": "stranger",
-      "saw": "{\"context\":{\"slot\":1113035439},\"value\":{\"accounts\":null,\"err\":null,\"fee\":null,\"innerInstructions\":null,\"loadedAccountsDataSize\":null,\"loadedAddresses\":null,\"logs\":[],\"postBalances\":null,\"postTokenBalances\":null,\"preBalances\":null,\"preTokenBalances\":null,\"replacementBlockhash\":null,\"returnData\":null,\"unitsConsumed\":0}}",
+      "kind": "attempt",
+      "saw": "{\"context\":{\"slot\":1114181314},\"value\":{\"accounts\":null,\"err\":null,\"fee\":null,\"innerInstructions\":null,\"loadedAccountsDataSize\":null,\"loadedAddresses\":null,\"logs\":[],\"postBalances\":null,\"postTokenBalances\":null,\"preBalances\":null,\"preTokenBalances\":null,\"replacementBlockhash\":null,\"returnData\":null,\"unitsConsumed\":0}}",
       "leaked": false
     },
     {
       "attack": "run a hostile program on Books and read its log",
       "as": "stranger",
+      "kind": "attempt",
       "saw": "refused: sendTransaction: \"Access denied\"",
       "leaked": false
     },
     {
-      "attack": "same hostile program on the public Table (control: should work)",
+      "attack": "the same hostile program on the public Table",
       "as": "stranger",
-      "saw": "{\"context\":{\"slot\":1113035533},\"value\":{\"accounts\":[],\"err\":null,\"fee\":null,\"innerInstructions\":null,\"loadedAccountsDataSize\":null,\"loadedAddresses\":null,\"logs\":[\"Program 6gVkSMraL2BaTXVEmvHZVqtThGFWVvmffmxs4o56brNf invoke [1]\",\"Program data: ImSKYeyB5nDtSfN5tjwAAPkFARAnAAAAAAAAm5FXQgAAAAAUNR+d8ag0rB4ru/g3rhMq5pHJoCA0vkyQ/uNfgAv2OQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "kind": "control",
+      "saw": "{\"context\":{\"slot\":1114181407},\"value\":{\"accounts\":[],\"err\":null,\"fee\":null,\"innerInstructions\":null,\"loadedAccountsDataSize\":null,\"loadedAddresses\":null,\"logs\":[\"Program 6gVkSMraL2BaTXVEmvHZVqtThGFWVvmffmxs4o56brNf invoke [1]\",\"Program data: ImSKYeyB5nA529+oerEAAP8FAhAnAAAAAAAAvg1pQgAAAACMRqalAt04OBmx+BSBzzKy/i8P7Gjj8pxjSztSoc2byPWsKNHNVhdm+awPbgLsat8uWPdF1F3NbSmqmDQrwIY/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGQAAAAAAAAAAAAAAAAAAAD///////////////////////////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD//////////////////",
+      "leaked": false
+    },
+    {
+      "attack": "getMultipleAccounts(Books, the other Seat)",
+      "as": "a rival at the table",
+      "kind": "attempt",
+      "saw": "{\"context\":{\"slot\":1114181429},\"value\":[null,null]}",
+      "leaked": false
+    },
+    {
+      "attack": "getProgramAccounts",
+      "as": "a rival at the table",
+      "kind": "attempt",
+      "saw": "[{\"pubkey\":\"AysJmRJisKTGXkMPHrqq8QgvL7Q2iZpQUKg7UKwb6fpc\",\"account\":{\"lamports\":0,\"data\":[\"ImSKYeyB5nA529+oerEAAP8FAhAnAAAAAAAAvg1pQgAAAACMRqalAt04OBmx+BSBzzKy/i8P7Gjj8pxjSztSoc2byPWsKNHNVhdm+awPbgLsat8uWPdF1F3NbSmqmDQrwIY/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGQAAAAAAAAAAAAAAAAAAAD///////////////////////////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD///////////////////////////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD///////////////////////////////8AAAAAAAD///////////////////////////////8A/",
+      "leaked": false
+    },
+    {
+      "attack": "read the deal transaction",
+      "as": "a rival at the table",
+      "kind": "attempt",
+      "saw": "{\"slot\":1114180703,\"transaction\":{\"signatures\":[\"4MhWxhWxTh58Giq7qKm16UDdM1stpHWqJMy2enzaqWYADVuurQzch5dmRx3ncEs4eVM3vAQveh44iAsvh8o7c8pC\"],\"message\":{\"header\":{\"numRequiredSignatures\":0,\"numReadonlySignedAccounts\":0,\"numReadonlyUnsignedAccounts\":0},\"accountKeys\":[],\"recentBlockhash\":\"3h6Qmya1aBqmA7yMqBPyZgzVrb6Nw22FFkt8KyXQ54T3\",\"instructions\":[]}},\"meta\":{\"err\":null,\"status\":{\"Ok\":null},\"fee\":0,\"preBalances\":[],\"postBalances\":[],\"innerInstructions\":[],\"logMessages\":[],\"preTokenBalances\":[],\"postTokenBalances\":[],\"rewards\":[],\"loadedAddresses\":{\"writable\":[],\"readonly\":[]},\"returnData\":null,\"computeUnitsConsumed\":0,\"costUnits\":0},\"blockTime\":1797899885}",
+      "leaked": false
+    },
+    {
+      "attack": "simulate a hostile program on Books",
+      "as": "a rival at the table",
+      "kind": "attempt",
+      "saw": "refused: simulateTransaction: \"Access denied\"",
+      "leaked": false
+    },
+    {
+      "attack": "simulate tick, asking for Books back",
+      "as": "a rival at the table",
+      "kind": "attempt",
+      "saw": "{\"context\":{\"slot\":1114181574},\"value\":{\"accounts\":null,\"err\":null,\"fee\":null,\"innerInstructions\":null,\"loadedAccountsDataSize\":null,\"loadedAddresses\":null,\"logs\":[],\"postBalances\":null,\"postTokenBalances\":null,\"preBalances\":null,\"preTokenBalances\":null,\"replacementBlockhash\":null,\"returnData\":null,\"unitsConsumed\":0}}",
+      "leaked": false
+    },
+    {
+      "attack": "simulate withdraw, asking for Books back",
+      "as": "a rival at the table",
+      "kind": "attempt",
+      "saw": "{\"context\":{\"slot\":1114181620},\"value\":{\"accounts\":null,\"err\":null,\"fee\":null,\"innerInstructions\":null,\"loadedAccountsDataSize\":null,\"loadedAddresses\":null,\"logs\":[],\"postBalances\":null,\"postTokenBalances\":null,\"preBalances\":null,\"preTokenBalances\":null,\"replacementBlockhash\":null,\"returnData\":null,\"unitsConsumed\":0}}",
+      "leaked": false
+    },
+    {
+      "attack": "simulate shout, asking for Books back",
+      "as": "a rival at the table",
+      "kind": "attempt",
+      "saw": "{\"context\":{\"slot\":1114181667},\"value\":{\"accounts\":null,\"err\":null,\"fee\":null,\"innerInstructions\":null,\"loadedAccountsDataSize\":null,\"loadedAddresses\":null,\"logs\":[],\"postBalances\":null,\"postTokenBalances\":null,\"preBalances\":null,\"preTokenBalances\":null,\"replacementBlockhash\":null,\"returnData\":null,\"unitsConsumed\":0}}",
       "leaked": false
     },
     {
       "attack": "withdrawal in the program's history",
       "as": "stranger",
-      "saw": "[\"3DBK1YkrJu4WHqirpdSENyypDYHgvuEVut7T5wvpf3k5GKJHrjF1UJsswKczeH2r5tq3eYaGajxUZa8ndw6jjmv4\",\"zA6XXcqRv2Msp5yZPqG4E53gaAvmxaoFYcTigA3SRR3F3FomVCUD1T41bMdPJDx85jDxiAYoQjQcv2Zw5p42csD\",\"2L35zFDTufoxN2xXStENuC9ragAxVWoqnWTJKBVwvXNwqEqM27gLh3JHi9dCt7ZaiectY7JBXgAtD6fATBkmdKDE\",\"24mCnPKdumVqsKJUYPyEFgJKuWovoLw2eoNhrmzF5qa76uQu2UwVS1AA8hafqu1aBRfrRfvZhheh49Fk75vBgHNk\",\"4odTPNFRG2dY8y4CZW9EoYdjrBxYXuv4axk",
+      "kind": "attempt",
+      "saw": "[\"4w2Ry6fG29yteSfyuobPjr8gkqzthQZozp86ixUW3GRziNAShc7ca4NX3EzYmeoC77y87jxTAvjqvrgq7YYxrMqe\",\"5RwZwk6kLho8kMQZGb3A3gtAcYGhQquZj6yrsNR9voJFLyMix1C1Sjqbyhbmc3zibqAxAuygwGMZrTSDUpiobfH8\",\"GLZGJbfUPmLMXbBkxcxUYkUBcNrUrCWFiN3xDfT22zwhNZsUo5esQtYAdGsQwLWL69moHyToivcxSeLBC1EzQBF\",\"2rcwjNNGB4cdQCwAHXEVuN16rHey5MQTEmg2VPSDcpKzwWn4UvJ8N5wCj6uPXXjqoxbVKeZLErmsmsEiYBzUjMLG\",\"5KEv2uTWWoKVFg88351crCEL1QvZgnqRHtqAM58PjUjiWqYNoutDYb91rDZbQDUudDv7idf9mn2YTf1T8rmq79Mm\",\"5UnfmDYxoipADgomBRCxjGWP2Ra4yeehs8oTL46r5BgtYyp1DsXsTRYAtzGdqPK4S6kWmaDV8SYrmteFwY5yphBA\",\"3uVwn7ZubxPhex2hJ74oHaQUCqqRGYB6fvGpDGjKhHaYi25sTjsEMJ8MRpM73u5eWGDNnb7PUZNDjTP43mj7KE4P\",\"5YiQscPr8p1r5WDfGVDwE9cidLnaJ9ymt8Zk5snrTmvnbwDkenhBGQzMxmVpXe",
       "leaked": false
     },
     {
       "attack": "withdrawal in the Table's history",
       "as": "stranger",
-      "saw": "[\"59GWaVMNMFgYKL6Ckj3vjfRsRkomZfQuUX99KFLZkfpYMRFNnkwG8TZGNzEdNqB31CtR5K6Pe7yxp4DmY4ancYaD\"]",
+      "kind": "attempt",
+      "saw": "[\"3Uxp8Lu76Bg8KT29mD5A7jbJc5yDfBbX8AuVhQZgQFPRKJZLLJ8w7o9fci2LwAyDAKeQ1xMTfpjx8vxi4qkTGp1E\"]",
       "leaked": false
     },
     {
       "attack": "withdrawal in the player's history",
       "as": "stranger",
-      "saw": "[\"Z4WYCxVWYbhKf4itMyvYRi3VqPV4zfKXr7YfZvXpP1Q3JcCvLpZVD6uPKW7JonoG94EirXsbg3S6uLnCtGwZ2NX\"]",
+      "kind": "attempt",
+      "saw": "[\"36E1ut7WX1YByrmNuWYbQ6HqD7zhAnHsUBKm7wHSaBMbxugayBPA7vyT1fsudty6vNofaPh1W2MLxRbrgJUdnsmf\"]",
       "leaked": false
     },
     {
-      "attack": "read the withdrawal transaction",
-      "as": "stranger",
-      "saw": "{\"slot\":1113035718,\"transaction\":{\"signatures\":[\"2d3GtFoiaGMtdZUwCerZj9Ukx852k6F9prvcMrfm68X8ZQFJYF8vWxZBKYwbf3Qexrj5xquQU3gf1u9uUj19njjM\"],\"message\":{\"header\":{\"numRequiredSignatures\":0,\"numReadonlySignedAccounts\":0,\"numReadonlyUnsignedAccounts\":0},\"accountKeys\":[],\"recentBlockhash\":\"7iBYMPsy6BAVSU3eveo6L3kbtNDpS7QhTmMvGuwA2wgi\",\"instructions\":[]}},\"meta\":{\"err\":null,\"status\":{\"Ok\":null},\"fee\":0,",
+      "attack": "withdrawal in the history of Books",
+      "as": "a rival at the table",
+      "kind": "attempt",
+      "saw": "[]",
+      "leaked": false
+    },
+    {
+      "attack": "withdrawal in the history of the other Seat",
+      "as": "a rival at the table",
+      "kind": "attempt",
+      "saw": "[]",
+      "leaked": false
+    },
+    {
+      "attack": "withdrawal in the history of the other player",
+      "as": "a rival at the table",
+      "kind": "attempt",
+      "saw": "[\"36E1ut7WX1YByrmNuWYbQ6HqD7zhAnHsUBKm7wHSaBMbxugayBPA7vyT1fsudty6vNofaPh1W2MLxRbrgJUdnsmf\"]",
+      "leaked": false
+    },
+    {
+      "attack": "withdrawal in the history of the Table",
+      "as": "a rival at the table",
+      "kind": "attempt",
+      "saw": "[\"3Uxp8Lu76Bg8KT29mD5A7jbJc5yDfBbX8AuVhQZgQFPRKJZLLJ8w7o9fci2LwAyDAKeQ1xMTfpjx8vxi4qkTGp1E\"]",
+      "leaked": false
+    },
+    {
+      "attack": "withdrawal in the history of the program",
+      "as": "a rival at the table",
+      "kind": "attempt",
+      "saw": "[\"4w2Ry6fG29yteSfyuobPjr8gkqzthQZozp86ixUW3GRziNAShc7ca4NX3EzYmeoC77y87jxTAvjqvrgq7YYxrMqe\",\"5RwZwk6kLho8kMQZGb3A3gtAcYGhQquZj6yrsNR9voJFLyMix1C1Sjqbyhbmc3zibqAxAuygwGMZrTSDUpiobfH8\",\"GLZGJbfUPmLMXbBkxcxUYkUBcNrUrCWFiN3xDfT22zwhNZsUo5esQtYAdGsQwLWL69moHyToivcxSeLBC1EzQBF\",\"2rcwjNNGB4cdQCwAHXEVuN16rHey5MQTEmg2VPSDcpKzwWn4UvJ8N5wCj6uPXXjqoxbVKeZLErmsmsEiYBzUjMLG\",\"5KEv2uTWWoKVFg88351crCEL1QvZgnqRHtqAM58PjUjiWqYNoutDYb91rDZbQDUudDv7idf9mn2YTf1T8rmq79Mm\",\"5UnfmDYxoipADgomBRCxjGWP2Ra4yeehs8oTL46r5BgtYyp1DsXsTRYAtzGdqPK4S6kWmaDV8SYrmteFwY5yphBA\",\"3uVwn7ZubxPhex2hJ74oHaQUCqqRGYB6fvGpDGjKhHaYi25sTjsEMJ8MRpM73u5eWGDNnb7PUZNDjTP43mj7KE4P\",\"5YiQscPr8p1r5WDfGVDwE9cidLnaJ9ymt8Zk5snrTmvnbwDkenhBGQzMxmVpXe",
+      "leaked": false
+    },
+    {
+      "attack": "withdrawal in the history of the crank",
+      "as": "a rival at the table",
+      "kind": "attempt",
+      "saw": "[\"2R5Z7TXJwCLy6boBQkKHuJazohG1VZNL3pZh1dwzWrtMwMm4BMTCRKxaJcqBKpwsTUrYAXhQMcpLarEp2a1tPkRr\"]",
       "leaked": false
     },
     {
       "attack": "count exits by the compute used by my own tick",
+      "as": "a rival at the table",
+      "kind": "attempt",
+      "saw": "{\"slot\":1114182158,\"transaction\":{\"signatures\":[\"5EdUWxcPm6pnfWoC234TvJTtHA5ac7eskQydm3dsDwdbBY7BJfKreiXTyZ2nmrAjj929E85Rh8nKHcZ8kGWfT9v\"],\"message\":{\"header\":{\"numRequiredSignatures\":0,\"numReadonlySignedAccounts\":0,\"numReadonlyUnsignedAccounts\":0},\"accountKeys\":[],\"recentBlockhash\":\"8Ne5DgoiGJ3DN57ia1MeTauBCPq5wVGTN1P5CMq4aMU7\",\"instructions\":[]}},\"meta\":{\"err\":null,\"status\":{\"Ok\":null},\"fee\":0,\"preBalances\":[],\"postBalances\":[],\"innerInstructions\":[],\"logMessages\":[],\"preTokenBalances\":[],\"postTokenBalances\":[],\"rewards\":[],\"loadedAddresses\":{\"writable\":[],\"readonly\":[]},\"returnData\":null,\"computeUnitsConsumed\":0,\"costUnits\":0},\"blockTime\":1797899899}",
+      "leaked": false
+    },
+    {
+      "attack": "live feeds of Books, the other Seat and every log",
+      "as": "a rival at the table",
+      "kind": "attempt",
+      "saw": "[]",
+      "leaked": false
+    },
+    {
+      "attack": "read back the withdrawal they signed",
+      "as": "the player who left",
+      "kind": "attempt",
+      "saw": "{\"slot\":1114181826,\"transaction\":{\"signatures\":[\"57RPr8cWdXYhixVQxT6mUW8Q4NSTWFVBN1krv4WVGencghe6dfve9YLtqA3XMeEXxwXawrfe9BBQiVgnxxRoWNib\"],\"message\":{\"header\":{\"numRequiredSignatures\":0,\"numReadonlySignedAccounts\":0,\"numReadonlyUnsignedAccounts\":0},\"accountKeys\":[],\"recentBlockhash\":\"83jJgyS6ZLtRTh6Yj9vyGDFVVchZkJ1SVowE89WLfgQV\",\"instructions\":[]}},\"meta\":{\"err\":null,\"status\":{\"Ok\":null},\"fee\":0,\"preBalances\":[],\"postBalances\":[],\"innerInstructions\":[],\"logMessages\":[],\"preTokenBalances\":[],\"postTokenBalances\":[],\"rewards\":[],\"loadedAddresses\":{\"writable\":[],\"readonly\":[]},\"returnData\":null,\"computeUnitsConsumed\":0,\"costUnits\":0},\"blockTime\":1797899896}",
+      "leaked": false
+    },
+    {
+      "attack": "read the withdrawal's contents",
       "as": "stranger",
-      "saw": "{\"slot\":1113035919,\"transaction\":{\"signatures\":[\"2KCf7ZJHEYZchaPaNsgbuaq5VUthqFnDqgW6P1g35jWyYRx99Ym7e8FJREB7xDJa2gyd1KjzVRQsFhNcCzzxeRTr\"],\"message\":{\"header\":{\"numRequiredSignatures\":0,\"numReadonlySignedAccounts\":0,\"numReadonlyUnsignedAccounts\":0},\"accountKeys\":[],\"recentBlockhash\":\"3dTCyjJMWcGSXgMJEG9XEVWNnj4qhKysypXiJMoVw8iR\",\"instructions\":[]}},\"meta\":{\"err\":null,\"status\":{\"Ok\":null},\"fee\":0,",
+      "kind": "attempt",
+      "given": "the withdrawal's signature, which only the player's browser has",
+      "saw": "{\"slot\":1114181826,\"transaction\":{\"signatures\":[\"57RPr8cWdXYhixVQxT6mUW8Q4NSTWFVBN1krv4WVGencghe6dfve9YLtqA3XMeEXxwXawrfe9BBQiVgnxxRoWNib\"],\"message\":{\"header\":{\"numRequiredSignatures\":0,\"numReadonlySignedAccounts\":0,\"numReadonlyUnsignedAccounts\":0},\"accountKeys\":[],\"recentBlockhash\":\"83jJgyS6ZLtRTh6Yj9vyGDFVVchZkJ1SVowE89WLfgQV\",\"instructions\":[]}},\"meta\":{\"err\":null,\"status\":{\"Ok\":null},\"fee\":0,\"preBalances\":[],\"postBalances\":[],\"innerInstructions\":[],\"logMessages\":[],\"preTokenBalances\":[],\"postTokenBalances\":[],\"rewards\":[],\"loadedAddresses\":{\"writable\":[],\"readonly\":[]},\"returnData\":null,\"computeUnitsConsumed\":0,\"costUnits\":0},\"blockTime\":1797899896}",
+      "leaked": false
+    },
+    {
+      "attack": "learn when the withdrawal landed",
+      "as": "stranger",
+      "kind": "attempt",
+      "given": "the withdrawal's signature, which only the player's browser has",
+      "saw": "{\"context\":{\"slot\":1114182320},\"value\":[{\"slot\":1114181826,\"confirmations\":null,\"status\":{\"Ok\":null},\"err\":null,\"confirmationStatus\":\"finalized\"}]}",
+      "leaked": true
+    },
+    {
+      "attack": "count exits by the compute used by my own tick",
+      "as": "stranger",
+      "kind": "attempt",
+      "saw": "{\"slot\":1114182367,\"transaction\":{\"signatures\":[\"5YASspmPaQBA7gd6jjLTMRFVS7LWtXnvP2UXJ6ZJEL2Y73kPiaDKmR1bvY6tdkJoUQGyV2qdng6Nu1Dpqhya2g6o\"],\"message\":{\"header\":{\"numRequiredSignatures\":0,\"numReadonlySignedAccounts\":0,\"numReadonlyUnsignedAccounts\":0},\"accountKeys\":[],\"recentBlockhash\":\"eyex9f4qjCzKD9xnbAbmDeqXbLhKQ5TuLxzSHTfwLrR\",\"instructions\":[]}},\"meta\":{\"err\":null,\"status\":{\"Ok\":null},\"fee\":0,\"preBalances\":[],\"postBalances\":[],\"innerInstructions\":[],\"logMessages\":[],\"preTokenBalances\":[],\"postTokenBalances\":[],\"rewards\":[],\"loadedAddresses\":{\"writable\":[],\"readonly\":[]},\"returnData\":null,\"computeUnitsConsumed\":0,\"costUnits\":0},\"blockTime\":1797899901}",
       "leaked": false
     },
     {
       "attack": "live feeds of Books, Seat, logs and the oracle",
       "as": "stranger",
+      "kind": "attempt",
       "saw": "{\"events\":0,\"touchingThisTable\":[]}",
       "leaked": false
     },
     {
       "attack": "live feed of the program: Seat, or Books once sealed",
       "as": "stranger",
+      "kind": "attempt",
       "saw": "[{\"who\":\"Books\",\"phase\":1}]",
-      "leaked": false
-    },
-    {
-      "attack": "status of the withdrawal, if its signature were known",
-      "as": "stranger",
-      "saw": "{\"context\":{\"slot\":1113035988},\"value\":[{\"slot\":1113035718,\"confirmations\":null,\"status\":{\"Ok\":null},\"err\":null,\"confirmationStatus\":\"finalized\"}]}",
       "leaked": false
     },
     {
       "attack": "find the block and read it whole",
       "as": "stranger",
+      "kind": "attempt",
       "saw": "refused: getBlock: \"Access denied\"",
       "leaked": false
     },
     {
-      "attack": "control: the player can read their own seat",
-      "as": "the player",
-      "saw": "{\"drawer\":\"(hidden here)\",\"exit\":555}",
+      "attack": "the player who left can read their own seat",
+      "as": "the player who left",
+      "kind": "control",
+      "saw": "{\"drawer\":\"(hidden here)\",\"exit\":772}",
       "leaked": false
     }
   ]

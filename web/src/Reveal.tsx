@@ -2,18 +2,18 @@
 // were shouting at the time.
 import { useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { drawCard } from "./card.ts";
-import { NEVER, SEATS } from "./chain.ts";
+import { NEVER } from "./chain.ts";
 import type { Round } from "./chain.ts";
 import type { Game } from "./game.ts";
 import { POT, STAKE, store } from "./game.ts";
-import { Live, Proof, Slam, SoundSwitch, burntAt, explorer, jolt, money, paperFor } from "./parts.tsx";
+import { Live, Plate, Proof, Slam, SoundSwitch, burntAt, explorer, jolt, money, paperFor } from "./parts.tsx";
 import type { Paper, Who } from "./puppets.ts";
 import { hindsight, payouts } from "./replay.ts";
 import { room, solo, trapped } from "./scenes.ts";
 import type { Plan } from "./scenes.ts";
 import { sound } from "./sound.ts";
 import { calmer, stage } from "./stage.ts";
-import { NUMBER, cap, castFor, nameOf, posters, secs, verdict } from "./story.ts";
+import { cap, castFor, many, nameOf, posters, secs, verdict } from "./story.ts";
 import type { Poster } from "./story.ts";
 
 type Step = { kind: "doors" | "shut" | "verdict" | "cash" | "end"; hold: number } | { kind: "poster"; hold: number; poster: Poster; i: number };
@@ -33,7 +33,7 @@ export function Reveal({ game }: { game: Game }) {
   const v = useMemo(() => verdict(round, isVoid, me, late), [round, isVoid, me]);
   const steps = useMemo<Step[]>(() => [
     { kind: "doors", hold: 590 }, { kind: "shut", hold: 1700 }, { kind: "verdict", hold: 2700 },
-    ...(isVoid || !round.exits ? [] : [{ kind: "cash" as const, hold: 3400 }, ...posters(round, cast, me).map((poster, i) => ({ kind: "poster" as const, hold: poster.hold, poster, i }))]),
+    ...(isVoid || !round.exits ? [] : [{ kind: "cash" as const, hold: 3900 }, ...posters(round, cast, me).map((poster, i) => ({ kind: "poster" as const, hold: poster.hold, poster, i }))]),
     { kind: "end", hold: Infinity },
   ], [round, cast, me, isVoid]);
   const [at, setAt] = useState(0);
@@ -70,7 +70,9 @@ export function Reveal({ game }: { game: Game }) {
         sound.play("stamp");
         break;
       case "cash":
-        sound.play("paper-slap");
+        stage.refit();
+        round.drawers.forEach((_, i) => sound.play("stamp", { delay: 0.1 + i * 0.17, gain: 0.5 }));
+        sound.play("paper-slap", { delay: 1.2 });
         break;
       case "poster": {
         const { poster: p } = step;
@@ -122,15 +124,15 @@ export function Reveal({ game }: { game: Game }) {
       <header data-above aria-live="polite">
         {step.kind === "shut" && <h1 className="huge">Shut.</h1>}
         {step.kind === "verdict" && <h1 className="said"><span>{v.small}</span> <b>{v.big}</b> <span>{v.after}</span></h1>}
-        {step.kind === "cash" && <h1 className="said"><span>The bank had</span> <b>{cash} s</b> <span>of cash. The clock burnt {Math.round(round.shut / 100)}. {round.exits === SEATS ? "All six" : NUMBER[round.exits]} of you leaving burnt {cash - Math.round(round.shut / 100)}.</span></h1>}
+        {step.kind === "cash" && <h1 className="said"><span>The six drawers held</span> <b className="sum"><Slam words={round.drawers.map((d, i) => (i ? `+\u00a0${d}` : String(d))).join(" ")} beats={round.drawers.map((_, i) => 0.1 + i * 0.17)} /></b><span>That is {cash} seconds of cash. The clock burnt {Math.round(round.shut / 100)}. Everyone who left burnt the rest.</span></h1>}
         {p && <div className="poster" key={at}>
           <h1 className={p.line.length > 34 ? "line long" : "line"}>{p.line}</h1>
           {p.then && <p className="lede then">{p.then}</p>}
           {p.run !== undefined && <Quote words={p.run ? "Run!" : "It’s safe!"} beats={beats} />}
-          {p.seats.length === 1 && p.seats[0] >= humans && <p className="npc">{cap(nameOf(cast[p.seats[0]]))} {cast[p.seats[0]] === "gossips" || cast[p.seats[0]] === "hens" ? "are" : "is"} an NPC.</p>}
+          {p.seats.length === 1 && p.seats[0] >= humans && <p className="npc">{cap(nameOf(cast[p.seats[0]]))} {many(cast[p.seats[0]]) ? "are NPCs" : "is an NPC"}.</p>}
         </div>}
       </header>
-      {at > 2 && <div className="ink slim" data-below>
+      {at > 1 && <div className="ink slim" data-below>
         <SoundSwitch />
         <button className="skip" onClick={(e) => { e.stopPropagation(); setAt(steps.length - 1); }}>Skip to the money</button>
       </div>}
@@ -151,14 +153,14 @@ function End({ game, round, cast, me, humans, pay, v, isVoid }: EndProps) {
       <div className="hero">
         <header data-above>
           <p className="lede">{v.small} {v.big} {v.after}</p>
-          {me >= 0 && <h1 className="share"><Live read={() => money(pay)} className="big" tall={0.9} /></h1>}
+          {me >= 0 && <h1 className="share"><Live read={() => money(pay)} say={money(pay)} className="big" tall={0.9} /></h1>}
           {me >= 0 ? <p className="what">You put in {money(Number(STAKE) / 100)}. {record ? <a href={explorer("tx", record.signature)} target="_blank" rel="noreferrer">Paid on Solana</a> : "Being paid on Solana."}</p>
             : <h1 className="line">That was someone else’s money.</h1>}
         </header>
         <div className="ink" data-below>
           <button className="go" onClick={again}>{me < 0 ? "Put in $100" : "Play again"}</button>
-          <div className="pair">
-            {!nobody && <Share game={game} cast={cast} pay={pay} />}
+          <div className={nobody || me < 0 ? "pair lone" : "pair"}>
+            {!nobody && me >= 0 && <Share game={game} cast={cast} pay={pay} />}
             <a className="second" href="#what" onClick={(e) => { e.preventDefault(); document.getElementById("what")?.scrollIntoView({ behavior: calmer() ? "auto" : "smooth" }); }}>What happened</a>
           </div>
         </div>
@@ -178,12 +180,13 @@ function End({ game, round, cast, me, humans, pay, v, isVoid }: EndProps) {
           <p>The doors shut at {secs(round.shut)}.</p>
         </section>}
         {!nobody && me >= 0 && <Hindsight game={game} />}
-        <section>
-          <h2>Check it yourself</h2>
-          <p>{verified ? "This page has replayed the round from the oracle’s number, with the program’s own code. Every byte matches what Solana recorded." : verified === false ? "The replay does not match what Solana recorded. Please tell us." : "When the round lands on Solana, this page will replay it and compare."}</p>
-          <Proof game={game} />
+        {!nobody && <Plate who={cast[round.exit.indexOf(Math.max(...round.exit.filter((x) => x !== NEVER)))]} />}
+        <section className="check">
+          <div><h2>Check it yourself</h2>
+          <p>{verified ? "This page has replayed the round from the oracle’s number, with the program’s own code. Every byte matches what Solana recorded." : verified === false ? "The replay does not match what Solana recorded. Please tell us." : "When the round lands on Solana, this page will replay it and compare."}</p></div>
+          <div><Proof game={game} />
+          <button className="second" onClick={game.leave}>Back to the street</button></div>
         </section>
-        <section><button className="second" onClick={game.leave}>Back to the street</button></section>
       </div>
     </main>
   );
@@ -207,7 +210,8 @@ function Share({ game, cast, pay }: { game: Game; cast: Who[]; pay: number }) {
     a.download = file.name;
     a.click();
     await navigator.clipboard?.writeText(link).catch(() => {});
-    setNote("Saved, link copied");
+    setNote("Saved");
+    setTimeout(() => setNote(""), 2500);
   };
   return <button className="second" onClick={share}>{note || "Send this"}</button>;
 }

@@ -196,10 +196,14 @@ export class Game {
 
   join = (id: bigint) => this.#guard("lobby", async (run) => {
     void this.warm();
+    this.#set({ busy: "Taking your place" });
     await this.#sponsored("join", { id: id.toString() });
     if (run !== this.#run) return;
     store.set("table", id.toString());
-    this.#set({ id });
+    const vault = await this.#vault(id).catch(() => null);
+    if (run !== this.#run) return;
+    this.#set({ id, busy: null });
+    if (vault) this.#seated(vault);
     await this.#lobby(run);
   });
 
@@ -209,8 +213,8 @@ export class Game {
     this.#set({ id, busy: "Finding the table" });
     const vault = await this.#vault(id);
     if (run !== this.#run) return;
-    this.#set({ busy: null });
     if (!vault) return this.#payday(run);
+    this.#set({ busy: null });
     this.#seated(vault);
     await this.#lobby(run);
   });
@@ -243,7 +247,7 @@ export class Game {
   /** The host shuts the queue; NPCs take the seats nobody came for. */
   start = async () => {
     const [id, humans] = [this.id!, this.vault!.seated];
-    this.#set({ busy: "Shutting the queue", error: null });
+    this.#set({ busy: "Hold on", error: null });
     try {
       await this.#sponsored("lock", { id: id.toString() });
       await this.#deal(id, humans);
@@ -421,7 +425,7 @@ export class Game {
         helped = true;
         void ask("tidy", { id: this.id!.toString() }).catch(() => {});
       }
-      if (waited > 90_000 && !this.final) throw new Error("That table has closed and left no result.");
+      if (waited > 9_000 && !this.final) throw new Error("There is no table at that link. It may have closed before it started.");
       await bank.sleep(900);
     }
   }
@@ -440,9 +444,9 @@ export class Game {
   /** Show any finished round from its payout transaction alone. */
   replay = (signature: string, seat: number) => this.#guard("dealing", async (run) => {
     this.#set({ busy: "Reading the round from Solana", watching: true });
-    const found = await recordOf(signature);
+    const found = await recordOf(signature).catch((e) => { if (e instanceof bank.RpcError) return null; throw e; });
     if (run !== this.#run) return;
-    if (!found) throw new Error("That transaction does not hold a finished round.");
+    if (!found) throw new Error("That link does not lead to a finished round.");
     this.#set({ id: found.books.id, seat });
     await this.#recorded(found);
   });

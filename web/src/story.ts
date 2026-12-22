@@ -9,8 +9,9 @@ const NAMES: Record<Who, { the: string; many?: boolean; they: string }> = {
 };
 export const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 export const nameOf = (who: Who) => NAMES[who].the;
+export const many = (who: Who) => !!NAMES[who].many;
 export const NUMBER = ["Nobody", "One", "Two", "Three", "Four", "Five", "Six"];
-export const secs = (slots: number) => `${(slots / 100).toFixed(1)} s`;
+export const secs = (slots: number) => `${(slots / 100).toFixed(1)}\u00a0s`;
 /** A rollup slot is 10 ms on the bank's clock. */
 export const gap = (slots: number) => (slots < 100 ? `${slots * 10} ms` : `${(slots / 100).toFixed(slots < 1000 ? 2 : 1)} s`);
 
@@ -52,10 +53,18 @@ export function posters(r: Round, cast: Who[], me: number): Poster[] {
     const all = r.shouts.slice(0, r.said).map((s, shout) => ({ ...s, shout, tone: toneOf(r, s) })).filter((s) => s.seat === seat);
     return all.filter((s) => s.tone === "lie").at(-1) ?? all.filter((s) => s.tone === "bluff").at(-1) ?? all.at(-1);
   };
-  for (const { slot, seat } of order) {
-    if (slot === NEVER) continue;
-    const you = seat === me;
+  // Two calls are worth hearing again: the plainest lies first.
+  const worth = (seat: number) => {
     const s = said(seat);
+    if (!s || r.exit[seat] === NEVER) return 0;
+    if (s.tone === "lie") return s.slot >= r.exit[seat] ? 4 : 3;
+    return s.tone === "true" && s.run && s.slot >= r.exit[seat] ? 2 : s.tone === "bluff" ? 1 : 0;
+  };
+  const quoted = r.exit.map((_, seat) => seat).filter((seat) => worth(seat)).sort((a, b) => worth(b) - worth(a)).slice(0, 2);
+  for (const { slot, seat } of order) {
+    if (slot === NEVER || (seat !== me && quoted.length && !quoted.includes(seat))) continue;
+    const you = seat === me;
+    const s = quoted.includes(seat) ? said(seat) : undefined;
     const p: Poster = { seats: [seat], line: `${you ? "You" : cap(nameOf(cast[seat]))} left at ${secs(slot)}.`, tone: "plain", slot, hold: 1150 };
     if (s && s.tone === "lie") {
       Object.assign(p, { run: s.run, shout: s.shout, tone: "lie", hold: 3100, then: s.slot >= slot ? `${you ? "You said" : "Said"} this at ${secs(s.slot)}:` : `${you ? "You said" : "Said"} this ${gap(slot - s.slot)} before:` });
@@ -84,7 +93,7 @@ export type Verdict = { kind: "out" | "ruined" | "void" | "watch"; small: string
 export function verdict(r: Round, isVoid: boolean, me: number, late: number | null): Verdict {
   if (isVoid) return { kind: "void", small: "The bank", big: "never opened.", after: "Everyone gets their $100 back." };
   if (r.exits === 0) return { kind: "void", small: "Nobody", big: "got out.", after: "So everyone gets their $100 back." };
-  if (me < 0) return { kind: "watch", small: "The doors shut at", big: secs(r.shut), after: `${NUMBER[r.exits]} got out.` };
+  if (me < 0) return { kind: "watch", small: "The doors shut at", big: `${secs(r.shut)}.`, after: `${NUMBER[r.exits]} got out.` };
   const exit = r.exit[me];
   if (exit === NEVER) {
     if (late !== null && late >= 0) return { kind: "ruined", small: "You were", big: gap(Math.max(1, Math.round(late))), after: "too late." };

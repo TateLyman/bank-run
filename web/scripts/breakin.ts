@@ -1,9 +1,11 @@
-// Try to cheat. A stranger with a valid rollup login attacks a live table.
+// Try to cheat. A stranger with a valid rollup login attacks a live table, and
+// so does a rival sitting at it who wants to know whether the other player has left. Every attempt can fail: `leaked` is worked out
+// from the raw answer.
 //   SPONSOR=key.json PEEK=<program id> node scripts/breakin.ts [out.json]
 import { writeFileSync } from "node:fs";
 import { Keypair, PublicKey, Transaction, TransactionInstruction } from "@solana/web3.js";
 import * as bank from "../src/chain.ts";
-import { finish, logger, startRound, tableOf, waitFor } from "./lib.ts";
+import { STAKE, base, finish, logger, sponsor, tableOf, waitFor } from "./lib.ts";
 
 const log = logger();
 const PEEK = new PublicKey(process.env.PEEK!);
@@ -27,12 +29,22 @@ socket.onmessage = (m) => {
   else heard.push({ feed: feeds.get(j.params.subscription) ?? "?", result: j.params.result });
 };
 const live = { encoding: "base64", commitment: "processed" };
+/** Two people at the table: `me`, who will leave, and a rival who stays. */
+async function twoPlayers() {
+  const [me, rival] = [Keypair.generate(), Keypair.generate()];
+  const id = BigInt(Math.floor(Math.random() * 2 ** 48));
+  const [tee, theirs] = await Promise.all([bank.teeRpc(me), bank.teeRpc(rival)]);
+  await base.send([bank.faucet(sponsor.publicKey, me.publicKey), bank.faucet(sponsor.publicKey, rival.publicKey), bank.open(sponsor.publicKey, me.publicKey, id, STAKE), bank.join(me.publicKey, me.publicKey, id)], [sponsor, me]);
+  await base.send([bank.join(rival.publicKey, rival.publicKey, id), bank.lock(me.publicKey, id), bank.sendIn(sponsor.publicKey, id)], [sponsor, me, rival]);
+  const dealTx = await tee.send([bank.seal(id), bank.takeSeat(id, 0), bank.takeSeat(id, 1), bank.deal(id)], [me]);
+  return { me, rival, id, at: bank.addressesOf(id), tee, theirs, dealTx };
+}
 subscribe("accounts of the program", "programSubscribe", [bank.PROGRAM.toBase58(), live]);
 subscribe("logs of the program", "logsSubscribe", [{ mentions: [bank.PROGRAM.toBase58()] }, live]);
 subscribe("logs of the oracle", "logsSubscribe", [{ mentions: [bank.VRF.toBase58()] }, live]);
 
-const round = await startRound();
-const { me, id, at, tee, dealTx } = round;
+const round = await twoPlayers();
+const { me, rival, id, at, tee, theirs, dealTx } = round;
 subscribe("Books", "accountSubscribe", [at.books.toBase58(), live]);
 subscribe("Seat", "accountSubscribe", [at.seat(0).toBase58(), live]);
 subscribe("logs of Books", "logsSubscribe", [{ mentions: [at.books.toBase58()] }, live]);
@@ -40,10 +52,11 @@ const anon = new bank.Rpc(bank.TEE_RPC);
 await waitFor("the round to open", async () => (await tableOf(spy, at.table))?.phase === bank.Phase.Open);
 log("round open", id.toString());
 
-type Attempt = { attack: string; as: string; saw: string; leaked: boolean };
+/** A control is meant to work. `given` is something the attacker could not have known. */
+type Attempt = { attack: string; as: string; kind: "attempt" | "control"; given?: string; saw: string; leaked: boolean };
 const attempts: Attempt[] = [];
 /** Run one attack. `leaked` decides from the raw answer whether a secret got out. */
-async function attack(name: string, as: string, run: () => Promise<unknown>, leaked: (answer: string, raw: unknown) => boolean) {
+async function attack(name: string, as: string, run: () => Promise<unknown>, leaked: (answer: string, raw: unknown) => boolean, more: { control?: boolean; given?: string } = {}) {
   let raw: unknown, answer: string;
   try {
     raw = await run();
@@ -53,8 +66,9 @@ async function attack(name: string, as: string, run: () => Promise<unknown>, lea
     answer = `refused: ${(e as Error).message}`;
   }
   const got = !answer.startsWith("refused") && leaked(answer, raw);
-  attempts.push({ attack: name, as, saw: answer.slice(0, 400), leaked: got });
-  log(got ? "LEAK  " : "safe  ", `${name} (${as}):`, answer.slice(0, 170));
+  attempts.push({ attack: name, as, kind: more.control ? "control" : "attempt", given: more.given, saw: answer.slice(0, 700), leaked: more.control ? false : got });
+  if (more.control && !got) throw new Error(`the control "${name}" did not work, so the tests prove nothing`);
+  log(more.control ? "works " : got ? "LEAK  " : "safe  ", `${name} (${as}):`, answer.slice(0, 170));
 }
 const b64 = { encoding: "base64", commitment: "processed" };
 const books = at.books.toBase58();
@@ -62,10 +76,12 @@ const seat = at.seat(0).toBase58();
 /** The rollup answers for known signatures but blanks the contents. Any content is a leak. */
 const txShows = (a: string) =>
   /"accountKeys":\[[^\]]|"instructions":\[[^\]]|"logMessages":\[[^\]]|Balances":\[[^\]]|"computeUnitsConsumed":[1-9]/.test(a);
+/** Your own transaction names your own accounts. Logs and compute could say more than you know. */
+const saysMore = (a: string) => /"logMessages":\[[^\]]|"logs":\[[^\]]|[uU]nitsConsumed":[1-9]|"innerInstructions":\[[^\]]/.test(a);
 const hasData = (a: string) => /"data":\["[^"]{8,}"/.test(a);
 
 // 1. Simply ask for the secrets.
-for (const [as, rpc] of [["stranger", spy], ["no login", anon], ["the player", tee]] as const) {
+for (const [as, rpc] of [["stranger", spy], ["no login", anon], ["a rival at the table", theirs]] as const) {
   await attack("getAccountInfo(Books)", as, () => rpc.call("getAccountInfo", [books, b64]), hasData);
 }
 await attack("getMultipleAccounts(Books, Seat)", "stranger", () => spy.call("getMultipleAccounts", [[books, seat], b64]), hasData);
@@ -91,28 +107,49 @@ for (const [name, address] of [["the oracle program", bank.VRF], ["the oracle qu
 // 3. Hand Books to a hostile program and have it published.
 const peekIx = (target: PublicKey) =>
   new TransactionInstruction({ programId: PEEK, keys: [{ pubkey: target, isSigner: false, isWritable: false }], data: Buffer.alloc(0) });
-const simulate = async (ix: TransactionInstruction, watch: PublicKey[]) => {
-  const tx = new Transaction({ feePayer: stranger.publicKey, recentBlockhash: await spy.blockhash() }).add(ix);
-  tx.sign(stranger);
-  return spy.call("simulateTransaction", [tx.serialize().toString("base64"), {
+const simulate = async (ix: TransactionInstruction, watch: PublicKey[], who = stranger, rpc = spy) => {
+  const tx = new Transaction({ feePayer: who.publicKey, recentBlockhash: await rpc.blockhash() }).add(ix);
+  tx.sign(who);
+  return rpc.call("simulateTransaction", [tx.serialize().toString("base64"), {
     encoding: "base64", commitment: "processed", accounts: { encoding: "base64", addresses: watch.map(String) },
   }]);
 };
 const logsData = (a: string) => /Program data: |"returnData":\{/.test(a) || hasData(a);
+const simulationSays = (a: string) => saysMore(a) || /"accounts":\[[^\]n]/.test(a) || logsData(a);
 await attack("simulate a hostile program on Books", "stranger", () => simulate(peekIx(at.books), []), logsData);
-await attack("simulate tick, asking for Books back", "stranger", () => simulate(bank.tick(id, 1), [at.books]),
-  (_, raw) => !!(raw as { value?: { accounts?: ({ data?: string[] } | null)[] } })?.value?.accounts?.[0]?.data?.[0]);
+await attack("simulate tick, asking for Books back", "stranger", () => simulate(bank.tick(id, 2), [at.books]),
+  simulationSays);
 await attack("run a hostile program on Books and read its log", "stranger", async () => {
   const sig = await spy.send([peekIx(at.books)], [stranger]);
   return readTx(spy, sig);
 }, logsData);
-await attack("same hostile program on the public Table (control: should work)", "stranger", async () => {
-  const answer = await simulate(peekIx(at.table), []);
-  if (!JSON.stringify(answer).includes("Program data: ")) throw new Error("the hostile program did not work at all, so the test above proves nothing");
-  return answer;
-}, () => false);
+await attack("the same hostile program on the public Table", "stranger", async () => {
+  return simulate(peekIx(at.table), []);
+}, (a) => a.includes("Program data: "), { control: true });
+
+// A rival at the same table is the one with something to gain. Same questions, from the inside.
+const RIVAL = "a rival at the table";
+await attack("getMultipleAccounts(Books, the other Seat)", RIVAL, () => theirs.call("getMultipleAccounts", [[books, seat], b64]), hasData);
+await attack("getProgramAccounts", RIVAL, () => theirs.call("getProgramAccounts", [bank.PROGRAM.toBase58(), b64]), (a) => a.includes(books) || a.includes(seat));
+await attack("read the deal transaction", RIVAL, () => readTx(theirs, dealTx), txShows);
+await attack("simulate a hostile program on Books", RIVAL, () => simulate(peekIx(at.books), [], rival, theirs), logsData);
+await attack("simulate tick, asking for Books back", RIVAL, () => simulate(bank.tick(id, 2), [at.books], rival, theirs), simulationSays);
+await attack("simulate withdraw, asking for Books back", RIVAL, () => simulate(bank.withdraw(rival.publicKey, id, 1), [at.books], rival, theirs), simulationSays);
+await attack("simulate shout, asking for Books back", RIVAL, () => simulate(bank.shout(rival.publicKey, id, 1, true), [at.books], rival, theirs), simulationSays);
 
 // 4. Notice a withdrawal by watching everything public around the moment it happens.
+const listening: { feed: string; result: unknown }[] = [];
+const ear = new WebSocket(theirs.url.replace("https:", "wss:"));
+await new Promise((ok, no) => { ear.onopen = ok; ear.onerror = no; });
+const asks = ["Books", "the other Seat", "logs of Books", "logs of the other Seat", "logs of the other player", "logs of the program"];
+const ears = new Map<number, string>();
+ear.onmessage = (m) => {
+  const j = JSON.parse(String(m.data));
+  if (j.id) ears.set(j.result, asks[j.id - 1]);
+  else listening.push({ feed: ears.get(j.params.subscription) ?? "?", result: j.params.result });
+};
+[["accountSubscribe", books], ["accountSubscribe", seat], ...[books, seat, me.publicKey.toBase58(), bank.PROGRAM.toBase58()].map((x) => ["logsSubscribe", { mentions: [x] }] as const)]
+  .forEach(([method, what], i) => ear.send(JSON.stringify({ jsonrpc: "2.0", id: i + 1, method, params: [what, live] })));
 const look = async () => {
   const [table, prog, tableHistory, playerHistory] = await Promise.all([
     spy.call<{ value: unknown }>("getAccountInfo", [at.table.toBase58(), b64]).then((x) => JSON.stringify(x.value)),
@@ -127,8 +164,17 @@ const after = await look();
 for (const [where, list] of [["program", after.prog], ["Table", after.tableHistory], ["player", after.playerHistory]] as const) {
   await attack(`withdrawal in the ${where}'s history`, "stranger", async () => list.map((x) => x.signature), (a) => a.includes(exitTx));
 }
-await attack("read the withdrawal transaction", "stranger", () => readTx(spy, exitTx), txShows);
-await attack("count exits by the compute used by my own tick", "stranger", async () => readTx(spy, await spy.send([bank.tick(id, 1)], [stranger])), txShows);
+for (const [where, address] of [["Books", at.books], ["the other Seat", at.seat(0)], ["the other player", me.publicKey], ["the Table", at.table], ["the program", bank.PROGRAM], ["the crank", at.crank]] as const) {
+  await attack(`withdrawal in the history of ${where}`, RIVAL, async () => (await historyOf(theirs, address)).map((x) => x.signature), (a) => a.includes(exitTx));
+}
+await attack("count exits by the compute used by my own tick", RIVAL, async () => readTx(theirs, await theirs.send([bank.tick(id, 2)], [rival])), saysMore);
+await attack("live feeds of Books, the other Seat and every log", RIVAL, async () => { await bank.sleep(500); return listening.filter((h) => !/"value":null/.test(JSON.stringify(h.result))); },
+  (a) => a.includes(exitTx) || a.includes(books) || a.includes(seat) || hasData(a));
+await attack("read back the withdrawal they signed", "the player who left", () => readTx(tee, exitTx), saysMore);
+const handed = { given: "the withdrawal's signature, which only the player's browser has" };
+await attack("read the withdrawal's contents", "stranger", () => readTx(spy, exitTx), txShows, handed);
+await attack("learn when the withdrawal landed", "stranger", () => spy.call("getSignatureStatuses", [[exitTx]]), (a) => /"slot":\d+,"confirmations"/.test(a), handed);
+await attack("count exits by the compute used by my own tick", "stranger", async () => readTx(spy, await spy.send([bank.tick(id, 2)], [stranger])), txShows);
 await attack("live feeds of Books, Seat, logs and the oracle", "stranger",
   async () => {
     // Other projects share this oracle, so look each event up and keep what touches this table.
@@ -147,21 +193,26 @@ await attack("live feed of the program: Seat, or Books once sealed", "stranger",
     .filter((v) => v.pubkey === books || v.pubkey === seat)
     .map((v) => ({ who: v.pubkey === books ? "Books" : "Seat", phase: v.pubkey === books ? bank.readBooks(Buffer.from(v.account.data[0], "base64")).phase : -1 })),
   (_, raw) => (raw as { who: string; phase: number }[]).some((e) => e.who === "Seat" || e.phase > bank.Phase.Sealed));
-await attack("status of the withdrawal, if its signature were known", "stranger",
-  () => spy.call("getSignatureStatuses", [[exitTx]]), () => false);
 const mine = bank.readSeat((await tee.account(at.seat(0), "processed"))!.data);
 await attack("find the block and read it whole", "stranger", async () => {
   const slot = Number((await tableOf(spy, at.table))!.startSlot) + mine.exit;
   return spy.call("getBlock", [slot, { encoding: "json", transactionDetails: "full", maxSupportedTransactionVersion: 1, rewards: false }]);
 }, (a) => a.includes(exitTx) || a.includes(books));
-await attack("control: the player can read their own seat", "the player", async () => ({ drawer: "(hidden here)", exit: mine.exit }), () => false);
+await attack("the player who left can read their own seat", "the player who left", async () => ({ drawer: "(hidden here)", exit: mine.exit }), () => mine.exit !== bank.NEVER, { control: true });
 
 socket.close();
-if (attempts.some((a) => a.saw.includes("proves nothing"))) throw new Error("control failed");
+ear.close();
 const end = await finish(round);
 log("settled and paid", end.signature);
+const count = (f: (a: Attempt) => boolean) => attempts.filter((a) => a.kind === "attempt" && f(a)).length;
+const summary = {
+  attempts: count((a) => !a.given), leaked: count((a) => !a.given && a.leaked),
+  byStrangers: count((a) => !a.given && a.as === "stranger"), withNoLogin: count((a) => !a.given && a.as === "no login"), byARival: count((a) => !a.given && a.as === RIVAL), byThePlayerWhoLeft: count((a) => !a.given && a.as === "the player who left"),
+  givenTheSignature: count((a) => !!a.given), givenTheSignatureLeaked: count((a) => !!a.given && a.leaked), controls: attempts.filter((a) => a.kind === "control").length,
+};
+console.log(JSON.stringify(summary));
 const leaks = attempts.filter((a) => a.leaked);
 log(leaks.length ? `${leaks.length} LEAKS: ${leaks.map((l) => l.attack).join("; ")}` : "no leaks");
 if (process.argv[2]) {
-  writeFileSync(process.argv[2], JSON.stringify({ when: new Date().toISOString(), table: id.toString(), stranger: stranger.publicKey.toBase58(), attempts }, null, 2) + "\n");
+  writeFileSync(process.argv[2], JSON.stringify({ when: new Date().toISOString(), table: id.toString(), program: bank.PROGRAM.toBase58(), stranger: stranger.publicKey.toBase58(), summary, attempts }, null, 2) + "\n");
 }
