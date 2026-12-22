@@ -82,6 +82,7 @@ async function play(n: number) {
     table: id.toString(), at: new Date(tx.blockTime * 1000).toISOString(), humans: people.length,
     stakeTx, sealTx, payoutTx: end.signature, automaticPayout: end.automatic,
     drawers: books.round.drawers, exits: books.round.exit.map(s), shut: s(books.round.shut), statements: books.round.statements.slice(0, books.round.posted),
+    shouts: books.round.shouts.slice(0, books.round.said).map((x) => ({ seat: x.seat, word: x.run ? "run" : "safe", at: x.slot / 100, fromOutside: books.round.exit[x.seat] <= x.slot })),
     duePerSeat: due.map((d) => Number(d) / 100), paidToHumans: got.map((g) => Number(g) / 100),
     potPaidOut: Number(due.reduce((a, b) => a + b, 0n)) / 100,
     payoutsMatch: due.reduce((a, b) => a + b, 0n) === POT && got.every((g, i) => g === due[i]),
