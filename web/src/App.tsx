@@ -32,8 +32,10 @@ export function App() {
     const wake = () => sound.wake();
     // Safari only lets sound restart on a finished tap, after a phone call for one.
     const taps = ["pointerdown", "click"];
+    const hush = () => sound.hush(document.hidden);
     taps.forEach((t) => addEventListener(t, wake));
-    return () => taps.forEach((t) => removeEventListener(t, wake));
+    document.addEventListener("visibilitychange", hush);
+    return () => { taps.forEach((t) => removeEventListener(t, wake)); document.removeEventListener("visibilitychange", hush); };
   }, []);
   // A new screen starts at its top, for the eye and for the keyboard.
   useEffect(() => { void scrollTo(0, 0); landOn(game.stage === "play" ? "main > .ink" : "main"); }, [game.stage]);

@@ -76,7 +76,7 @@ The hoopoe is voiced by a peacock, the crow by a raven, and the gossips by ducks
 | Payout | [Red Library Foley Props 5](https://archive.org/details/Red_Library_Foley_Props_5) | R27-31-Bag of Treasure Moves or Spills.wav | CC0 1.0 | 1.62 to 4.00 |
 | Payout | [The Designer's Choice, Objects](https://archive.org/details/Designers-Choice-Collection-Objects) | OBJCoin-Samsung Galaxy Smartphone_Dime, Drop, Spin NN_Nicholas Judy_TDC.wav (NN = 01, 05, 09) | CC0 1.0 | 01: 0.01 to 0.30; 05: 0.00 to 0.30; 09: 0.02 to 0.30 |
 | Creak | [SSE Library DOORS](https://archive.org/details/SSE_Library_DOORS) | DOORWood_Large wooden door opens with extreme creak;_CHS_USC.wav | CC0 1.0 | 2.75 to 5.20, 17.05 to 18.90 |
-| Knocks | [Red Library Doors](https://archive.org/details/Red_Library_Doors) | R09-39-Persistent Knocks.wav | CC0 1.0 | 0.23 to 2.42, 3.23 to 5.40 |
+| Knocks | [Red Library Doors](https://archive.org/details/Red_Library_Doors) | R09-39-Persistent Knocks.wav | CC0 1.0 | 0.23 to 2.42, 3.23 to 5.40, 6.15 to 8.06, 8.68 to 9.76 |
 | Hall reverb | [The Designer's Choice, Doors](https://archive.org/details/Designers-Choice-Collection-Doors) | DOORWood-Samsung Galaxy Smartphone, CU_Close, Reverberant_Nicholas Judy_TDC.wav | CC0 1.0 | 0.14 to 1.25 |
 | Music | [Carolina Shout, JV-230](https://archive.org/details/JV-230-1921-QmXkoUs7tLhNTWr8orLGymit2Ht6Y3Jf677hsrgvNEoEVM.mp3) | the MP3 of the same name | CC0 1.0 | 119.15 to 156.23 |
 | Calm crowd | [SSE Library CROWDS](https://archive.org/details/SSE_Library_CROWDS) | CRWDQuiet_Courtroom pre trial murmuring_CS_USC.wav | CC0 1.0 | 8.22 to 15.83 |

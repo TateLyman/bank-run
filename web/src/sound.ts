@@ -78,6 +78,10 @@ class Mixer {
     }
     void this.#c.resume();
   }
+  /** Nobody wants a tick from a tab they cannot see. */
+  hush(hidden: boolean) {
+    void (hidden ? this.#c?.suspend() : this.#c?.resume());
+  }
   #decode(file: string) {
     let job = this.#busy.get(file);
     if (!job) {

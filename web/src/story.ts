@@ -61,13 +61,17 @@ export function posters(r: Round, cast: Who[], me: number): Poster[] {
     const s = said(seat);
     if (!s || r.exit[seat] === NEVER) return 0;
     if (s.tone === "lie") return s.slot >= r.exit[seat] ? 5 : 3;
-    if (s.tone === "bluff") return r.exit[seat] === last ? 4 : 2;
+    // After fifteen seconds nobody remembers what was shouted.
+    if (s.tone === "bluff") return r.exit[seat] - s.slot > 1500 ? 1 : r.exit[seat] === last ? 4 : 2;
     return s.run && s.slot >= r.exit[seat] ? 1 : 0;
   };
   const quoted = r.exit.map((_, seat) => seat).filter((seat) => worth(seat)).sort((a, b) => worth(b) - worth(a)).slice(0, 2);
+  const lost = order.filter((o) => o.slot === NEVER).map((o) => o.seat);
+  // Leaving burns cash too. Often the last one out burns the last of it.
+  const shutBy = lost.length && last === r.shut ? r.exit.lastIndexOf(last) : -1;
   for (const { slot, seat } of order) {
     // Nobody worth quoting? Then only you, and whoever left last.
-    if (slot === NEVER || (seat !== me && (quoted.length ? !quoted.includes(seat) : slot !== last))) continue;
+    if (slot === NEVER || (seat !== me && seat !== shutBy && (quoted.length ? !quoted.includes(seat) : slot !== last))) continue;
     const you = seat === me;
     const s = quoted.includes(seat) ? said(seat) : undefined;
     const p: Poster = { seats: [seat], line: `${you ? "You" : cap(nameOf(cast[seat]))} left${slot === last && r.exits > 1 ? " last," : ""} at ${secs(slot)}.`, tone: "plain", slot, hold: 1150 };
@@ -78,9 +82,12 @@ export function posters(r: Round, cast: Who[], me: number): Poster[] {
     } else if (s && s.run && s.slot >= slot) {
       Object.assign(p, { run: true, shout: s.shout, tone: "true", hold: 2100, then: "Then, from outside:" });
     }
+    if (seat === shutBy) {
+      p.line += ` That shut the doors on ${lost.length > 1 ? "the rest" : lost[0] === me ? "you" : nameOf(cast[lost[0]])}.`;
+      p.hold += 1100;
+    }
     out.push(p);
   }
-  const lost = order.filter((o) => o.slot === NEVER).map((o) => o.seat);
   if (lost.length) {
     const names = lost.map((s) => (s === me ? "you" : nameOf(cast[s])));
     if (me >= 0) names.sort((a, b) => Number(b === "you") - Number(a === "you"));
@@ -89,9 +96,22 @@ export function posters(r: Round, cast: Who[], me: number): Poster[] {
     const all = lost.map(said);
     const s = all.find((x) => x && !x.run) ?? all.find((x) => x);
     if (s) Object.assign(p, { run: s.run, shout: s.shout, hold: 3000, then: `${s.seat === me ? "You" : cap(nameOf(cast[s.seat]))} had said, at ${secs(s.slot)}:` });
-    out.push(p);
+    // Told once already, a moment ago, unless there is something to quote.
+    if (s || lost.length > 1 || lost[0] !== me) out.push(p);
   }
   return out;
+}
+
+/** The best lie of the round, in two short lines for the card: yours first. */
+export function boast(r: Round, cast: Who[], me: number): [string, string] | null {
+  const all = r.shouts.slice(0, r.said).map((s) => ({ ...s, tone: toneOf(r, s), left: r.exit[s.seat] })).filter((s) => s.tone !== "true" && s.left !== NEVER && s.left - s.slot < 1500);
+  const worth = (s: (typeof all)[number]) => (s.tone === "lie" ? (s.slot >= s.left ? 4 : 2) : 0) + (s.seat === me ? 1 : 0);
+  const s = all.sort((a, b) => worth(b) - worth(a) || b.slot - a.slot)[0];
+  if (!s) return null;
+  const mine = s.seat === me;
+  const [who, they] = mine ? ["I", "I"] : [cap(nameOf(cast[s.seat])), cap(NAMES[cast[s.seat]].they)];
+  if (s.tone === "bluff") return [`${who} shouted “Run!”`, `and stayed for another ${gap(s.left - s.slot)}.`];
+  return [`${who} said it was safe.`, s.slot >= s.left ? `${they} had already left.` : `${they} left ${gap(s.left - s.slot)} later.`];
 }
 
 export type Verdict = { kind: "out" | "early" | "ruined" | "void" | "watch"; small: string; big: string; after: string };

@@ -309,8 +309,8 @@ export class Stage {
         const s: Scrap = { kind, x: this.w * (this.w > this.h * 1.1 ? 0.5 + Math.random() * 0.5 : Math.random()), y: -90, r: Math.random() * 360, turn: 0, h: hat ? this.w > 700 ? 130 : 86 : (kind === "paper4" ? 84 : 34) * (0.8 + Math.random() * 0.6), on: true, z: i % 3 ? 60 : -5 };
         this.scraps.push(s);
         const at = Math.random() ** 1.5 * over;
-        const long = hat ? 0.75 : 1.5 + Math.random() * 1.3;
-        const land = this.h * (0.35 + Math.random() * 0.75);
+        const long = hat ? 0.75 : 1.4 + Math.random();
+        const land = this.h * (0.74 + Math.random() * 0.4); // on the floor, never on a face
         t.to(s, { y: land, duration: long, ease: hat ? "power2.in" : "none" }, at)
           .to(s, { x: `+=${(Math.random() - 0.5) * 150}`, r: `+=${(Math.random() - 0.5) * (hat ? 90 : 300)}`, turn: hat ? 0 : 360 * (1 + Math.floor(Math.random() * 2)), duration: long, ease: "none" }, at);
         falls.push(at + (hat ? long : 0));

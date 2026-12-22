@@ -82,6 +82,7 @@ export function Play({ game }: { game: Game }) {
       last = s;
       setSecond(s);
       const burnt = burntAt(s, facts.current.shown);
+      if (s === 0) sound.play("creak");
       if (s >= -3) sound.play("tick", { gain: 0.45 + Math.min(1, Math.max(0, burnt) / 60) * 0.75 });
       sound.music(true, s / 50);
       sound.crowd(LEVEL[stage.paper]);
@@ -105,11 +106,13 @@ export function Play({ game }: { game: Game }) {
   // Three things land together: the paper, the number, and every head.
   useEffect(() => game.listen((e) => {
     if (e.kind === "statement") {
-      stage.setPaper(paperFor(burntAt((game.round?.posted ?? 0) * 5, e.exits)));
+      const strain = stage.setPaper(paperFor(burntAt((game.round?.posted ?? 0) * 5, e.exits))) && stage.paper === "panic";
       stage.allTurn();
       jolt();
-      sound.play("paper-slap");
-      sound.play("thump");
+      // Well under the slam, which has to be the loudest thing in the round.
+      sound.play("paper-slap", { gain: 0.55 });
+      sound.play("thump", { gain: 0.55 });
+      if (strain) sound.play("creak", { delay: 0.25 });
       sound.play("bell", { delay: 0.05 });
       sound.crowd(LEVEL[stage.paper]);
     }
@@ -146,12 +149,15 @@ export function Play({ game }: { game: Game }) {
     : out !== null && (round?.posted ?? 0) * 500 <= out ? "You have left"
     : !round?.posted ? "The doors are open"
     : out === null && shown === others && seat >= 0 ? "You are the last one"
+    : out !== null && shown === 1 ? times < 2 ? "Only you have left" : "Still only you"
     : times < 2 ? `${NUMBER[shown]} ${shown > 1 ? "have" : "has"} left`
     : shown ? `Still only ${NUMBER[shown].toLowerCase()}`
     : ["Still nobody", "Nobody yet", "Nobody. Odd", "Still nobody"][(times - 2) % 4];
   const left = 3 - game.shouted;
   const atExit = out === null ? 0 : Math.floor(out / 500);
-  const pays = out === null ? usual(second * 100, shown) : usual(out, atExit ? round?.statements[atExit - 1] ?? 0 : 0);
+  const paid = out === null ? usual(second * 100, shown) : usual(out, atExit ? round?.statements[atExit - 1] ?? 0 : 0);
+  // The first seconds are worth nothing yet, and saying so only sounds like a loss.
+  const pays = paid !== null && (paid >= 5 || out !== null) ? paid : null;
 
   return (
     <main className={`hero play ${seat < 0 ? "watching" : out !== null ? "outside" : ""}`}>
@@ -208,7 +214,7 @@ function Peek({ game, big = false }: { game: Game; big?: boolean }) {
     sound.play("knocks", { gain: 0.5 });
     setSaid(!got ? ["Nothing.", "It did not even answer. Try again."]
       : got.rollup ? ["Open!", "It let you in. That should not happen. Please tell us."]
-      : got.solana ? ["null", "That is all MagicBlock’s private rollup will say. Solana knows the books exist."]
+      : got.solana ? ["null", "That is all MagicBlock’s private rollup will say."]
       : ["Closed.", "The books have already gone home."]);
   };
   if (said && !asking) return <button className={big ? "answer big-answer" : "answer"} onClick={ask}><b>{said[0]}</b><span role="status">{said[1]}</span></button>;
@@ -220,15 +226,19 @@ type Told = { run: boolean; at: number } | null;
 function coach(game: Game, s: number, shown: number, newcomer: boolean, told: Told): string {
   const { mine } = game;
   // The rule is public, so this gives nothing away: it says who listens, not who is left.
-  if (told && performance.now() - told.at < 6500 && game.players.length < SEATS) return told.run ? "NPCs take your word for it. Any still inside will leave about 2\u00a0s sooner." : "NPCs take your word for it. Any still inside will hold on about 2\u00a0s longer.";
+  if (told && performance.now() - told.at < 6500 && game.players.length < SEATS) return told.run ? "The NPCs believe you. They will leave about 2\u00a0s sooner." : "The NPCs believe you. They will stay about 2\u00a0s longer.";
   if (game.seat < 0) return "Six depositors, one secret pile of cash. Last one out takes the most.";
   if (mine && mine.exit !== NEVER) return "You get a bigger cut if the others stay too long. Tell them it’s safe.";
   if (s < 0) return "The bank’s cash is six drawers like this. You may only look in yours.";
-  const burnt = shown === 1 ? "That burnt 5\u00a0s of cash." : `They burnt ${shown * 5}\u00a0s of cash between them.`;
+  // What leaving pays can fall when the bank counts. Say why, or it looks broken.
+  const k = game.round?.posted ?? 0;
+  const [before, after] = [usual(k * 500 - 100, k > 1 ? game.round!.statements[k - 2] : 0), usual(k * 500, shown)];
+  if (k && s < k * 5 + 4 && before !== null && after !== null && before - after >= 3) return "Fewer have left than usual, so your cut is smaller.";
+  const burnt = shown === 1 ? "Whoever left burnt 5\u00a0s of cash." : `They burnt ${shown * 5}\u00a0s of cash between them.`;
   if (!newcomer && s > 5) return shown ? burnt : "";
-  if (s < 5) return "Stay twice as long, get sixteen times the shares. Stay too long, get nothing.";
-  if (s < 10) return "The lines at the top are where the cash may run out. Black is already burnt.";
-  if (s > 12 && s < 16 && !game.shouted) return "You can shout too. It goes to everyone, true or not.";
+  if (s < 5) return "Twice as long, sixteen times the shares. Too long, nothing.";
+  if (s < 10 && !game.shouted) return "Shout something. Say it’s safe and they stay longer, true or not.";
+  if (s < 15 && !shown) return "The bump at the top is where the cash usually runs out. Black is gone.";
   if (shown > 0) return burnt;
   return s < 20 ? "The bank counts again every five seconds. It never says who." : "When the cash is gone the doors shut. You don’t want to be here.";
 }

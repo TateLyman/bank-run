@@ -3,7 +3,7 @@ import { NEVER } from "./chain.ts";
 import type { Round } from "./chain.ts";
 import { PAPERS, FIGURES, load, paint, puppet } from "./puppets.ts";
 import type { Paper, Puppet, Sheet, Who } from "./puppets.ts";
-import { gap, secs } from "./story.ts";
+import { boast, gap, secs } from "./story.ts";
 
 const [W, H] = [1080, 1350];
 export const font = (size: number, weight = 900) => `${weight} ${size}px "Besley Variable"`;
@@ -34,19 +34,23 @@ export async function drawCard({ round, cast, me, pay }: { round: Round; cast: W
   await Promise.all([...sheets.map(load), document.fonts.load(font(100)), document.fonts.load(font(40, 600))]);
   const canvas = Object.assign(document.createElement("canvas"), { width: W, height: H });
   const c = canvas.getContext("2d")!;
+  const margin = round.shut - round.exit[seat];
+  const lie = boast(round, cast, me);
+  const small = [lost ? `The doors shut at ${secs(round.shut)}.` : pay < 100 ? "left of my $100. Out too early." : margin > 0 ? `Out ${gap(margin)} before the doors.` : "Took the last of it."];
+  if (lie) small.push(...lie);
+  if (lie && lost) small.shift(); // the lie says it better
   const figures: Puppet[] = sheets.map((s, i) => {
     const p = puppet(who, s);
     const [w, h] = FIGURES[s].size;
     // As wide as the sheet will take, hung from just under the words.
     const height = Math.min(who === "hens" ? 1180 : 1700, (W * { hoopoe: 1.08, crow: 0.95, cockatoo: 0.98, cat: 1.06, gossips: 1.1, hens: 1 }[who] * h) / w);
-    return Object.assign(p, { x: W * { hoopoe: 0.56, crow: 0.52, cockatoo: 0.5, cat: 0.47, gossips: 0.54, hens: i ? 0.26 : 0.72 }[who], y: (lost ? 300 : 410) + height, h: height, z: i });
+    return Object.assign(p, { x: W * { hoopoe: 0.56, crow: 0.52, cockatoo: 0.5, cat: 0.47, gossips: 0.54, hens: i ? 0.26 : 0.72 }[who], y: (lost ? 300 : 410) + (small.length - 1) * 76 + height, h: height, z: i });
   });
   if (lost) figures.forEach((p) => { p.lean = 6; });
   paint(c, W, H, 1, paper, figures);
   c.fillStyle = PAPERS[paper].ink;
-  const margin = round.shut - round.exit[seat];
   const y = stack(c, lost ? [{ text: "Still inside.", weight: 900 }] : [{ text: `$${Math.round(pay)}` }], 48, 24, W - 96, 330);
-  stack(c, [{ text: lost ? `The doors shut at ${secs(round.shut)}.` : pay < 100 ? "left of my $100. Out too early." : margin > 0 ? `Out ${gap(margin)} before the doors.` : "Took the last of it.", size: 58, weight: 700 }], 52, y + 36, W);
+  stack(c, small.map((text) => ({ text, size: 58, weight: 700 })), 52, y + 36, W);
   c.fillRect(0, H - 150, W, 150);
   c.fillStyle = PAPERS[paper].paper;
   c.font = font(84);

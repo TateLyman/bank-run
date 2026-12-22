@@ -140,8 +140,8 @@ h1.line { font-size: clamp(40px, 12.4vw, 92px); }
 .said b, .said span { text-wrap: balance; }
 .said .sum { font-size: clamp(38px, 11.6vw, 104px); letter-spacing: -0.04em; line-height: 0.95; margin: 0.12em 0 0.2em; }
 .said .sum .slam { font-size: inherit; letter-spacing: inherit; line-height: inherit; white-space: normal; }
-/* Falling papers pass behind the words, never through them. */
-.said, .huge { background: var(--paper); width: fit-content; margin: -18px 0 0 calc(-1 * var(--pad)); padding: 18px 14px 8px var(--pad); }
+/* Papers fall behind these words, so the letters are cut out with a rim. */
+.said, .huge { -webkit-text-stroke: 7px var(--paper); paint-order: stroke fill; }
 .sum + span { animation: show 1ms 1.25s both; }
 @keyframes show { from { opacity: 0; } to { opacity: 1; } }
 .poster h1 { line-height: 0.99; }
@@ -158,7 +158,7 @@ h1.line { font-size: clamp(40px, 12.4vw, 92px); }
 .end header .what a { display: inline-block; padding: 14px 0; margin: -14px 0; }
 .end .pair .second { font-size: 20px; min-height: 60px; display: flex; align-items: center; white-space: nowrap; }
 h1.long { font-size: clamp(31px, 8.6vw, 64px); }
-table { width: 100%; border-collapse: collapse; font-size: 17px; }
+table { width: 100%; border-collapse: collapse; font-size: 17px; font-variant-numeric: tabular-nums; }
 thead th { font-size: 15px; font-weight: 600; }
 th, td { text-align: right; padding: 9px 0; border-top: 1px solid var(--paper); vertical-align: baseline; }
 thead th { border: 0; }
@@ -191,6 +191,7 @@ input[type="range"]::-moz-range-thumb { width: 16px; height: 34px; background: v
   .lede { font-size: clamp(20px, 1.9vw, 30px); }
   .hero > .ink { display: grid; grid-template-columns: auto 1fr; align-items: center; }
   .hero > .ink.slim { display: flex; }
+  .hero > .ink > .second { border: 0; }
   .play.watching > .ink { grid-template-columns: auto 1fr; }
   .play.watching > .ink .go { white-space: nowrap; }
   .go { width: auto; font-size: min(7.6vw, 13dvh); min-height: 0; padding-block: 14px; }
@@ -203,7 +204,6 @@ input[type="range"]::-moz-range-thumb { width: 16px; height: 34px; background: v
   .slam { font-size: min(8vw, 13dvh); }
   .run .slam { font-size: min(10vw, 15dvh); }
   .quote .slam { font-size: min(9vw, 20dvh); }
-  .said, .huge { background: none; }
   .huge { font-size: min(16.4vw, 40dvh); }
   .said { font-size: min(3.6vw, 7dvh); }
   .said b { font-size: min(8.4vw, 19dvh); }
@@ -221,6 +221,8 @@ input[type="range"]::-moz-range-thumb { width: 16px; height: 34px; background: v
   .answer b { font-size: clamp(46px, 5vw, 84px); }
   .big-answer { max-width: none; }
   .big-answer b { font-size: min(11vw, 20dvh); }
+  .end .corner { position: absolute; right: var(--pad); top: 8px; }
+  .end header .switch { margin: 0; }
   .pair { border-top: 0; align-self: stretch; }
   .pair > *:first-child { border-left: 3px solid var(--paper); }
   .hero .proof { grid-column: 1 / -1; width: 100%; max-width: 40rem; }
@@ -247,7 +249,7 @@ input[type="range"]::-moz-range-thumb { width: 16px; height: 34px; background: v
   .shouts button { min-height: 52px; }
   .what, .row { font-size: 15px; min-height: 0; }
 }
-@media (max-height: 600px) and (max-aspect-ratio: 1/1) { .slip + .voice, .watching .voice, .hall .ink .peek { display: none; } }
+@media (max-height: 600px) and (max-aspect-ratio: 1/1) { .slip + .voice, .watching .voice { display: none; } .hall h1 { font-size: 27vw; } .hall .lede { font-size: 18px; } .hall .under { font-size: 14.5px; } }
 /* The narrowest phones: everything on the ink stays on one line. */
 @media (max-width: 350px) {
   .row { font-size: 14px; white-space: nowrap; }
@@ -288,9 +290,11 @@ input[type="range"]::-moz-range-thumb { width: 16px; height: 34px; background: v
 }
 /* Phones on their side. */
 @media (max-height: 480px) and (min-aspect-ratio: 11/10) {
-  .hall h1 { font-size: min(15vw, 31dvh); }
+  .hall h1 { font-size: min(15vw, 28dvh); }
   .lede { font-size: 18px; margin-top: 0.4em; }
+  .hall .lede { max-width: 23em; }
   .go { padding-block: 8px 4px; }
+  .play > .ink .withdraw { font-size: 14dvh; }
   .under { font-size: 14px; }
   .voice .coach { max-width: 21em; font-size: 16px; }
   .voice p[style] { top: 0; }

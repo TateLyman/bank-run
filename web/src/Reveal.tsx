@@ -13,7 +13,7 @@ import { room, solo, trapped } from "./scenes.ts";
 import type { Plan } from "./scenes.ts";
 import { sound } from "./sound.ts";
 import { calmer, stage } from "./stage.ts";
-import { cap, castFor, many, nameOf, posters, secs, verdict } from "./story.ts";
+import { NUMBER, cap, castFor, many, nameOf, posters, secs, verdict } from "./story.ts";
 import type { Poster } from "./story.ts";
 
 type Step = { kind: "doors" | "shut" | "verdict" | "cash" | "end"; hold: number } | { kind: "poster"; hold: number; poster: Poster; i: number };
@@ -35,7 +35,7 @@ export function Reveal({ game }: { game: Game }) {
   const pay = seat >= 0 ? game.payoutOf(seat) : 0;
   const v = useMemo(() => verdict(round, isVoid, seat, pay, late, me < 0 && seat >= 0 ? cast[seat] : null), [round, isVoid, me, seat]);
   const steps = useMemo<Step[]>(() => [
-    { kind: "doors", hold: 590 }, { kind: "shut", hold: 1700 }, { kind: "verdict", hold: 2700 },
+    { kind: "doors", hold: 590 }, { kind: "shut", hold: 2000 }, { kind: "verdict", hold: 2700 },
     ...(isVoid || !round.exits ? [] : [{ kind: "cash" as const, hold: 3900 }, ...posters(round, cast, me).map((poster, i) => ({ kind: "poster" as const, hold: poster.hold, poster, i }))]),
     { kind: "end", hold: Infinity },
   ], [round, cast, me, isVoid]);
@@ -64,14 +64,16 @@ export function Reveal({ game }: { game: Game }) {
       case "shut":
         set(trapped(lost), "shut");
         lost.forEach((w) => stage.trap(w));
-        if (!calmer()) stage.rain(26, 2.6).slice(0, 16).forEach((d, i) => sound.play(i % 4 === 3 ? "felt" : "flutter", { delay: d + 0.35, gain: 0.4 }));
+        // Most of a second of nothing. Then the papers, then whoever is left inside.
+        if (!calmer()) after(300, () => stage.rain(26, 1.3).slice(0, 16).forEach((d, i) => sound.play(i % 4 === 3 ? "felt" : "flutter", { delay: d + 0.3, gain: 0.4 })));
         if (lost.length) {
-          sound.trappedCrowd(true);
-          sound.play("knocks", { delay: 0.7, muffled: true });
-          after(1500, () => sound.voice(lost.includes("cat") ? "cat" : lost[0], "trapped", { muffled: true }));
+          after(500, () => sound.trappedCrowd(true));
+          sound.play("knocks", { delay: 1, muffled: true });
+          after(1800, () => sound.voice(lost.includes("cat") ? "cat" : lost[0], "trapped", { muffled: true }));
         }
         break;
       case "verdict":
+        stage.refit();
         sound.play("stamp");
         break;
       case "cash":
@@ -135,7 +137,7 @@ export function Reveal({ game }: { game: Game }) {
       <header data-above aria-live="polite">
         {step.kind === "shut" && <h1 className="huge">Shut.</h1>}
         {step.kind === "verdict" && <h1 className="said"><span>{v.small}</span> <b>{v.big}</b> <span>{v.after}</span></h1>}
-        {step.kind === "cash" && <h1 className="said"><span>The six drawers held</span> <b className="sum"><Slam words={round.drawers.map((d, i) => (i ? `+\u00a0${d}` : String(d))).join(" ")} beats={round.drawers.map((_, i) => 0.1 + i * 0.17)} /></b><span>That is {cash} seconds of cash. The clock burnt {Math.round(round.shut / 100)}. {round.exits === 6 && spare > 0 ? `Six people burnt 30, and left ${spare} behind.` : "Everyone who left burnt the rest."}</span></h1>}
+        {step.kind === "cash" && <h1 className="said"><span>The six drawers held</span> <b className="sum"><Slam words={round.drawers.map((d, i) => (i ? `+\u00a0${d}` : String(d))).join(" ")} beats={round.drawers.map((_, i) => 0.1 + i * 0.17)} /></b><span>That is {cash} seconds of cash. The clock burnt {Math.round(round.shut / 100)}. {round.exits === 6 && spare > 0 ? `Six people burnt 30, and left ${spare} behind.` : `The ${NUMBER[round.exits].toLowerCase()} who left burnt the other ${cash - Math.round(round.shut / 100)}.`}</span></h1>}
         {p && <div className="poster" key={at}>
           <h1 className={p.line.length > 34 ? "line long" : "line"}>{p.line}</h1>
           {p.then && <p className="lede then">{p.then}</p>}
@@ -170,9 +172,9 @@ function End({ game, round, cast, me, seat, humans, pay, v, isVoid }: EndProps) 
     <main className={`end ${v.kind}`} aria-label={`${v.small} ${v.big} ${v.after}${seat >= 0 ? ` ${money(pay)}` : ""}`}>
       <div className="hero">
         <header data-above>
-          <div className="top"><p className="lede" role="status">{v.small} {v.big} {v.after}</p><SoundSwitch /></div>
+          <div className="top"><p className="lede" role="status">{v.small} {v.big} {v.after}</p><div className="corner" data-ceiling><SoundSwitch /></div></div>
           {seat >= 0 && <h1 className="share" role="status"><Live read={() => money(pay)} say={money(pay)} className="big" tall={0.9} /></h1>}
-          {seat >= 0 ? <p className="what">{me >= 0 ? "You" : "They"} put in $100{pay === 0 ? ", and it is gone" : lost > 0 ? `, so ${money(lost)} is gone` : lost < 0 ? `, and made ${money(-lost)}` : ""}. {record ? <a href={explorer("tx", record.signature)} target="_blank" rel="noreferrer">{pay ? "Paid on Solana" : "The payout on Solana"}</a> : pay ? "Being paid on Solana." : "The others are being paid."}</p>
+          {seat >= 0 ? <p className="what">{me >= 0 ? "You" : "They"} put in $100{pay === 0 ? ". The others have it" : lost > 0 ? `, so ${money(lost)} is gone` : lost < 0 ? `, and made ${money(-lost)}` : ""}. {record ? <a href={explorer("tx", record.signature)} target="_blank" rel="noreferrer">{pay ? "Paid on Solana" : "The payout on Solana"}</a> : pay ? "Being paid on Solana." : ""}</p>
             : <h1 className="line">That was someone else’s money.</h1>}
         </header>
         <div className="ink" data-below>
@@ -227,8 +229,8 @@ function Share({ game, cast, pay }: { game: Game; cast: Who[]; pay: number }) {
     a.href = URL.createObjectURL(blob);
     a.download = file.name;
     a.click();
-    await navigator.clipboard?.writeText(link).catch(() => {});
-    setNote("Saved");
+    const copied = await navigator.clipboard?.writeText(link).then(() => true, () => false);
+    setNote(copied ? "Saved. Link copied" : "Saved");
     setTimeout(() => setNote(""), 2500);
   };
   return <button className="second" onClick={share}>{note || "Send this"}</button>;
@@ -248,7 +250,7 @@ function Hindsight({ game }: { game: Game }) {
   return (
     <section className="hindsight">
       <h2>What if you had left at {secs(shown.slot)}</h2>
-      <p>You would have {money(shown.paid)}.{pick === null ? " Nothing beats that. Drag to try another time." : ""}</p>
+      <p>You would have {money(shown.paid)}.{pick === null ? " That was the best you could have done. Drag to try another time." : ""}</p>
       <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" aria-hidden>
         <path d={got.map((p, i) => `M${i + 0.5} ${h}V${h - (p.paid / Math.max(1, best.paid)) * h}`).join("")} vectorEffect="non-scaling-stroke" />
         <path className="now" d={`M${got.indexOf(shown) + 0.5} ${h}V0`} vectorEffect="non-scaling-stroke" />

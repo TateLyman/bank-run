@@ -599,7 +599,9 @@
   "knocks": {
    "files": [
     "knocks-1.mp3",
-    "knocks-2.mp3"
+    "knocks-2.mp3",
+    "knocks-3.mp3",
+    "knocks-4.mp3"
    ],
    "gain": 1.0
   }

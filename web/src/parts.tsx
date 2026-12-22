@@ -69,7 +69,7 @@ export function Live({ read, say, className, max = 400, tall = 1 }: { read: () =
         const room = el.parentElement!.clientWidth - parseFloat(box.paddingLeft) - parseFloat(box.paddingRight);
         el.style.fontSize = "100px";
         // A wide screen has the height to spare, unless it is a phone on its side.
-        const share = innerWidth > innerHeight * 1.1 && innerHeight > 560 ? 0.3 : 0.2;
+        const share = innerWidth > innerHeight * 1.1 && innerHeight > 560 ? 0.3 : innerHeight < 480 ? 0.25 : 0.2;
         el.style.fontSize = `${Math.floor(Math.min(max, innerHeight * share * tall, (room / el.offsetWidth) * 100))}px`;
       }
       id = requestAnimationFrame(step);
