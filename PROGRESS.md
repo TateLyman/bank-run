@@ -12,6 +12,9 @@
 - [x] Public address, https://bank-run-sigma.vercel.app, deployed from `main`
 - [x] Demo video (`web/public/bank-run.mp4`), `SUBMISSION.md`, `X_POST.md`
 - [x] Twelve rounds through the live page, results in `evidence/browser.json`
+- [x] A rival at the table as well as a stranger outside, in `evidence/privacy.json`; attempts to spoil a payout, in `evidence/money.json`
+- [x] Shouts settled at the deal, so they say nothing about who has left. In force from rollup slot 1,114,430,000
+- [ ] Evidence, film and README redone on the final rules
 
 ## Working on it
 
