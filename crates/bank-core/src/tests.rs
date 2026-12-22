@@ -13,7 +13,7 @@ fn rng(seed: u64) -> impl FnMut() -> u64 {
 }
 
 fn deal(seed: u64, humans: usize) -> Books {
-    deal_at(seed, humans, PEOPLE_HEARD_FROM)
+    deal_at(seed, humans, LIES_CAPPED_FROM)
 }
 
 fn deal_at(seed: u64, humans: usize, asked_slot: u64) -> Books {
@@ -281,7 +281,9 @@ fn swayed(asked_slot: u64, run: bool, by: usize) -> i32 {
 #[test]
 fn npcs_believe_a_person_sooner_than_each_other() {
     let sps = SPS as i32;
-    assert_eq!(swayed(PEOPLE_HEARD_FROM, false, 0), 9 * sps);
+    assert_eq!(swayed(LIES_CAPPED_FROM, false, 0), SHOUT_NUDGE_MAX_S * sps);
+    assert_eq!(swayed(LIES_CAPPED_FROM, true, 1), -SHOUT_NUDGE_MAX_S * sps);
+    assert_eq!(swayed(LIES_CAPPED_FROM - 1, false, 0), 9 * sps);
     assert_eq!(swayed(PEOPLE_HEARD_FROM, true, 1), -9 * sps);
     assert_eq!(swayed(PEOPLE_HEARD_FROM - 1, false, 0), 3 * sps);
     // Another NPC still counts for one second, and cannot undo a person.
@@ -290,7 +292,7 @@ fn npcs_believe_a_person_sooner_than_each_other() {
     b.hear(0, false, 10);
     b.hear(0, false, 11);
     b.hear(SEATS - 1, false, 12);
-    assert_eq!(b.nudge[SEATS - 2], 7 * sps);
+    assert_eq!(b.nudge[SEATS - 2], 5 * sps);
 }
 
 #[test]
