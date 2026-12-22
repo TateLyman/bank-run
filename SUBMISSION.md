@@ -12,7 +12,7 @@ What if a bank run was a party game?
 
 Six depositors put $100 each into a bank that is secretly running out of cash. There is one button: Withdraw. The longer you wait, the more you take. When the cash is gone the doors shut, and anyone still inside pays for everyone who got out. Nobody can see who has left. Anyone can shout "It's safe!", and anyone can lie. The NPCs will believe you. When it is over, the game reads the lies back.
 
-You are playing about six seconds after one click, alone against five NPCs or with friends by link. No wallet, no sign-up. Devnet and play money.
+The doors open about seven seconds after one click. Play alone against five NPCs, or with friends by link. No wallet, no sign-up. Devnet and play money.
 
 How it uses MagicBlock:
 
