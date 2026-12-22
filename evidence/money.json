@@ -1,0 +1,47 @@
+{
+ "what": "Our own attempts to spoil a payout on devnet.",
+ "program": "H8KgAGRT6q1HK63KjN4QcFLKS7Y8kvsVE3UXtkZMpre7",
+ "at": "2026-12-22T00:35:57.155Z",
+ "passed": 6,
+ "of": 6,
+ "checks": [
+  {
+   "what": "A stranger refunds somebody else's lobby",
+   "expected": "refused",
+   "got": "refused, TooEarly",
+   "ok": true
+  },
+  {
+   "what": "A host closes their own lobby and gets the stake back",
+   "expected": "100000 cents",
+   "got": "100000 cents",
+   "ok": true,
+   "tx": "qPTyTjPVDwPNUYoQgLv8sH5Hx6Ambbrza6LxGCiNmRyvrUuTmVqVS8Hg93ZY34gb2PPgdqRKqpoXR4e5viPpGFf"
+  },
+  {
+   "what": "Locking the table restarts the refund timer",
+   "expected": "at least 10 s later",
+   "got": "14 s later",
+   "ok": true
+  },
+  {
+   "what": "The host refunds a locked table",
+   "expected": "refused for 15 minutes",
+   "got": "refused, TooEarly",
+   "ok": true
+  },
+  {
+   "what": "A player gives their token account away mid-round. The honest player is still paid, by the rollup",
+   "expected": "7925 cents",
+   "got": "7925 cents",
+   "ok": true,
+   "tx": "3eoJK3Ays33YxTZAPpNjnUrBxeyJAEJWeRNgNidD81hn4NEttnjjSuRPfqJHhYARBm79T2o3s2fLsWayZSZ59HmB"
+  },
+  {
+   "what": "The spoiler forfeits their own share",
+   "expected": "0 cents",
+   "got": "0 cents of the 1591 they were due",
+   "ok": true
+  }
+ ]
+}

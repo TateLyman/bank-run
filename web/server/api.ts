@@ -39,17 +39,29 @@ function perVisitor(ip: string) {
 }
 
 let checked = 0;
-/** For everyone together, read from the chain, so every instance agrees. */
+/** For everyone together, read from the chain, so every instance agrees. What
+ *  counts is what the sponsor has spent in the last hour, not how often its
+ *  address was mentioned: anybody can mention an address. */
+const HOURLY = 1_200_000_000;
 async function forEveryone(me: PublicKey) {
   if (Date.now() - checked < 10_000) return;
   const [account, recent] = await Promise.all([
     base.account(me),
-    base.call<{ blockTime: number | null }[]>("getSignaturesForAddress", [me.toBase58(), { limit: 400, commitment: "confirmed" }]),
+    base.call<{ signature: string; blockTime: number | null }[]>("getSignaturesForAddress", [me.toBase58(), { limit: 1000, commitment: "confirmed" }]),
   ]);
   if (!account || account.lamports < 20_000_000) throw new Oops(503, "The sponsor wallet has run out of devnet SOL.");
   const hourAgo = Date.now() / 1000 - 3600;
-  if (recent.filter((s) => (s.blockTime ?? 0) > hourAgo).length >= 400) throw new Oops(429, "The bank is very busy. Try again in a few minutes.");
+  const then = recent.findIndex((s) => (s.blockTime ?? 0) < hourAgo);
+  const past = recent[then < 0 ? recent.length - 1 : then];
+  if (past && (await balanceAfter(past.signature, me)) - account.lamports > HOURLY) throw new Oops(429, "The bank is very busy. Try again in a few minutes.");
   checked = Date.now();
+}
+async function balanceAfter(signature: string, who: PublicKey): Promise<number> {
+  const tx = await base.call<{ meta: { postBalances: number[]; loadedAddresses?: { writable: string[]; readonly: string[] } }; transaction: { message: { accountKeys: string[] } } } | null>("getTransaction",
+    [signature, { encoding: "json", commitment: "confirmed", maxSupportedTransactionVersion: 1 }]).catch(() => null);
+  if (!tx) return 0;
+  const keys = [...tx.transaction.message.accountKeys, ...(tx.meta.loadedAddresses?.writable ?? []), ...(tx.meta.loadedAddresses?.readonly ?? [])];
+  return tx.meta.postBalances[keys.indexOf(who.toBase58())] ?? 0;
 }
 
 // ---------------------------------------------------------------- requests

@@ -168,7 +168,7 @@ export function payout(id: bigint, rentPayer: PublicKey, wallets: PublicKey[]) {
 export function refund(caller: PublicKey, id: bigint, rentPayer: PublicKey, wallets: PublicKey[]) {
   const a = addressesOf(id);
   return ix("refund",
-    [s(caller), w(a.vault), w(a.cash), w(TILL), w(rentPayer), r(TOKEN), ...wallets.map((x) => w(purseOf(x)))]);
+    [s(caller), w(a.vault), w(a.cash), r(a.books), w(TILL), w(rentPayer), r(TOKEN), ...wallets.map((x) => w(purseOf(x)))]);
 }
 
 // ---------------------------------------------------------------- accounts

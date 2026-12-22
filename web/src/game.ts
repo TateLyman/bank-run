@@ -19,7 +19,7 @@ export type Event =
   | { kind: "dealt" | "opened" | "shut" | "out" | "paid" };
 
 export type Record = { books: Books; raw: Uint8Array; signature: string };
-export type Final = { round: Round; humans: number; vrf: Uint8Array; void: boolean };
+export type Final = { round: Round; humans: number; vrf: Uint8Array; /** Rollup slot the oracle was asked, or just after. */ askedSlot: bigint; void: boolean };
 
 const store = {
   get: (k: string) => { try { return localStorage.getItem(`bank-run.${k}`); } catch { return null; } },
@@ -336,10 +336,11 @@ export class Game {
     if (over) events.push({ kind: "shut" });
     this.#set({
       phase: t.phase, round: t.round, mine: mine ?? this.mine, startSlot: Number(t.startSlot),
+      shouted: Math.max(this.shouted, t.round.shouts.slice(0, t.round.said).filter((s) => s.seat === this.seat).length),
       players: t.players.slice(0, t.humans), error: null,
       stage: t.phase >= bank.Phase.Open ? "play" : "dealing",
     });
-    if (over) this.#over({ round: t.round, humans: t.humans, vrf: t.vrf, void: t.phase === bank.Phase.Void });
+    if (over) this.#over({ round: t.round, humans: t.humans, vrf: t.vrf, askedSlot: t.startSlot, void: t.phase === bank.Phase.Void });
     events.forEach((e) => this.#emit(e));
   }
 
@@ -430,7 +431,7 @@ export class Game {
     store.set("table", "");
     this.#set({
       record, seat, busy: null, stage: "reveal", players: books.players.slice(0, books.humans),
-      final: this.final ?? { round: books.round, humans: books.humans, vrf: books.vrf, void: books.round.shut === bank.NEVER },
+      final: this.final ?? { round: books.round, humans: books.humans, vrf: books.vrf, askedSlot: books.askedSlot, void: books.round.shut === bank.NEVER },
     });
     this.#emit({ kind: "paid" });
     this.#set({ verified: await verify(books, record.raw).catch(() => null) });

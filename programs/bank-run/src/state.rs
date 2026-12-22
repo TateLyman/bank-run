@@ -70,6 +70,7 @@ pub struct Vault {
     pub locked: bool,
     pub seated: u8,
     pub stake: u64,
+    /// When the table opened, then when it locked. Timeouts count from here.
     pub opened_at: i64,
     pub rent_payer: Pubkey,
     pub host: Pubkey,

@@ -29,7 +29,7 @@ impl Rng {
         for c in bytes.chunks_mut(8) {
             c.copy_from_slice(&self.next().to_le_bytes());
         }
-        Books::deal(&bytes, npc, SPS)
+        Books::deal(&bytes, npc, SPS, SHOUTS_DRAWN_FROM)
     }
 }
 

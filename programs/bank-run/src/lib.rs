@@ -163,6 +163,8 @@ pub mod bank_run {
             Oops::TooEarly
         );
         vault.locked = true;
+        // The wait for a stuck round starts now, not when the table opened.
+        vault.opened_at = Clock::get()?.unix_timestamp;
         let books = &mut ctx.accounts.books;
         books.humans = vault.seated;
         books.players = vault.players;
@@ -230,6 +232,12 @@ pub mod bank_run {
             host || waited >= LOBBY_TIMEOUT_S
         };
         require!(ok, Oops::TooEarly);
+        // Once the result is home it is paid, never refunded.
+        let books = &ctx.accounts.books;
+        if books.owner == &crate::ID {
+            let books = Books::try_deserialize(&mut &books.try_borrow_data()?[..])?;
+            require!(books.phase != Phase::Settled, Oops::WrongPhase);
+        }
         let mut shares = [vault.stake; SEATS];
         if !vault.locked {
             shares[vault.seated as usize..].fill(0);
@@ -446,7 +454,7 @@ pub mod bank_run {
         require!(books.phase == Phase::Asked, Oops::WrongPhase);
         let npc = core::array::from_fn(|i| i >= books.humans as usize);
         books.vrf = randomness;
-        books.round = Round::deal(&stretch(&randomness), npc, SLOTS_PER_S);
+        books.round = Round::deal(&stretch(&randomness), npc, SLOTS_PER_S, books.asked_slot);
         books.phase = Phase::Dealt;
         Ok(())
     }
@@ -644,8 +652,9 @@ fn fee_vault_key() -> Pubkey {
     ephemeral_rollups_sdk::pda::magic_fee_vault_pda_from_validator(&TEE_VALIDATOR)
 }
 
-/// Send each human's share to a token account their registered wallet owns, and
-/// everything else back to the till. Then close the vault.
+/// Send each human's share to their registered wallet's own token account, and
+/// everything else back to the till. Then close the vault. A player who has shut
+/// or given away that account forfeits, so nobody can hold up the others' money.
 fn pay<'info>(
     vault: &Account<'info, Vault>,
     cash: &Account<'info, TokenAccount>,
@@ -675,12 +684,15 @@ fn pay<'info>(
     require!(purses.len() >= humans, Oops::WrongAccounts);
     let mut left = cash.amount;
     for i in 0..humans {
-        let purse = Account::<TokenAccount>::try_from(&purses[i])?;
+        if shares[i] == 0 {
+            continue;
+        }
+        let wallet = &vault.wallets[i];
         require!(
-            purse.owner == vault.wallets[i] && purse.mint == cash.mint && purse.key() != cash.key(),
+            purses[i].key() == get_associated_token_address(wallet, &cash.mint),
             Oops::WrongAccounts
         );
-        if shares[i] > 0 {
+        if Account::<TokenAccount>::try_from(&purses[i]).is_ok_and(|p| p.owner == *wallet) {
             send(purses[i].clone(), shares[i])?;
             left -= shares[i];
         }
@@ -813,6 +825,9 @@ pub struct Refund<'info> {
     pub vault: Box<Account<'info, Vault>>,
     #[account(mut, seeds = [CASH, &vault.id.to_le_bytes()], bump = vault.cash_bump)]
     pub cash: Box<Account<'info, TokenAccount>>,
+    /// CHECK: only looked at, to see whether the result is home.
+    #[account(seeds = [BOOKS, &vault.id.to_le_bytes()], bump)]
+    pub books: UncheckedAccount<'info>,
     #[account(mut, seeds = [TILL], bump)]
     pub till: Box<Account<'info, TokenAccount>>,
     /// CHECK: whoever paid the rent gets it back.

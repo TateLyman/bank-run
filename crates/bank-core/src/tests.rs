@@ -13,6 +13,10 @@ fn rng(seed: u64) -> impl FnMut() -> u64 {
 }
 
 fn deal(seed: u64, humans: usize) -> Books {
+    deal_at(seed, humans, SHOUTS_DRAWN_FROM)
+}
+
+fn deal_at(seed: u64, humans: usize, asked_slot: u64) -> Books {
     let mut r = rng(seed + 1);
     let mut bytes = [0u8; 128];
     for c in bytes.chunks_mut(8) {
@@ -20,7 +24,7 @@ fn deal(seed: u64, humans: usize) -> Books {
     }
     let mut npc = [true; SEATS];
     npc[..humans].fill(false);
-    Books::deal(&bytes, npc, SPS)
+    Books::deal(&bytes, npc, SPS, asked_slot)
 }
 
 /// No NPCs, so nothing happens unless a test makes it happen.
@@ -211,5 +215,54 @@ fn money_out_always_equals_money_in() {
                 assert_eq!(out[i], 0);
             }
         }
+    }
+}
+
+/// Of the NPCs that shout between 25 and 45 s, how many are out, and of all
+/// NPCs at the moment of each of those shouts, how many are out?
+fn tell(asked_slot: u64) -> (f64, f64) {
+    let (mut shouts, mut from_outside, mut others, mut others_out) = (0u32, 0u32, 0u32, 0u32);
+    for seed in 0..20_000 {
+        let mut b = deal_at(seed, 1, asked_slot);
+        b.advance(NEVER - 1);
+        for s in &b.shouts[..b.said as usize] {
+            if !(25 * SPS..45 * SPS).contains(&s.slot) {
+                continue;
+            }
+            shouts += 1;
+            from_outside += (b.exit[s.seat as usize] < s.slot) as u32;
+            for i in (1..SEATS).filter(|i| *i != s.seat as usize) {
+                others += 1;
+                others_out += (b.exit[i] < s.slot) as u32;
+            }
+        }
+    }
+    (from_outside as f64 / shouts as f64, others_out as f64 / others as f64)
+}
+
+#[test]
+fn a_shout_never_tells_who_has_left() {
+    // The speaker is no likelier to be out than anyone who kept quiet.
+    let (speaker, others) = tell(SHOUTS_DRAWN_FROM);
+    assert!((speaker - others).abs() < 0.01, "{speaker:.3} {others:.3}");
+    // The rule it replaced gave the speaker away every time.
+    assert_eq!(tell(0).0, 1.0);
+}
+
+#[test]
+fn what_an_npc_says_is_a_coin_toss() {
+    let (mut said, mut run) = ([0u32; 2], [0u32; 2]);
+    for seed in 0..20_000 {
+        let mut b = deal(seed, 1);
+        b.advance(NEVER - 1);
+        for s in &b.shouts[..b.said as usize] {
+            let out = (b.exit[s.seat as usize] < s.slot) as usize;
+            said[out] += 1;
+            run[out] += s.run as u32;
+        }
+    }
+    for out in 0..2 {
+        let share = run[out] as f64 / said[out] as f64;
+        assert!((share - 0.5).abs() < 0.01, "{out} {share:.3}");
     }
 }

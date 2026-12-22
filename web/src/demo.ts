@@ -12,7 +12,7 @@ export async function demo(game: Game, q: URLSearchParams) {
   const exit = q.has("exit") ? Number(q.get("exit")) : NEVER;
   const from = Number(q.get("at") ?? -300);
   const vrf = Uint8Array.from({ length: 32 }, (_, i) => (Number(q.get("seed") ?? 3) * 97 + i * 31) % 256);
-  const whole = (e: number): Round => readRound(replay(bank, vrf, 1, 100, e === NEVER ? [] : [{ slot: e, seat: 0, kind: 2 }]));
+  const whole = (e: number): Round => readRound(replay(bank, vrf, 1, 100, 2n ** 60n, e === NEVER ? [] : [{ slot: e, seat: 0, kind: 2 }]));
   const me = game.me.publicKey;
   const others = Array.from({ length: 5 }, () => Keypair.generate().publicKey);
   const mine = (at: number): Seat => ({ id, index: 0, bump: 0, player: me, dealt: true, drawer: whole(exit).drawers[0], exit: at, late: false });
@@ -23,7 +23,7 @@ export async function demo(game: Game, q: URLSearchParams) {
     case "invited": return game.pretend({ stage: "lobby", ...base, seat: -1, vault: vault(2) });
     case "trouble": return game.pretend({ stage: "lobby", error: "The connection dropped. Check your signal and try again." });
     case "dealing": return game.pretend({ stage: "dealing", ...base, took: { stake: 1900 }, txs: { stake: "x" } });
-    case "reveal": return game.pretend({ stage: "reveal", ...base, final: { round: whole(exit), humans: 1, vrf, void: q.has("void") }, pressed: exit === NEVER ? null : exit });
+    case "reveal": return game.pretend({ stage: "reveal", ...base, final: { round: whole(exit), humans: 1, vrf, askedSlot: 2n ** 60n, void: q.has("void") }, pressed: exit === NEVER ? null : exit });
   }
   let gone = exit;
   let was = 0, posted = 0;
@@ -47,7 +47,7 @@ export async function demo(game: Game, q: URLSearchParams) {
     [was, posted] = [r.said, r.posted];
     if (now >= r.shut) {
       clearInterval(id2);
-      return game.pretend({ stage: "reveal", final: { round: whole(gone), humans: 1, vrf, void: false } });
+      return game.pretend({ stage: "reveal", final: { round: whole(gone), humans: 1, vrf, askedSlot: 2n ** 60n, void: false } });
     }
     game.pretend({ round: r, mine: q.has("watch") ? null : mine(gone <= now ? gone : NEVER) }, undefined, ...events);
   }, 120);

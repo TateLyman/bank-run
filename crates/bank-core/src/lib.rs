@@ -28,6 +28,14 @@ pub const SHOUTS_PER_HUMAN: usize = 3;
 /// How far one shout moves an NPC's line, and the most all shouts together can.
 pub const SHOUT_NUDGE_S: i32 = 1;
 pub const SHOUT_NUDGE_MAX_S: i32 = 3;
+/// When an NPC shouts, in seconds: drawn before the doors open.
+pub const SHOUT_FROM_S: i64 = 6;
+pub const SHOUT_SPAN_S: i64 = 40;
+/// Rounds asked for from this rollup slot on draw every NPC's shout in advance.
+/// Before it, half the NPCs shouted only once they were out, so a late shout
+/// gave its speaker away. Older rounds still replay by the rule they were
+/// played under.
+pub const SHOUTS_DRAWN_FROM: u64 = 1_114_430_000;
 /// An NPC this close to leaving counts as worried.
 pub const WORRY_S: u32 = 6;
 
@@ -53,9 +61,9 @@ pub struct Books {
     pub react: [u32; SEATS],
     /// NPCs that say the opposite of what they think.
     pub liar: [bool; SEATS],
-    /// Slot an NPC will shout, or `NEVER` until it leaves.
+    /// Slot an NPC will shout, whether or not it has left by then.
     pub speak: [u32; SEATS],
-    /// Slots an NPC waits after leaving before it shouts.
+    /// Always 0 since `SHOUTS_DRAWN_FROM`. Before: slots from leaving to shouting.
     pub gloat: [u32; SEATS],
     /// Net effect of shouts on each NPC's line, in slots.
     pub nudge: [i32; SEATS],
@@ -108,7 +116,8 @@ impl Books {
     }
 
     /// Deal a round from random bytes. `rand` must be uniform and secret.
-    pub fn deal(rand: &[u8; 128], npc: [bool; SEATS], slots_per_s: u32) -> Self {
+    /// `asked_slot` is when the oracle was asked, and picks the shouting rule.
+    pub fn deal(rand: &[u8; 128], npc: [bool; SEATS], slots_per_s: u32, asked_slot: u64) -> Self {
         let mut b = Books { npc, ..Self::blank(slots_per_s) };
         let sps = slots_per_s as i64;
         for i in 0..SEATS {
@@ -127,11 +136,17 @@ impl Books {
             let base = (LINE_BASE_DS + LINE_PER_DRAWER_DS * b.drawers[i] as i64) * sps / 10;
             b.line[i] = (base + (sum - 1530) * sps / 32).max(LINE_MIN_S * sps) as u32;
             b.due[i] = b.line[i];
-            // 4 bytes a seat: temper, then timing. Half lie. Some shout from the
-            // queue at 6 to 25 s, the rest 1 to 4 s after they have left.
+            // 4 bytes a seat: temper, then timing. Half lie, so what an NPC says
+            // is a coin toss to anyone who cannot see its temper.
             let v = &rand[96 + i * 4..100 + i * 4];
             let when = u16::from_le_bytes([v[2], v[3]]) as i64;
             b.liar[i] = v[0] & 1 == 1;
+            if asked_slot >= SHOUTS_DRAWN_FROM {
+                b.speak[i] = (SHOUT_FROM_S * sps + SHOUT_SPAN_S * sps * when / 65535) as u32;
+                continue;
+            }
+            // The first rule: some shout from the queue at 6 to 25 s, the rest
+            // 1 to 4 s after they have left.
             b.gloat[i] = ((sps + 3 * sps * when / 65535) as u32).max(1);
             if v[1] < 128 {
                 b.speak[i] = (6 * sps + 19 * sps * when / 65535) as u32;
