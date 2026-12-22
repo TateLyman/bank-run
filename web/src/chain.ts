@@ -364,13 +364,21 @@ export class Rpc {
   async send(ixs: TransactionInstruction[], signers: Keypair[], opts: { skipPreflight?: boolean } = {}) {
     const tx = await this.build(ixs, signers[0].publicKey);
     tx.sign(...signers);
-    const signature = await this.sendRaw(tx.serialize(), opts.skipPreflight ?? true);
-    await this.confirm(signature);
+    const raw = tx.serialize();
+    const signature = await this.sendRaw(raw, opts.skipPreflight ?? true);
+    await this.confirm(signature, raw);
     return signature;
   }
-  async confirm(signature: string, timeoutMs = 45_000) {
+  /** Wait for it to land. Devnet drops about one transaction in fifty, so the
+   *  same signed bytes go out again until it does. It can only count once. */
+  async confirm(signature: string, raw: Uint8Array, timeoutMs = 60_000) {
     const until = Date.now() + timeoutMs;
+    let again = Date.now() + 1500;
     for (let wait = 40; Date.now() < until; wait = Math.min(wait * 1.5, 700)) {
+      if (Date.now() > again) {
+        again = Date.now() + 1500;
+        void this.sendRaw(raw).catch(() => {});
+      }
       const { value } = await this.call<{ value: (null | { err: unknown; confirmationStatus: string })[] }>(
         "getSignatureStatuses", [[signature]]);
       const status = value[0];

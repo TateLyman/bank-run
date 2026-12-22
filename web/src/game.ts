@@ -169,9 +169,10 @@ export class Game {
     const { id, tx } = await ask<{ id: string; tx: string }>(service, { player: this.me.publicKey.toBase58(), wallet: this.wallet ?? undefined, ...body });
     const signed = Transaction.from(bank.fromBase64(tx) as Buffer);
     signed.partialSign(this.me);
-    const signature = await base.sendRaw(signed.serialize());
+    const raw = signed.serialize();
+    const signature = await base.sendRaw(raw);
     this.#set({ txs: { ...this.txs, stake: this.txs.stake ?? signature } });
-    await base.confirm(signature);
+    await base.confirm(signature, raw);
     this.took.stake ??= Math.round(performance.now() - t0);
     return BigInt(id);
   }

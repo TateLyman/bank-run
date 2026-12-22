@@ -33,3 +33,4 @@ Newest last. Each entry says what was chosen and why.
 28. **Getting out with less than you put in is a loss, and looks like one.** Yellow paper, no coins, and the sum that is gone.
 29. **Only the browser that held a seat is told "you".** Anyone else who opens the link to a finished round reads about the hoopoe.
 30. **A host can close a table before the doors open.** Everyone gets their stake back. A guest can only walk out, because the program has no way to give back one seat.
+31. **A transaction is sent again until it lands.** In one run of 106 stakes devnet lost 2, and the page used to wait 45 seconds and give up. Now the same signed bytes go out every second and a half. They can only count once.
