@@ -228,8 +228,13 @@ export class Game {
     return this.#guard("lobby", async (run) => {
       void this.warm();
       this.#set({ busy: "Back in the queue" });
-      const sit = () => this.#sponsored("open", { after: id.toString(), friends });
-      const next = await sit().catch((e) => { if (e instanceof bank.RpcError) return sit(); throw e; }); // two opened it at once
+      // Two can open it at once. The slower one is refused, waits a moment and joins.
+      const sit = (tries: number): Promise<bigint> => this.#sponsored("open", { after: id.toString(), friends }).catch(async (e) => {
+        if (!(e instanceof bank.RpcError) || !tries) throw e;
+        await bank.sleep(900);
+        return sit(tries - 1);
+      });
+      const next = await sit(3);
       if (run !== this.#run) return;
       store.set("table", next.toString());
       history.replaceState(null, "", `#table=${next}`);

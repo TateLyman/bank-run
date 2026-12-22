@@ -126,9 +126,17 @@ const actions: Record<string, (ask: Ask) => Promise<unknown>> = {
       const friends = Array.isArray(ask.friends) ? ask.friends.slice(0, bank.SEATS).map(String) : [];
       id = bank.nextTable(idOf(ask.after));
       for (let i = 0; i < 6; i++, id = bank.nextTable(id)) {
-        const vault = await vaultOf(id);
+        let vault = await vaultOf(id);
+        if (!vault) {
+          const [last] = await base.call<{ blockTime?: number }[]>("getSignaturesForAddress", [bank.addressesOf(id).vault.toBase58(), { limit: 1 }]);
+          if (!last) break; // nobody has ever opened it
+          // A friend may have opened it this very second, and not every node knows yet.
+          for (let k = 0; k < 8 && !vault && Date.now() / 1000 - (last.blockTime ?? Infinity) < 20; k++) {
+            await bank.sleep(400);
+            vault = await vaultOf(id);
+          }
+        }
         if (vault && !vault.locked && vault.seated < bank.SEATS && friends.includes(vault.players[0].toBase58())) return actions.join({ ...ask, id: id.toString() });
-        if (!vault && !(await base.call<unknown[]>("getSignaturesForAddress", [bank.addressesOf(id).vault.toBase58(), { limit: 1 }])).length) break;
       }
     }
     const ixs = [bank.faucet(me, player)];
