@@ -11,7 +11,7 @@
 - [x] Evidence run of 104 rounds, results in `evidence/rounds.json`
 - [x] Public address, https://bank-run-sigma.vercel.app, deployed from `main`
 - [x] Demo video (`web/public/bank-run.mp4`), `SUBMISSION.md`, `X_POST.md`
-- [ ] Ten rounds through the live page, results in `evidence/browser.json`
+- [x] Twelve rounds through the live page, results in `evidence/browser.json`
 
 ## Working on it
 

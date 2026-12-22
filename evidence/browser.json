@@ -1,0 +1,191 @@
+{
+ "what": "Our own test runs, played through the real page in headless Chrome. Every player is this script and the other five are NPCs.",
+ "site": "https://bank-run-sigma.vercel.app/",
+ "measuredFrom": "a cloud machine behind a proxy",
+ "summary": {
+  "rounds": 12,
+  "paidOnSolana": 12,
+  "replayMatched": 12,
+  "pageErrors": 0,
+  "loadMs": {
+   "median": 930,
+   "worst": 1528,
+   "of": 12
+  },
+  "clickToRoundMs": {
+   "median": 5029,
+   "worst": 5494,
+   "of": 12
+  },
+  "clickToDoorsOpenMs": {
+   "median": 6816,
+   "worst": 7289,
+   "of": 12
+  },
+  "withdrawShownMs": {
+   "median": 794,
+   "worst": 908,
+   "of": 9
+  },
+  "attemptsThatFailed": 0
+ },
+ "failures": [],
+ "rounds": [
+  {
+   "at": "2026-12-22T00:01:47.106Z",
+   "screen": "390x844",
+   "pressedAfterS": 12,
+   "loadMs": 929,
+   "clickToRoundMs": 4606,
+   "clickToDoorsOpenMs": 6409,
+   "withdrawShownMs": 766,
+   "got": "$44.23",
+   "payout": "5CDUhKYedywTA72rvLZdpPoXFxdnN5pSZnV7iPYueT9yeJXu1woqpqnjqMbqRBPZV9eN2EVmnCZVosNC4owoqowu",
+   "replayMatched": true,
+   "errors": []
+  },
+  {
+   "at": "2026-12-22T00:01:47.111Z",
+   "screen": "360x640",
+   "pressedAfterS": 26,
+   "loadMs": 1025,
+   "clickToRoundMs": 5158,
+   "clickToDoorsOpenMs": 6963,
+   "withdrawShownMs": 780,
+   "got": "$178.67",
+   "payout": "PFWf9ygep38UdF4KWjLTh9q2u76fwNjJmi9T5XCnWGT1TtjPjZ2sRNjokZEcvGYBdvWJp3bGXPWHjiMjTtnCG5T",
+   "replayMatched": true,
+   "errors": []
+  },
+  {
+   "at": "2026-12-22T00:01:47.092Z",
+   "screen": "1440x810",
+   "pressedAfterS": 19,
+   "loadMs": 1528,
+   "clickToRoundMs": 5250,
+   "clickToDoorsOpenMs": 6556,
+   "withdrawShownMs": 794,
+   "got": "$24.21",
+   "payout": "2Rdj9eK2XjpKfDn3A7h63GB2qRUWizZ8rWKdTDKbNWn2LzfPiCj4NgQY7GMYRVjdYXeLfiLDocm77Fi9r3fwwcaC",
+   "replayMatched": true,
+   "errors": []
+  },
+  {
+   "at": "2026-12-22T00:02:42.175Z",
+   "screen": "844x390",
+   "pressedAfterS": null,
+   "loadMs": 485,
+   "clickToRoundMs": 4981,
+   "clickToDoorsOpenMs": 6776,
+   "withdrawShownMs": null,
+   "got": "$0.00",
+   "payout": "2fzRbgJZ71wa4CdwzkBA8tAVxXJR6VWS8ntMW1D5RmoJurT1vs318TQb3DE9xwzNHB7e2rJyNP9rsFWtNR1N7xsr",
+   "replayMatched": true,
+   "errors": []
+  },
+  {
+   "at": "2026-12-22T00:02:36.577Z",
+   "screen": "768x1024",
+   "pressedAfterS": 33,
+   "loadMs": 589,
+   "clickToRoundMs": 5000,
+   "clickToDoorsOpenMs": 6816,
+   "withdrawShownMs": 813,
+   "got": "$104.08",
+   "payout": "3sY6D251p54BDhiqQAKUZvRzu4SgS2vt3CB3KvneLeMn9zBG1EswYzoy8tTYZzmiWLkBZCpz3h6jwGh2VvuAB6Lk",
+   "replayMatched": true,
+   "errors": []
+  },
+  {
+   "at": "2026-12-22T00:02:51.919Z",
+   "screen": "390x844",
+   "pressedAfterS": 22,
+   "loadMs": 930,
+   "clickToRoundMs": 5004,
+   "clickToDoorsOpenMs": 6804,
+   "withdrawShownMs": 769,
+   "got": "$10.24",
+   "payout": "5qXcipuBcacTXjid6USXLKrhrr6DHRQ2ZXi2pmLZ9XuxjWAd23mX6rcY21PsTmptNVJcsTfyw2SuwyvYYHMGWgAB",
+   "replayMatched": true,
+   "errors": []
+  },
+  {
+   "at": "2026-12-22T00:03:42.353Z",
+   "screen": "1440x810",
+   "pressedAfterS": 29,
+   "loadMs": 617,
+   "clickToRoundMs": 5182,
+   "clickToDoorsOpenMs": 6994,
+   "withdrawShownMs": 854,
+   "got": "$291.01",
+   "payout": "45wEDLawZQZQDZJT8jM9Pboqt4at2tDW9HEpWXnq17J3Ekvxe4pavZWzNUc7shtUK9Nr77SbmEj2mf4TAxAGHZYq",
+   "replayMatched": true,
+   "errors": []
+  },
+  {
+   "at": "2026-12-22T00:03:47.178Z",
+   "screen": "360x640",
+   "pressedAfterS": 36,
+   "loadMs": 512,
+   "clickToRoundMs": 4516,
+   "clickToDoorsOpenMs": 6327,
+   "withdrawShownMs": 828,
+   "got": "$71.85",
+   "payout": "2PRL8HuajyL3DhpZYchZXuAFhM1q2raHhp37cF7FTxFU63X7NMPXcyAPF5S7C5u6S6C2iXCqD3ju975K1G9Q119E",
+   "replayMatched": true,
+   "errors": []
+  },
+  {
+   "at": "2026-12-22T00:04:05.841Z",
+   "screen": "768x1024",
+   "pressedAfterS": 18,
+   "loadMs": 1409,
+   "clickToRoundMs": 5494,
+   "clickToDoorsOpenMs": 7289,
+   "withdrawShownMs": 908,
+   "got": "$10.99",
+   "payout": "3WKL8cKqkyzjpjM34Be4z3wnFpzzrZM4qiEhw6hZ7YZ6SecbZZ7kW52XJDFwiyWyPWYDzzZDbKjggHHUx7scEjfL",
+   "replayMatched": true,
+   "errors": []
+  },
+  {
+   "at": "2026-12-22T00:04:35.457Z",
+   "screen": "844x390",
+   "pressedAfterS": null,
+   "loadMs": 1097,
+   "clickToRoundMs": 5469,
+   "clickToDoorsOpenMs": 7266,
+   "withdrawShownMs": null,
+   "got": "$0.00",
+   "payout": "KYstgFJnXuPNXWp1NzN6t4LcSHjBiBfQiS8mykJtz2Bua1G2a7JxHDJQzAQe63UbChdXNsQqRAn9LuHKmc1HHBb",
+   "replayMatched": true,
+   "errors": []
+  },
+  {
+   "at": "2026-12-22T00:04:59.699Z",
+   "screen": "390x844",
+   "pressedAfterS": null,
+   "loadMs": 972,
+   "clickToRoundMs": 4998,
+   "clickToDoorsOpenMs": 6793,
+   "withdrawShownMs": null,
+   "got": "$0.00",
+   "payout": "3LzKQV88HS32815NX5YEmSFqryA5DQiVKAsEp76Hg65Q6obyyDwTJPmZNREtRQ4txmt4TFoPtt5QUX91axmi5CoZ",
+   "replayMatched": true,
+   "errors": []
+  },
+  {
+   "at": "2026-12-22T00:05:09.899Z",
+   "screen": "1440x810",
+   "pressedAfterS": 14,
+   "loadMs": 889,
+   "clickToRoundMs": 5029,
+   "clickToDoorsOpenMs": 6843,
+   "withdrawShownMs": 770,
+   "got": "$34.35",
+   "payout": "4xSRPJ8eGAA2UT6UA7h2ee1xQwFByFkpRACDvBknafSu5N9uW6sy3CDP1c8GMZg7VzqVSJZE8dzKcYxruy12fyKN",
+   "replayMatched": true,
+   "errors": []
+  }
+ ]
+}

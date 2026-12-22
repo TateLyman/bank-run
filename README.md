@@ -85,6 +85,17 @@ From [`evidence/rounds.json`](evidence/rounds.json): 104 rounds played by our ow
 
 The scripts ran in a cloud machine behind a proxy, so the times include its distance from the rollup.
 
+From [`evidence/browser.json`](evidence/browser.json): 12 rounds our script played through this site in headless Chrome on 22 December 2026, against five NPCs, at phone, tablet and desktop sizes. All 12 were paid on Solana, all 12 replays matched, and the page threw no errors.
+
+| | Median | Slowest |
+|---|---|---|
+| Opening the page to the button | 930 ms | 1,528 ms |
+| Pressing **Put in $100** to the round | 5,029 ms | 5,494 ms |
+| Pressing **Put in $100** to the doors opening | 6,816 ms | 7,289 ms |
+| Withdrawal, from pressing to the page saying so (9 withdrawals) | 794 ms | 908 ms |
+
+The proxy slows each request from Chrome on that machine, so a browser on an ordinary connection should see shorter times.
+
 ## Is it a fair game?
 
 `cargo run --release -p sim` plays 300,000 rounds for each plan with the program's own code. Results are in [`evidence/simulator.json`](evidence/simulator.json). One player against five NPCs:
@@ -133,6 +144,7 @@ cd web && npm install
 export SPONSOR=path/to/devnet-key.json
 node scripts/round.ts                   # one whole round, printed as it happens
 node scripts/evidence.ts 104 8          # rewrites evidence/rounds.json
+node scripts/browser.ts <address> 12 3  # rewrites evidence/browser.json, needs Playwright
 PEEK=6gVkSMraL2BaTXVEmvHZVqtThGFWVvmffmxs4o56brNf node scripts/breakin.ts
 
 SPONSOR_KEY="$(cat $SPONSOR)" npx vite  # the game, at localhost:5173
