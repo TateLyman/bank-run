@@ -15,6 +15,9 @@ pub const SHOWN_SLOTS: u64 = 2 * SLOTS_PER_S as u64;
 /// Solana-side escape hatches, in seconds.
 pub const LOBBY_TIMEOUT_S: i64 = 1800;
 pub const STUCK_TIMEOUT_S: i64 = 900;
+/// A locked table is dealt within this or never. The longest round then ends
+/// well before `STUCK_TIMEOUT_S`.
+pub const DEAL_BEFORE_S: i64 = 600;
 
 /// Play dollars have two decimals.
 pub const MAX_STAKE: u64 = 1_000_00;

@@ -131,7 +131,7 @@ export function Reveal({ game }: { game: Game }) {
   const p = step.kind === "poster" ? step.poster : null;
   return (
     <main className="hero reveal" onClick={on}>
-      {dark > 0 && <div className={`doors ${dark > 1 ? "full" : ""}`} aria-hidden><i /><i /></div>}
+      {step.kind === "doors" && dark > 0 && <div className={`doors ${dark > 1 ? "full" : ""}`} aria-hidden><i /><i /></div>}
       <header data-above aria-live="polite">
         {step.kind === "shut" && <h1 className="huge">Shut.</h1>}
         {step.kind === "verdict" && <h1 className="said"><span>{v.small}</span> <b>{v.big}</b> <span>{v.after}</span></h1>}

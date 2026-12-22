@@ -170,6 +170,8 @@ pub mod bank_run {
         books.players = vault.players;
         books.wallets = vault.wallets;
         books.phase = Phase::Locked;
+        // Until the doors shut this holds the second the table locked, for `deal`.
+        books.done_slot = vault.opened_at as u64;
         let npcs = (SEATS - vault.seated as usize) as u64;
         token::transfer(
             CpiContext::new_with_signer(
@@ -410,6 +412,10 @@ pub mod bank_run {
             books.phase == Phase::Sealed && books.seated == (1 << books.humans) - 1,
             Oops::WrongPhase
         );
+        // A round dealt late could still be running when its stakes can be
+        // refunded, and a loser would take theirs back.
+        let waited = Clock::get()?.unix_timestamp - books.done_slot as i64;
+        require!(waited < DEAL_BEFORE_S, Oops::WrongPhase);
         books.phase = Phase::Asked;
         books.asked_slot = Clock::get()?.slot;
         let books_ai = books.to_account_info();

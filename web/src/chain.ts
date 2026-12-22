@@ -159,6 +159,14 @@ export function settle(id: bigint, humans: number) {
   ]);
 }
 
+/** Is this step a deposit? And is it exactly the one we would have written? */
+export const isJoin = (ix: TransactionInstruction) => ix.programId.equals(PROGRAM) && IX.join.every((b, k) => ix.data[k] === b);
+/** Somebody else's program, asking for this player's signature. */
+export const isForeign = (ix: TransactionInstruction, me: PublicKey) => !ix.programId.equals(PROGRAM) && ix.keys.some((k) => k.pubkey.equals(me));
+export const sameStep = (a: TransactionInstruction, b: TransactionInstruction) =>
+  a.programId.equals(b.programId) && a.data.length === b.data.length && a.data.every((x, k) => x === b.data[k]) &&
+  a.keys.length === b.keys.length && a.keys.every((k, n) => k.pubkey.equals(b.keys[n].pubkey));
+
 export function payout(id: bigint, rentPayer: PublicKey, wallets: PublicKey[]) {
   const a = addressesOf(id);
   return ix("payout",
@@ -388,6 +396,22 @@ export class Rpc {
     }
     throw new Error(`transaction ${signature} did not land in ${timeoutMs / 1000} s`);
   }
+}
+
+/** Seal the books, seat every human and ask for the drawers. Anyone may take
+ *  any of these steps. If somebody has already taken one, the short way is
+ *  refused, so each is then tried alone and the ones already done are passed over. */
+export async function setOut(tee: Rpc, id: bigint, humans: number, who: Keypair): Promise<string> {
+  const seats = range(humans).map((i) => takeSeat(id, i));
+  const short = humans < 4 ? [[seal(id), ...seats, deal(id)]] : [[seal(id), ...seats.slice(0, 3)], [...seats.slice(3), deal(id)]];
+  let last = "";
+  try {
+    for (const ixs of short) last = await tee.send(ixs, [who]);
+  } catch (e) {
+    for (const one of [seal(id), ...seats, deal(id), tick(id, humans)]) last = await tee.send([one], [who]).catch(() => last);
+    if (!(await tee.account(addressesOf(id).table, "processed"))) throw e;
+  }
+  return last;
 }
 
 /** Prove to the private rollup who we are. The token goes on every request. */

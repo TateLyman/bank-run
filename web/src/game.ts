@@ -169,6 +169,10 @@ export class Game {
     const t0 = performance.now();
     const { id, tx } = await ask<{ id: string; tx: string }>(service, { player: this.me.publicKey.toBase58(), wallet: this.wallet ?? undefined, ...body });
     const signed = Transaction.from(bank.fromBase64(tx) as Buffer);
+    // The server wrote this. Sign nothing that would pay our winnings to anyone else.
+    const mine = bank.join(this.me.publicKey, this.wallet ? new PublicKey(this.wallet) : this.me.publicKey, BigInt(id));
+    const seats = signed.instructions.filter((ix) => bank.isJoin(ix));
+    if (seats.length !== Number(service === "open" || service === "join") || seats.some((ix) => !bank.sameStep(ix, mine)) || signed.instructions.some((ix) => bank.isForeign(ix, this.me.publicKey))) throw new Error("The server sent back the wrong deposit, so nothing was signed.");
     signed.partialSign(this.me);
     const raw = signed.serialize();
     const signature = await base.sendRaw(raw);
@@ -187,7 +191,8 @@ export class Game {
     // A round in play always has its own link: to reload, or for a stranger to try the books.
     history.replaceState(null, "", `#table=${id}`);
     this.#set({ id, seat: 0, players: [this.me.publicKey] });
-    await this.#deal(id, 1);
+    // If this fails the watch below tries again: the stake is already down.
+    await this.#deal(id, 1).catch(console.warn);
     await this.#watch(run);
   });
 
@@ -275,7 +280,7 @@ export class Game {
     this.#set({ busy: "Hold on", error: null });
     try {
       await this.#sponsored("lock", { id: id.toString() });
-      await this.#deal(id, humans);
+      await this.#deal(id, humans).catch(console.warn);
     } catch (e) {
       console.error(e);
       this.#set({ error: friendly(e as Error) });
@@ -287,12 +292,8 @@ export class Game {
   async #deal(id: bigint, humans: number) {
     const t0 = performance.now();
     const tee = await this.warm();
-    const seats = Array.from({ length: humans }, (_, i) => bank.takeSeat(id, i));
-    const steps = humans < 4 ? [[bank.seal(id), ...seats, bank.deal(id)]] : [[bank.seal(id), ...seats.slice(0, 3)], [...seats.slice(3), bank.deal(id)]];
-    for (const ixs of steps) {
-      const signature = await tee.send(ixs, [this.me]);
-      this.#set({ txs: { ...this.txs, seal: signature } });
-    }
+    const seal = await bank.setOut(tee, id, humans, this.me);
+    this.#set({ txs: { ...this.txs, seal: this.txs.seal ?? seal } });
     this.took.deal = Math.round(performance.now() - t0);
   }
 
@@ -320,9 +321,9 @@ export class Game {
         }).catch(() => {}).finally(() => flying--);
       }
       if (this.phase === bank.Phase.Open) this.#nudge(tee);
-      // Nobody set the table: any seated player may do it.
-      if (this.phase < 0 && missing > 5 && performance.now() > dealtBy && this.seat > 0) {
-        dealtBy = performance.now() + 8000;
+      // Nobody set the table, or somebody stopped half way: any player may do it.
+      if (this.seat >= 0 && performance.now() > dealtBy && (this.phase < 0 ? missing > 5 : this.phase < bank.Phase.Open)) {
+        dealtBy = performance.now() + 6000;
         void this.#deal(this.id!, this.players.length).catch(() => {});
       }
       // The table is gone but we never saw the end, after a reload for example.
@@ -446,15 +447,21 @@ export class Game {
   async #payday(run: number) {
     const { vault } = bank.addressesOf(this.id!);
     const t0 = performance.now();
-    let helped = false;
+    let [settleAt, tidyAt] = [8_000, 20_000];
     while (run === this.#run) {
       const found = await findRecord(vault).catch(() => null);
       if (run !== this.#run) return;
       if (found) return this.#recorded(found);
       const waited = performance.now() - t0;
-      if (waited > 25_000 && !helped) {
-        helped = true;
+      // The crank does this. If it has stopped, anyone may, and so do we.
+      if (waited > settleAt && this.players.length) {
+        settleAt = waited + 10_000;
+        void this.warm().then((tee) => tee.send([bank.settle(this.id!, this.players.length)], [this.me])).catch(() => {});
+      }
+      if (waited > tidyAt) {
+        tidyAt = waited * 1.6;
         void ask("tidy", { id: this.id!.toString() }).catch(() => {});
+        if (this.final && (await this.#vault(this.id!).catch(() => this.vault ?? {})) === null && !(await findRecord(vault).catch(() => null))) throw new Error("The rollup went quiet, so everyone got their $100 back.");
       }
       if (waited > 9_000 && !this.final) throw new Error("There is no table at that link. It may have closed before it started.");
       await bank.sleep(900);
@@ -469,6 +476,7 @@ export class Game {
       final: this.final ?? { round: books.round, humans: books.humans, vrf: books.vrf, askedSlot: books.askedSlot, void: books.round.shut === bank.NEVER },
     });
     this.#emit({ kind: "paid" });
+    if (!this.watching) void ask("tidy", {}).catch(() => {}); // and look in on tables that others left half done
     this.#set({ verified: await verify(books, record.raw).catch(() => null) });
   }
 

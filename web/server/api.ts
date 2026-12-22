@@ -29,10 +29,16 @@ class Oops extends Error {
 
 const seen = new Map<string, number[]>();
 /** Per visitor, kept in this instance's memory: a speed bump, not a wall. */
-function perVisitor(ip: string) {
+function perVisitor(ip: string, opening: boolean) {
   const now = Date.now();
   const mine = (seen.get(ip) ?? []).filter((t) => now - t < 600_000);
   if (mine.length >= 40) throw new Oops(429, "That is a lot of deposits. Try again in a few minutes.");
+  // A new table costs the sponsor rent, so nobody gets many of those.
+  if (opening) {
+    const opened = (seen.get(`${ip} open`) ?? []).filter((t) => now - t < 600_000);
+    if (opened.length >= 20) throw new Oops(429, "That is a lot of tables. Try again in a few minutes.");
+    seen.set(`${ip} open`, [...opened, now]);
+  }
   mine.push(now);
   seen.set(ip, mine);
   if (seen.size > 5000) seen.clear();
@@ -158,21 +164,23 @@ const actions: Record<string, (ask: Ask) => Promise<unknown>> = {
 
   /** Finish tables that stopped half way. Every step here is open to anyone. */
   async tidy(ask) {
-    if (ask.id !== undefined) return { done: [await mend(await vaultOf(idOf(ask.id)), 0)] };
+    if (ask.id !== undefined) return { done: [await mend(await vaultOf(idOf(ask.id)), true)] };
     const found = await base.call<{ account: { data: [string, string] } }[]>("getProgramAccounts",
       [bank.PROGRAM.toBase58(), { encoding: "base64", commitment: "confirmed", filters: [{ memcmp: { offset: 0, bytes: bank.base58(Uint8Array.from(ACCOUNT.Vault)) } }] }]);
     const vaults = found.map((f) => bank.readVault(Uint8Array.from(Buffer.from(f.account.data[0], "base64"))));
-    vaults.sort((a, b) => Number(a.openedAt - b.openedAt));
-    return { open: vaults.length, done: await Promise.all(vaults.slice(0, 4).map((v) => mend(v, 180))) };
+    // Only the ones that have run out of time: a round that should have ended, a lobby nobody came to.
+    const late = vaults.filter((v) => Date.now() / 1000 - Number(v.openedAt) > (v.locked ? 240 : 1830)).sort((a, b) => Number(a.openedAt - b.openedAt));
+    return { open: vaults.length, late: late.length, done: await Promise.all(late.slice(0, 8).map((v) => mend(v, false))) };
   },
 };
 
-async function mend(v: bank.Vault | null, minAge: number): Promise<string> {
+/** `asked` by someone at that table. Otherwise a round nobody dealt is left to be
+ *  refunded: dealing it now would only cost the players their stakes. */
+async function mend(v: bank.Vault | null, asked: boolean): Promise<string> {
   if (!v) return "closed";
   const me = sponsor();
   const at = bank.addressesOf(v.id);
   const age = Date.now() / 1000 - Number(v.openedAt);
-  if (age < minAge) return "young";
   const wallets = v.wallets.slice(0, v.seated);
   try {
     if (!v.locked) {
@@ -181,29 +189,33 @@ async function mend(v: bank.Vault | null, minAge: number): Promise<string> {
       return "refunded";
     }
     const books = await base.account(at.books);
-    if (books?.owner === bank.PROGRAM.toBase58()) {
-      if (bank.readBooks(books.data).phase === bank.Phase.Settled) {
-        const purses = await Promise.all(wallets.map((x) => base.account(bank.purseOf(x))));
-        const missing = wallets.filter((_, i) => !purses[i]).map((x) => createPurse(me.publicKey, x));
-        await base.send([...missing, bank.payout(v.id, v.rentPayer, wallets)], [me]);
-        return "paid";
-      }
-      await base.send([bank.sendIn(me.publicKey, v.id)], [me]);
+    const home = books?.owner === bank.PROGRAM.toBase58();
+    if (home && bank.readBooks(books.data).phase === bank.Phase.Settled) {
+      const purses = await Promise.all(wallets.map((x) => base.account(bank.purseOf(x))));
+      const missing = wallets.filter((_, i) => !purses[i]).map((x) => createPurse(me.publicKey, x));
+      await base.send([...missing, bank.payout(v.id, v.rentPayer, wallets)], [me]);
+      return "paid";
     }
-    const anyone = Keypair.generate();
-    const tee = await bank.teeRpc(anyone);
-    if (!(await tee.account(at.table))) {
-      await tee.send([bank.seal(v.id)], [anyone]);
-      for (let i = 0; i < v.seated; i++) await tee.send([bank.takeSeat(v.id, i)], [anyone]);
-      await tee.send([bank.deal(v.id)], [anyone]);
-      return "dealt";
-    }
-    return "in play";
-  } catch (e) {
+    // No round lasts a quarter of an hour. The vault never left Solana.
     if (age > 930) {
       await base.send([bank.refund(me.publicKey, v.id, v.rentPayer, wallets)], [me]);
       return "refunded";
     }
+    if (!asked) return "left for its refund";
+    if (home) await base.send([bank.sendIn(me.publicKey, v.id)], [me]);
+    const anyone = Keypair.generate();
+    const tee = await bank.teeRpc(anyone);
+    const table = await tee.account(at.table);
+    const phase = table ? bank.readTable(table.data).phase : -1;
+    if (phase < bank.Phase.Open) {
+      await bank.setOut(tee, v.id, v.seated, anyone);
+      return "dealt";
+    }
+    // The crank keeps time and goes home by itself. If it stopped, do its work.
+    const over = phase !== bank.Phase.Open;
+    await tee.send([over ? bank.settle(v.id, v.seated) : bank.tick(v.id, v.seated)], [anyone]);
+    return over ? "settled" : "in play";
+  } catch (e) {
     return `stuck: ${String(e).slice(0, 160)}`;
   }
 }
@@ -229,9 +241,10 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
     res.end(JSON.stringify(x));
   };
   try {
-    const action = actions[new URL(req.url ?? "/", "http://x").searchParams.get("do") ?? ""];
+    const what = new URL(req.url ?? "/", "http://x").searchParams.get("do") ?? "";
+    const action = Object.hasOwn(actions, what) ? actions[what] : null;
     if (!action || req.method !== "POST") throw new Oops(404, "No such service.");
-    perVisitor(String(req.headers["x-forwarded-for"] ?? req.socket.remoteAddress).split(",")[0]);
+    perVisitor(String(req.headers["x-forwarded-for"] ?? req.socket.remoteAddress).split(",")[0], what === "open");
     answer(200, await action(await body(req)));
   } catch (e) {
     if (e instanceof Oops) return answer(e.status, { error: e.message });
