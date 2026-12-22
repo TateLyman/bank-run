@@ -52,6 +52,7 @@ struct Tally {
     ret_sq: f64,
     len_s: f64,
     ruined: u64,
+    me_ruined: u64,
     nobody: u64,
     bad_sum: u64,
 }
@@ -104,6 +105,7 @@ fn play(rng: &mut Rng, plans: &[Option<Plan>; SEATS], t: &mut Tally) {
     t.bad_sum += (out.iter().sum::<u64>() != pot) as u64;
     if b.exits > 0 {
         t.ruined += b.exit.iter().filter(|e| **e == NEVER).count() as u64;
+        t.me_ruined += (b.exit[me] == NEVER) as u64;
     }
 }
 
@@ -129,6 +131,7 @@ fn run(rounds: u64, plans: [Option<Plan>; SEATS]) -> Tally {
         sum.ret_sq += t.ret_sq;
         sum.len_s += t.len_s;
         sum.ruined += t.ruined;
+        sum.me_ruined += t.me_ruined;
         sum.nobody += t.nobody;
         sum.bad_sum += t.bad_sum;
     }
@@ -142,7 +145,7 @@ fn vs_npcs(p: Plan) -> [Option<Plan>; SEATS] {
 /// Best plan for seat 0 against `rest`, by grid search on `n` rounds each.
 fn best(n: u64, rest: Option<Plan>, slopes: &[f64], heeds: &[f64]) -> Plan {
     let mut top = (f64::MIN, at(0.0));
-    for base in (14..=56).step_by(3) {
+    for base in (8..=56).step_by(3) {
         for &slope in slopes {
             for &heed in heeds {
                 let p = Plan { base: base as f64, slope, heed };
@@ -163,16 +166,16 @@ fn row(name: &str, p: Plan, t: Tally) -> String {
     let mean = t.ret / n;
     let se = ((t.ret_sq / n - mean * mean) / n).sqrt();
     format!(
-        "    {{\"plan\":\"{name}\",\"base\":{},\"per_drawer\":{},\"per_exit_shown\":{},\"return\":{mean:.4},\"std_err\":{se:.4},\"mean_round_s\":{:.1},\"ruined_share\":{:.3},\"nobody_escaped\":{:.4},\"payout_mismatches\":{}}}",
-        p.base, p.slope, p.heed, t.len_s / n, t.ruined as f64 / n / 6.0, t.nobody as f64 / n, t.bad_sum
+        "    {{\"plan\":\"{name}\",\"base\":{},\"per_drawer\":{},\"per_exit_shown\":{},\"return\":{mean:.4},\"std_err\":{se:.4},\"mean_round_s\":{:.1},\"this_player_ruined\":{:.3},\"all_six_ruined_on_average\":{:.3},\"nobody_escaped\":{:.4},\"payout_mismatches\":{}}}",
+        p.base, p.slope, p.heed, t.len_s / n, t.me_ruined as f64 / n, t.ruined as f64 / n / 6.0, t.nobody as f64 / n, t.bad_sum
     )
 }
 
 fn main() {
     let rounds: u64 = std::env::args().nth(1).and_then(|a| a.parse().ok()).unwrap_or(300_000);
     let grid = rounds / 15;
-    let slopes = [0.0, 0.8, 1.2, 1.6, 2.0];
-    let heeds = [0.0, 2.5, 5.0, 7.5];
+    let slopes = [0.0, 0.8, 1.2, 1.6, 2.0, 2.4, 2.8];
+    let heeds = [0.0, 2.5, 5.0, 7.5, 10.0, 12.5, 15.0, 17.5];
 
     let informed = best(grid, None, &slopes[1..], &heeds);
     let steady = best(grid, None, &[0.0], &heeds);

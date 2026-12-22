@@ -53,8 +53,11 @@ export function Reveal({ game }: { game: Game }) {
         sound.play("slam");
         navigator.vibrate?.([70, 40, 160]);
         setDark(1);
-        after(83, () => { setDark(2); set(() => ({}), "shut"); });
-        after(185, () => { setDark(0); jolt(); });
+        after(83, () => {
+          setDark(2);
+          set(() => ({}), "shut");
+          after(110, () => { setDark(0); jolt(); }); // from here, so a slow phone gets its darkness too
+        });
         break;
       case "shut":
         set(trapped(lost), "shut");
@@ -119,7 +122,7 @@ export function Reveal({ game }: { game: Game }) {
   const cash = round.drawers.reduce((a, b) => a + b, 0);
   const p = step.kind === "poster" ? step.poster : null;
   return (
-    <main className={`hero reveal ${step.kind}`} onClick={on}>
+    <main className="hero reveal" onClick={on}>
       {dark > 0 && <div className={`doors ${dark > 1 ? "full" : ""}`} aria-hidden><i /><i /></div>}
       <header data-above aria-live="polite">
         {step.kind === "shut" && <h1 className="huge">Shut.</h1>}

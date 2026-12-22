@@ -169,6 +169,7 @@ input[type="range"]::-moz-range-thumb { width: 16px; height: 34px; background: v
   .play > header { width: 100%; }
   .play > header > :not(.fuse, .row) { max-width: 49%; }
   .queue > header { width: 40%; }
+  .queue h1.line { font-size: min(4.9vw, 12dvh); }
   .hall h1 { font-size: min(18.4vw, 38dvh); }
   .lede { font-size: clamp(20px, 1.9vw, 30px); }
   .hero > .ink { display: grid; grid-template-columns: auto 1fr; align-items: center; }

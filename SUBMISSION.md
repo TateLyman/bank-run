@@ -16,7 +16,7 @@ You are playing about six seconds after one click, alone against five NPCs or wi
 
 How it uses MagicBlock:
 
-- Private Ephemeral Rollup. The six drawers, every withdrawal and the moment the bank dies are in an account no login can read. Without that there is no game. We attacked it 25 ways as a stranger with a valid login, and published the answers.
+- Private Ephemeral Rollup. The six drawers, every withdrawal and the moment the bank dies are in an account no login can read. Without that there is no game. We attacked it 39 ways, as a stranger with a valid login, as a visitor with none and as a rival at the same table, and published the answers.
 - VRF. The oracle fills the drawers and sets the NPCs' nerve. Nobody can know when the bank dies, us included.
 - 10 ms blocks with no fees. When a statement drops, several people press at once. The order they land in decides who is ruined.
 - Hydra crank. The bank keeps time, posts statements and shuts its own doors with no server and no open browser tab.

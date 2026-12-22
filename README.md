@@ -32,7 +32,7 @@ Empty seats are filled by NPCs, and the game says so wherever they appear. Send 
 | Nobody can read the books | Start a round, copy the address from your browser’s bar and open it in a private window. That is a stranger. Its page has one button, **Read the books**. It sends a real request with its own valid login, and the rollup answers `null`. Players get the same button once they are out |
 | We could not have picked the numbers | The end screen replays the whole round from the oracle's number, using the program's own code, and compares every byte with what Solana recorded |
 | Payouts match stakes | 104 of 104 scripted rounds, listed with transactions in [`evidence/rounds.json`](evidence/rounds.json) |
-| Strangers were kept out | 25 attempts and two controls, with the raw answers, in [`evidence/privacy.json`](evidence/privacy.json) |
+| Nobody got in, from outside or from the next seat | 39 attempts by a stranger, a visitor with no login and a rival at the table, with the raw answers, in [`evidence/privacy.json`](evidence/privacy.json) |
 
 Program: [`H8KgAGRT6q1HK63KjN4QcFLKS7Y8kvsVE3UXtkZMpre7`](https://explorer.solana.com/address/H8KgAGRT6q1HK63KjN4QcFLKS7Y8kvsVE3UXtkZMpre7?cluster=devnet)
 
@@ -40,26 +40,26 @@ Program: [`H8KgAGRT6q1HK63KjN4QcFLKS7Y8kvsVE3UXtkZMpre7`](https://explorer.solan
 
 1. **Stake.** One Solana transaction opens a table, takes $100 of play money from every seat into a vault, and delegates `Books` to the private rollup. The vault itself never leaves Solana.
 2. **Seal.** On the rollup, `Books` gets a permission with no members, so no login can read it. Each player gets a private `Seat` that only they can read. Only then is randomness requested, so a secret is never written somewhere readable.
-3. **Deal.** VRF fills six drawers with 0 to 20 seconds of cash each, and draws every NPC's nerve.
+3. **Deal.** VRF fills six drawers with 0 to 20 seconds of cash each, and draws every NPC's nerve. It also settles what each NPC will shout and when, before the doors open, so a shout never tells you who has left.
 4. **Run.** Every second burns cash. Every withdrawal burns five seconds more. The doors shut the instant `seconds + 5 × withdrawals` reaches the total in the drawers. A withdrawal at second *t* earns *t*⁴ shares of the $600.
 5. **Shut.** The result is published, the temporary accounts are closed and `Books` is committed to Solana.
 6. **Pay.** Solana pays the winners in the same step, as a scheduled action. The full round goes into that transaction's log, and all rent goes back.
 
 If nobody gets out, everyone is refunded. There is no house edge: what is paid out always equals what was put in. If the rollup never answers, anyone can have every stake refunded from the vault after 15 minutes.
 
-All timing lives in one pure function, [`advance`](crates/bank-core/src/lib.rs#L218), shared by the program, the simulator and the browser. It applies departures, statements and the collapse in exact slot order, so it makes no difference when the crank fires.
+All timing lives in one pure function, [`advance`](crates/bank-core/src/lib.rs#L233), shared by the program, the simulator and the browser. It applies departures, statements and the collapse in exact slot order, so it makes no difference when the crank fires.
 
 ## What MagicBlock does here
 
 | Piece | What it does | Why the game needs it | Code | On devnet |
 |---|---|---|---|---|
-| Private Ephemeral Rollup | Holds `Books` and each `Seat` where only the right login can read them | If drawers or withdrawals were public, there would be nothing to guess | [`seal`](programs/bank-run/src/lib.rs#L257), [`take_seat`](programs/bank-run/src/lib.rs#L353) | [25 attempts to read them](evidence/privacy.json) |
-| Delegation | Hands `Books` to the TEE validator in the staking transaction | One signature takes a table from Solana to the rollup | [`send_in`](programs/bank-run/src/lib.rs#L187) | [stake and delegate](https://explorer.solana.com/tx/SuSNGseoDFnUNd4GZMLR2MVRTo2YNhYnPLx1NzwC9PKnUPsPwYbNSc6dTaWuLsMwUUqr2Qxtyq4WWbuKTgJZuyP?cluster=devnet) |
-| VRF | Draws the drawers and the NPCs' nerve | Nobody can know when the bank dies, us included | [`deal`](programs/bank-run/src/lib.rs#L399), [`on_deal`](programs/bank-run/src/lib.rs#L444) | The oracle's number is in every payout log |
-| 10 ms blocks, no fees | Orders withdrawals to the hundredth of a second | After a statement several people press at once, and the order decides who is ruined | [`withdraw`](programs/bank-run/src/lib.rs#L493) | Slots of every withdrawal in [`rounds.json`](evidence/rounds.json) |
-| Hydra crank | Ticks every half second, posts statements, shuts the doors, settles | The bank keeps time with no server and no open browser tab | [`seal`](programs/bank-run/src/lib.rs#L312), [`tick`](programs/bank-run/src/lib.rs#L456) | 104 of 104 rounds settled by themselves |
-| Ephemeral accounts | Create `Table` and `Seat` on the rollup only | Opening a round takes one Solana transaction instead of many | [`take_seat`](programs/bank-run/src/lib.rs#L353) | Closed again in [`settle`](programs/bank-run/src/lib.rs#L527) |
-| Commit with a Magic Action | Brings `Books` home and runs the payout with it | Winnings are real tokens in your wallet about three seconds after the doors | [`settle`](programs/bank-run/src/lib.rs#L619), [`payout`](programs/bank-run/src/lib.rs#L203) | [payout, sent by the rollup](https://explorer.solana.com/tx/3kA42N6bGN78dCmCo57nLZbogtXejBexzabyAxjok5LAvmtyjwUY6F7GSFvRfpeP5ZRG1qyzDqMYX465WQf6R4C8?cluster=devnet) |
+| Private Ephemeral Rollup | Holds `Books` and each `Seat` where only the right login can read them | If drawers or withdrawals were public, there would be nothing to guess | [`seal`](programs/bank-run/src/lib.rs#L265), [`take_seat`](programs/bank-run/src/lib.rs#L361) | [39 attempts to read them](evidence/privacy.json) |
+| Delegation | Hands `Books` to the TEE validator in the staking transaction | One signature takes a table from Solana to the rollup | [`send_in`](programs/bank-run/src/lib.rs#L189) | [stake and delegate](https://explorer.solana.com/tx/SuSNGseoDFnUNd4GZMLR2MVRTo2YNhYnPLx1NzwC9PKnUPsPwYbNSc6dTaWuLsMwUUqr2Qxtyq4WWbuKTgJZuyP?cluster=devnet) |
+| VRF | Draws the drawers and the NPCs' nerve | Nobody can know when the bank dies, us included | [`deal`](programs/bank-run/src/lib.rs#L407), [`on_deal`](programs/bank-run/src/lib.rs#L452) | The oracle's number is in every payout log |
+| 10 ms blocks, no fees | Orders withdrawals to the hundredth of a second | After a statement several people press at once, and the order decides who is ruined | [`withdraw`](programs/bank-run/src/lib.rs#L501) | Slots of every withdrawal in [`rounds.json`](evidence/rounds.json) |
+| Hydra crank | Ticks every half second, posts statements, shuts the doors, settles | The bank keeps time with no server and no open browser tab | [`seal`](programs/bank-run/src/lib.rs#L320), [`tick`](programs/bank-run/src/lib.rs#L464) | 104 of 104 rounds settled by themselves |
+| Ephemeral accounts | Create `Table` and `Seat` on the rollup only | Opening a round takes one Solana transaction instead of many | [`take_seat`](programs/bank-run/src/lib.rs#L361) | Closed again in [`settle`](programs/bank-run/src/lib.rs#L535) |
+| Commit with a Magic Action | Brings `Books` home and runs the payout with it | Winnings are real tokens in your wallet about three seconds after the doors | [`settle`](programs/bank-run/src/lib.rs#L627), [`payout`](programs/bank-run/src/lib.rs#L205) | [payout, sent by the rollup](https://explorer.solana.com/tx/3kA42N6bGN78dCmCo57nLZbogtXejBexzabyAxjok5LAvmtyjwUY6F7GSFvRfpeP5ZRG1qyzDqMYX465WQf6R4C8?cluster=devnet) |
 
 `withdraw` writes only to private accounts and never fails for being late. A public write or a failed transaction would have told the table that somebody had pressed the button.
 
@@ -100,20 +100,24 @@ The proxy slows each request from Chrome on that machine, so a browser on an ord
 
 `cargo run --release -p sim` plays 300,000 rounds for each plan with the program's own code. Results are in [`evidence/simulator.json`](evidence/simulator.json). One player against five NPCs:
 
-| Plan | Back per $1.00 | Ruined |
+| Plan | Back per $1.00 | How often you are ruined |
 |---|---|---|
-| Use your drawer and the statements | $1.148 | 24% |
-| Ignore your drawer | $1.091 | 24% |
-| Ignore the statements | $1.003 | 24% |
-| Always leave at 20 seconds | $0.518 | 19% |
-| Panic at 8 seconds | $0.074 | 18% |
-| Never leave | $0.007 | 34% |
+| Use your drawer and the statements | $1.152 | 20% |
+| Ignore your drawer | $1.099 | 17% |
+| Ignore the statements | $1.002 | 23% |
+| Always leave at 20 seconds | $0.518 | 1% |
+| Panic at 8 seconds | $0.073 | 0% |
+| Never leave | $0.007 | 99% |
 
-"Ruined" is the share of all six depositors who were still inside. Both clues are worth money, waiting blindly is not, and no row had a single payout mismatch. NPCs see only what a player sees: their own drawer, the statements and the shouts.
+Across all six seats, 24% are still inside when the doors shut in a round with the best plan. Both clues are worth money, waiting blindly is not, and no row had a single payout mismatch. NPCs see only what a player sees: their own drawer, the statements and the shouts.
 
 ## Trying to break in
 
-[`web/scripts/breakin.ts`](web/scripts/breakin.ts) sets a stranger with a valid rollup login against a live table. It asks for the accounts directly, reads their histories, follows the oracle, subscribes to every feed, simulates transactions, runs a [hostile program](programs/peek/src/lib.rs) that tries to log the books, and counts compute units to guess at departures. There are 25 attempts and two controls that are meant to work. No attempt gave away a drawer, a departure or the moment the doors would shut. The raw answers are in [`evidence/privacy.json`](evidence/privacy.json).
+**The secrets.** [`web/scripts/breakin.ts`](web/scripts/breakin.ts) plays a live table with two people and sets three kinds of spy on it: a stranger with a valid rollup login, a visitor with none, and the rival in the next seat. They ask for the accounts directly, read their histories, follow the oracle, subscribe to every feed, simulate transactions, run a [hostile program](programs/peek/src/lib.rs) that tries to log the books, and count compute units to guess at departures. That is 39 attempts. None gave away a drawer, a departure or the moment the doors would shut. Two controls that should work did.
+
+One thing can be learnt. Whoever holds the signature of a withdrawal can ask the rollup which slot it landed in. Only the browser that sent it has that signature, and the script records this case separately. The raw answers are in [`evidence/privacy.json`](evidence/privacy.json).
+
+**The money.** [`web/scripts/grief.ts`](web/scripts/grief.ts) plays the spoiler. It gives away its own token account in the middle of a round to jam the payout, tries to refund a table that is still playing, and closes a table that is not its own. All 6 checks passed: the honest player was paid by the rollup on time and the spoiler lost their share. See [`evidence/money.json`](evidence/money.json).
 
 ## What doesn't work yet
 
@@ -121,6 +125,7 @@ The proxy slows each request from Chrome on that machine, so a browser on an ord
 - The site's sponsor wallet pays for every round. If it runs out of devnet SOL, or too many people play in one hour, new tables wait.
 - Your playing key lives in the browser's storage. Clear it in the middle of a round and you can no longer withdraw. You can name another wallet for the winnings before you stake.
 - Who staked at a table is public on Solana, as is the moment the round ends. What happens in between is not.
+- People can team up. Friends on a call, or one person in several seats, can add up the drawers they see and beat everyone else. The rollup hides the books from the table, not from people who tell each other. Play it with people you would play cards with.
 - We have not watched a round between six practised people. The simulator covers six people who all follow the same simple rule.
 - There is no matchmaking. You play NPCs, or people you send the link to.
 - The program has not been audited.
@@ -145,6 +150,8 @@ export SPONSOR=path/to/devnet-key.json
 node scripts/round.ts                   # one whole round, printed as it happens
 node scripts/evidence.ts 104 8          # rewrites evidence/rounds.json
 node scripts/browser.ts <address> 12 3  # rewrites evidence/browser.json, needs Playwright
+node scripts/replay.ts                  # replays every recorded round from Solana, needs no key
+node scripts/grief.ts                   # rewrites evidence/money.json
 PEEK=6gVkSMraL2BaTXVEmvHZVqtThGFWVvmffmxs4o56brNf node scripts/breakin.ts
 
 SPONSOR_KEY="$(cat $SPONSOR)" npx vite  # the game, at localhost:5173

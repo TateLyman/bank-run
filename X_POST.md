@@ -10,7 +10,7 @@ Six of you put in $100. The bank is secretly running out of cash. One button: Wi
 
 The cockatoo says it's safe.
 
-Tonight, on a @magicblock private rollup.
+Today, on a @magicblock private rollup.
 
 Attach: `docs/header.png`
 
@@ -18,11 +18,11 @@ Attach: `docs/header.png`
 
 The cockatoo said it was safe. Then the cockatoo left.
 
-Bank Run: six depositors, one button, and a bank that won't say how much cash is left. Get out last, but get out.
+Six depositors, one button. Get out last, but get out.
 
-Nobody can read the books, including us. Built on @magicblock for Solana Blitz.
+No login can read the books, ours included. Built on @magicblock for Solana Blitz.
 
-Play in one click, no wallet:
+One click, no wallet:
 https://bank-run-sigma.vercel.app
 
 Attach: `web/public/bank-run.mp4`
