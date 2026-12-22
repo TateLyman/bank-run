@@ -29,7 +29,7 @@ impl Rng {
         for c in bytes.chunks_mut(8) {
             c.copy_from_slice(&self.next().to_le_bytes());
         }
-        Books::deal(&bytes, npc, SPS, SHOUTS_DRAWN_FROM)
+        Books::deal(&bytes, npc, SPS, PEOPLE_HEARD_FROM)
     }
 }
 
@@ -39,10 +39,20 @@ struct Plan {
     base: f64,
     slope: f64,
     heed: f64,
+    say: Say,
 }
-const NEVER_LEAVE: Plan = Plan { base: 1e6, slope: 0.0, heed: 0.0 };
+/// What the player does with their three shouts.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Say {
+    Nothing,
+    /// All three, half a second apart, from three seconds in.
+    Early(bool),
+    /// All three, half a second apart, as soon as they are out.
+    Outside(bool),
+}
+const NEVER_LEAVE: Plan = Plan { base: 1e6, slope: 0.0, heed: 0.0, say: Say::Nothing };
 const fn at(s: f64) -> Plan {
-    Plan { base: s, slope: 0.0, heed: 0.0 }
+    Plan { base: s, slope: 0.0, heed: 0.0, say: Say::Nothing }
 }
 
 #[derive(Default, Clone, Copy)]
@@ -71,6 +81,8 @@ fn play(rng: &mut Rng, plans: &[Option<Plan>; SEATS], t: &mut Tally) {
     });
     let react: [u32; SEATS] =
         core::array::from_fn(|_| SPS / 4 + rng.below(SPS as u64 * 9 / 10) as u32);
+    let say = plans[me].map_or(Say::Nothing, |p| p.say);
+    let mut words = 0;
     while !b.is_shut() {
         let last = b.posted as u32 * STATEMENT_S * SPS;
         let shown = if b.posted == 0 { 0 } else { b.statements[b.posted as usize - 1] } as f64;
@@ -88,7 +100,18 @@ fn play(rng: &mut Rng, plans: &[Option<Plan>; SEATS], t: &mut Tally) {
                 (who, due) = (i, d);
             }
         }
-        if who < SEATS {
+        let next_word = match say {
+            _ if words == 3 => NEVER,
+            Say::Nothing => NEVER,
+            Say::Early(_) => 3 * SPS + words * SPS / 2,
+            Say::Outside(_) if b.exit[me] == NEVER => NEVER,
+            Say::Outside(_) => b.exit[me] + (words + 1) * SPS / 2,
+        };
+        if next_word <= due {
+            let (Say::Early(run) | Say::Outside(run)) = say else { unreachable!() };
+            let _ = b.shout(me, run, next_word);
+            words += 1;
+        } else if who < SEATS {
             let _ = b.withdraw(who, due);
         } else {
             b.advance(next_post);
@@ -148,7 +171,7 @@ fn best(n: u64, rest: Option<Plan>, slopes: &[f64], heeds: &[f64]) -> Plan {
     for base in (8..=56).step_by(3) {
         for &slope in slopes {
             for &heed in heeds {
-                let p = Plan { base: base as f64, slope, heed };
+                let p = Plan { base: base as f64, slope, heed, say: Say::Nothing };
                 let mut plans = [rest; SEATS];
                 plans[0] = Some(p);
                 let r = run(n, plans).ret;
@@ -183,11 +206,22 @@ fn main() {
     for (name, p) in [
         ("informed: best plan using drawer and statements", informed),
         ("steady: best plan ignoring own drawer", steady),
-        ("npc temperament without the noise", Plan { base: 26.0, slope: 1.6, heed: 5.0 }),
+        ("npc temperament without the noise", Plan { base: 26.0, slope: 1.6, heed: 5.0, say: Say::Nothing }),
         ("always leave at 20 s", at(20.0)),
         ("panic at 8 s", at(8.0)),
         ("never leave", NEVER_LEAVE),
     ] {
+        rows.push(row(name, p, run(rounds, vs_npcs(p))));
+    }
+
+    // Is it worth lying? The same plan, with three shouts.
+    for (name, say) in [
+        ("informed, and three times it's safe once outside", Say::Outside(false)),
+        ("informed, and three times run once outside", Say::Outside(true)),
+        ("informed, and three times it's safe at the start", Say::Early(false)),
+        ("informed, and three times run at the start", Say::Early(true)),
+    ] {
+        let p = Plan { say, ..informed };
         rows.push(row(name, p, run(rounds, vs_npcs(p))));
     }
 
@@ -196,14 +230,14 @@ fn main() {
     rows.push(row("best plan ignoring statements", deaf, run(rounds, vs_npcs(deaf))));
 
     // Six humans: one deviates while five follow the temperament rule.
-    let rule = Plan { base: 26.0, slope: 1.6, heed: 5.0 };
+    let rule = Plan { base: 26.0, slope: 1.6, heed: 5.0, say: Say::Nothing };
     let mut six = vec![];
     for (name, p) in [
         ("follows the rule like the others", rule),
         ("best reply to the rule", best(grid, Some(rule), &slopes, &heeds)),
         ("best reply ignoring own drawer", best(grid, Some(rule), &[0.0], &heeds)),
         ("best reply ignoring statements", best(grid, Some(rule), &slopes, &[0.0])),
-        ("the rule without the drawer (+16 s flat)", Plan { base: 42.0, slope: 0.0, heed: 5.0 }),
+        ("the rule without the drawer (+16 s flat)", Plan { base: 42.0, slope: 0.0, heed: 5.0, say: Say::Nothing }),
         ("the rule without the statements", Plan { heed: 0.0, ..rule }),
     ] {
         let mut s = [Some(rule); SEATS];

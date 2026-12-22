@@ -13,7 +13,7 @@ fn rng(seed: u64) -> impl FnMut() -> u64 {
 }
 
 fn deal(seed: u64, humans: usize) -> Books {
-    deal_at(seed, humans, SHOUTS_DRAWN_FROM)
+    deal_at(seed, humans, PEOPLE_HEARD_FROM)
 }
 
 fn deal_at(seed: u64, humans: usize, asked_slot: u64) -> Books {
@@ -152,9 +152,9 @@ fn shouts_are_capped_and_never_move_the_speaker() {
         b.shout(1, true, 100 + k).unwrap();
     }
     assert_eq!(b.shout(0, true, 200), Err(Refused::HoarseVoice));
-    assert_eq!(b.nudge[5], -3 * SPS as i32);
+    assert_eq!(b.nudge[5], -SHOUT_NUDGE_MAX_S * SPS as i32);
     b.hear(5, true, 300);
-    assert_eq!(b.nudge[5], -3 * SPS as i32);
+    assert_eq!(b.nudge[5], -SHOUT_NUDGE_MAX_S * SPS as i32);
     assert_eq!(b.said, 7);
 }
 
@@ -265,4 +265,49 @@ fn what_an_npc_says_is_a_coin_toss() {
         let share = run[out] as f64 / said[out] as f64;
         assert!((share - 0.5).abs() < 0.01, "{out} {share:.3}");
     }
+}
+
+/// How far three shouts from seat 0 move everybody's line, in slots.
+fn swayed(asked_slot: u64, run: bool, by: usize) -> i32 {
+    let mut b = deal_at(3, 2, asked_slot);
+    b.speak = [NEVER; SEATS];
+    for k in 0..3 {
+        b.shout(by, run, 10 + k).unwrap();
+    }
+    assert_eq!(b.shout(by, run, 20), Err(Refused::HoarseVoice));
+    b.nudge[SEATS - 1]
+}
+
+#[test]
+fn npcs_believe_a_person_sooner_than_each_other() {
+    let sps = SPS as i32;
+    assert_eq!(swayed(PEOPLE_HEARD_FROM, false, 0), 9 * sps);
+    assert_eq!(swayed(PEOPLE_HEARD_FROM, true, 1), -9 * sps);
+    assert_eq!(swayed(PEOPLE_HEARD_FROM - 1, false, 0), 3 * sps);
+    // Another NPC still counts for one second, and cannot undo a person.
+    let mut b = deal(3, 2);
+    b.speak = [NEVER; SEATS];
+    b.hear(0, false, 10);
+    b.hear(0, false, 11);
+    b.hear(SEATS - 1, false, 12);
+    assert_eq!(b.nudge[SEATS - 2], 7 * sps);
+}
+
+#[test]
+fn lying_to_npcs_costs_them_and_never_the_pot() {
+    let (mut quiet, mut lied) = (0u32, 0u32);
+    for seed in 0..20_000 {
+        for lie in [false, true] {
+            let mut b = deal(seed, 1);
+            b.advance(300);
+            for k in 0..3 * lie as u32 {
+                b.shout(0, false, 300 + k).unwrap();
+            }
+            b.advance(NEVER - 1);
+            let inside = b.exit[1..].iter().filter(|e| **e == NEVER).count() as u32;
+            *(if lie { &mut lied } else { &mut quiet }) += inside;
+            assert_eq!(b.payouts(6_000_000).iter().sum::<u64>(), 6_000_000);
+        }
+    }
+    assert!(lied as f64 > quiet as f64 * 1.3, "{quiet} {lied}");
 }

@@ -26,8 +26,14 @@ pub const LINE_MIN_S: i64 = 3;
 pub const MAX_SHOUTS: usize = 24;
 pub const SHOUTS_PER_HUMAN: usize = 3;
 /// How far one shout moves an NPC's line, and the most all shouts together can.
+/// NPCs believe a person sooner than they believe each other.
 pub const SHOUT_NUDGE_S: i32 = 1;
-pub const SHOUT_NUDGE_MAX_S: i32 = 3;
+pub const PERSON_NUDGE_S: i32 = 3;
+pub const SHOUT_NUDGE_MAX_S: i32 = 9;
+/// Rounds asked for from this rollup slot on use the two lines above. Before
+/// it a person's shout moved an NPC by one second too, three at most.
+pub const PEOPLE_HEARD_FROM: u64 = 1_114_660_000;
+const FIRST_NUDGE_MAX_S: i32 = 3;
 /// When an NPC shouts, in seconds: drawn before the doors open.
 pub const SHOUT_FROM_S: i64 = 6;
 pub const SHOUT_SPAN_S: i64 = 40;
@@ -63,7 +69,9 @@ pub struct Books {
     pub liar: [bool; SEATS],
     /// Slot an NPC will shout, whether or not it has left by then.
     pub speak: [u32; SEATS],
-    /// Always 0 since `SHOUTS_DRAWN_FROM`. Before: slots from leaving to shouting.
+    /// For a person: how many slots one of their shouts moves an NPC, 0 in
+    /// rounds before `PEOPLE_HEARD_FROM`. For an NPC: slots from leaving to
+    /// shouting, 0 since `SHOUTS_DRAWN_FROM`.
     pub gloat: [u32; SEATS],
     /// Net effect of shouts on each NPC's line, in slots.
     pub nudge: [i32; SEATS],
@@ -125,6 +133,9 @@ impl Books {
             let r = &rand[i * 16..(i + 1) * 16];
             b.drawers[i] = (u16::from_le_bytes([r[0], r[1]]) % (DRAWER_MAX as u16 + 1)) as u8;
             if !npc[i] {
+                if asked_slot >= PEOPLE_HEARD_FROM {
+                    b.gloat[i] = PERSON_NUDGE_S as u32 * slots_per_s;
+                }
                 continue;
             }
             // 0.25 s to 1.15 s.
@@ -199,8 +210,10 @@ impl Books {
             self.said += 1;
         }
         let sps = self.slots_per_s as i32;
-        let step = if run { -SHOUT_NUDGE_S } else { SHOUT_NUDGE_S } * sps;
-        let cap = SHOUT_NUDGE_MAX_S * sps;
+        let person = |i: usize| if self.npc[i] { 0 } else { self.gloat[i] as i32 };
+        let heard = (0..SEATS).any(|i| person(i) > 0);
+        let step = person(speaker).max(SHOUT_NUDGE_S * sps) * if run { -1 } else { 1 };
+        let cap = if heard { SHOUT_NUDGE_MAX_S } else { FIRST_NUDGE_MAX_S } * sps;
         for i in (0..SEATS).filter(|i| *i != speaker) {
             self.nudge[i] = (self.nudge[i] + step).clamp(-cap, cap);
             self.rethink(i, slot);
