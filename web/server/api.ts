@@ -28,19 +28,13 @@ class Oops extends Error {
 // ---------------------------------------------------------------- limits
 
 const seen = new Map<string, number[]>();
-/** Per visitor, kept in this instance's memory: a speed bump, not a wall. */
-function perVisitor(ip: string, opening: boolean) {
+/** Per address, kept in this instance's memory: a speed bump, not a wall. Six
+ *  friends on one wifi share an address and need seven requests a round. */
+function perVisitor(ip: string, what: "request" | "table", most: number) {
   const now = Date.now();
-  const mine = (seen.get(ip) ?? []).filter((t) => now - t < 600_000);
-  if (mine.length >= 40) throw new Oops(429, "That is a lot of deposits. Try again in a few minutes.");
-  // A new table costs the sponsor rent, so nobody gets many of those.
-  if (opening) {
-    const opened = (seen.get(`${ip} open`) ?? []).filter((t) => now - t < 600_000);
-    if (opened.length >= 20) throw new Oops(429, "That is a lot of tables. Try again in a few minutes.");
-    seen.set(`${ip} open`, [...opened, now]);
-  }
-  mine.push(now);
-  seen.set(ip, mine);
+  const mine = (seen.get(`${ip} ${what}`) ?? []).filter((t) => now - t < 600_000);
+  if (mine.length >= most) throw new Oops(429, `That is a lot of ${what}s. Try again in a few minutes.`);
+  seen.set(`${ip} ${what}`, [...mine, now]);
   if (seen.size > 5000) seen.clear();
 }
 
@@ -112,9 +106,9 @@ async function vaultOf(id: bigint) {
 }
 
 type Ask = Record<string, unknown>;
-const actions: Record<string, (ask: Ask) => Promise<unknown>> = {
+const actions: Record<string, (ask: Ask, ip: string) => Promise<unknown>> = {
   /** A new table with the caller in the first seat. `alone` starts it at once. */
-  async open(ask) {
+  async open(ask, ip) {
     const me = sponsor().publicKey;
     const player = key(ask.player, "player");
     const wallet = key(ask.wallet ?? ask.player, "wallet");
@@ -136,9 +130,10 @@ const actions: Record<string, (ask: Ask) => Promise<unknown>> = {
             vault = await vaultOf(id);
           }
         }
-        if (vault && !vault.locked && vault.seated < bank.SEATS && friends.includes(vault.players[0].toBase58())) return actions.join({ ...ask, id: id.toString() });
+        if (vault && !vault.locked && vault.seated < bank.SEATS && friends.includes(vault.players[0].toBase58())) return actions.join({ ...ask, id: id.toString() }, ip);
       }
     }
+    perVisitor(ip, "table", 20); // a new table costs the sponsor rent; a seat at one doesn't
     const ixs = [bank.faucet(me, player)];
     if (!wallet.equals(player)) ixs.push(createPurse(me, wallet));
     ixs.push(bank.open(me, player, id, STAKE), bank.join(player, wallet, id));
@@ -264,8 +259,9 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
     const what = new URL(req.url ?? "/", "http://x").searchParams.get("do") ?? "";
     const action = Object.hasOwn(actions, what) ? actions[what] : null;
     if (!action || req.method !== "POST") throw new Oops(404, "No such service.");
-    perVisitor(String(req.headers["x-forwarded-for"] ?? req.socket.remoteAddress).split(",")[0], what === "open");
-    answer(200, await action(await body(req)));
+    const ip = String(req.headers["x-forwarded-for"] ?? req.socket.remoteAddress).split(",")[0];
+    perVisitor(ip, "request", 150);
+    answer(200, await action(await body(req), ip));
   } catch (e) {
     if (e instanceof Oops) return answer(e.status, { error: e.message });
     console.error(e);
