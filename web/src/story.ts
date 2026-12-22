@@ -97,7 +97,7 @@ export function posters(r: Round, cast: Who[], me: number): Poster[] {
     const s = all.find((x) => x && !x.run) ?? all.find((x) => x);
     if (s) Object.assign(p, { run: s.run, shout: s.shout, hold: 3000, then: `${s.seat === me ? "You" : cap(nameOf(cast[s.seat]))} had said, at ${secs(s.slot)}:` });
     // Told once already, a moment ago, unless there is something to quote.
-    if (s || lost.length > 1 || lost[0] !== me) out.push(p);
+    if (s || lost.length > 1 || (lost[0] !== me && shutBy < 0)) out.push(p);
   }
   return out;
 }
