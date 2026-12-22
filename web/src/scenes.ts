@@ -23,7 +23,7 @@ export function room() {
 export const queue = (me: Who = "hoopoe") => (): Plan => {
   const all: Plan = {
     hen2: { x: 0.14, h: 1.04, sink: 0.1, z: 1 },
-    hen1: { x: 0.35, h: 1.12, sink: 0.09, z: 1 },
+    hen1: { x: 0.35, h: 1.07, sink: 0.09, z: 1 },
     gossips: { x: 0.62, h: 1.05, sink: 0.09, z: 4 },
     crow: { x: isWide() ? 0.1 : 0.04, h: 1.3, sink: 0.4, z: 5 },
     cockatoo: { x: 0.68, h: 1.2, sink: 0.46, z: 6 },

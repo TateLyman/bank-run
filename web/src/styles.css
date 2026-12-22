@@ -105,7 +105,7 @@ h1.line { font-size: clamp(40px, 12.4vw, 92px); }
 .voice p[style] { position: absolute; top: 2px; left: clamp(var(--pad), calc(var(--x) * 100% - 4.6rem), calc(100% - 17.4rem)); }
 .voice p.run { left: clamp(var(--pad), calc(var(--x) * 100% - 4rem), calc(100% - 13.6rem)); }
 /* They land from below, over the hats, never over the numbers. */
-.voice .slam > span { transform-origin: 20% 0; }
+.voice .slam > span, .quote .slam > span { transform-origin: 20% 0; }
 .voice small { display: block; font-size: 15px; font-weight: 600; margin-top: -2px; }
 .slam { display: inline-block; font-size: clamp(46px, 13.4vw, 88px); font-weight: 900; letter-spacing: -0.04em; line-height: 0.94; white-space: nowrap; }
 .run .slam { font-size: clamp(54px, 16vw, 104px); line-height: 0.8; }

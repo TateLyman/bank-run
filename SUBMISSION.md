@@ -12,7 +12,7 @@ What if a bank run was a party game?
 
 Six depositors put $100 each into a bank that is secretly running out of cash. One button gets you out: Withdraw. The longer you wait, the more you take. When the cash is gone the doors shut, and anyone still inside pays for everyone who got out. Nobody can see who has left. Anyone can shout "It's safe!", and anyone can lie. The NPCs will believe you. When it is over, the game reads the lies back.
 
-The doors open about eight seconds after one click. Play alone against five NPCs, or with friends by link. No wallet, no sign-up. Devnet and play money.
+The doors open about eight seconds after one click. Play alone against five NPCs, or send a link and play against your friends. No wallet, no sign-up. Devnet and play money.
 
 How it uses MagicBlock:
 
@@ -56,7 +56,7 @@ Sponsor wallet for our test runs: 7GEyyzNZFAA8DMLGeEx4zazEZzBYPjX6Z8h1S6mCPuSP
 
 ## Additional information
 
-- The round in the video is real. Its payout: https://explorer.solana.com/tx/2XYsxX75NAWULeiAQmFbS9KMz9mdhXCpUksXwjTibx9feY6GYPzzgfgZJ4hRiUY3n3ZchKDT1PwpXjni9HFTbcsV?cluster=devnet
+- The round in the video is a real devnet round between two pages played by our script, one of them the size of a phone. It skips 16 seconds of waiting, and says so. Its payout: https://explorer.solana.com/tx/2wMkQkVtp1rApXFEvEhxAm7rWKYygMWcFgj6Zi2mLjtQD2chbmoag9AQUeTxTTv5nPBcZwDBs5YeTnN9ZFzQv9zZ?cluster=devnet
 - 60-second check: start a round, copy the address from the browser's bar and open it in a private window. The page there has one button, "Read the books". It sends a real request with its own valid login, and the rollup answers null.
 - Empty seats are NPCs that live in the program. They are labelled everywhere and see only what a player sees.
 - Every measurement in the README comes from a file in `evidence/`. The scripts that made them are in the repo.

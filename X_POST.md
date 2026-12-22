@@ -16,7 +16,7 @@ Attach: `docs/header.png`
 
 ## 2. Launch
 
-The gossips said it was safe. They had already left.
+"It's safe," you tell your friend. You left three seconds ago.
 
 Six depositors, one button. Get out last, but get out.
 

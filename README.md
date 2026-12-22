@@ -4,7 +4,7 @@
 
 **What if a bank run was a party game?**
 
-**[Play it now](https://bank-run-sigma.vercel.app)**, one click, no wallet. Or [watch a real round](https://bank-run-sigma.vercel.app/bank-run.mp4), 73 seconds with sound.
+**[Play it now](https://bank-run-sigma.vercel.app)**, one click, no wallet. Or [watch a real round](https://bank-run-sigma.vercel.app/bank-run.mp4), 60 seconds with sound.
 
 Six depositors put $100 each into a bank that is secretly running out of cash. One button gets you out: Withdraw. The longer you wait, the more you take. When the cash is gone the doors shut, and anyone still inside pays for everyone who got out.
 
@@ -12,9 +12,9 @@ Nobody can see who has left. Every five seconds the bank admits how many. In bet
 
 It runs on Solana devnet with play money, inside a MagicBlock Private Ephemeral Rollup. Without the private rollup there is no game: if the drawers or the withdrawals could be read, everyone would know when to leave.
 
-![The gossips say it's safe. The doors shut. It turns out the gossips had left two seconds before they said it.](docs/round.gif)
+![Your friend is still inside. The hoopoe says it's safe. The doors shut. The replay shows that the hoopoe had left three seconds before it said so.](docs/round.gif)
 
-A real devnet round, 22 December 2026. [Its payout on Solana](https://explorer.solana.com/tx/2XYsxX75NAWULeiAQmFbS9KMz9mdhXCpUksXwjTibx9feY6GYPzzgfgZJ4hRiUY3n3ZchKDT1PwpXjni9HFTbcsV?cluster=devnet) holds the whole round.
+A real devnet round, 22 December 2026, with our script on both pages: yours, and a friend's at the size of a phone. [Its payout on Solana](https://explorer.solana.com/tx/2wMkQkVtp1rApXFEvEhxAm7rWKYygMWcFgj6Zi2mLjtQD2chbmoag9AQUeTxTTv5nPBcZwDBs5YeTnN9ZFzQv9zZ?cluster=devnet) holds the whole round. The film skips 16 seconds of waiting, and says so.
 
 ## Try it in 30 seconds
 

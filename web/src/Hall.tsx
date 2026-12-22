@@ -7,7 +7,7 @@ import type { Who } from "./puppets.ts";
 import { isWide, queue, solo } from "./scenes.ts";
 import { sound } from "./sound.ts";
 import { WHO, calmer, stage } from "./stage.ts";
-import { NUMBER, cap, castFor, many, nameOf } from "./story.ts";
+import { NUMBER, cap, castFor, nameOf } from "./story.ts";
 import { findWallets } from "./wallet.ts";
 
 export function Hall({ game }: { game: Game }) {
@@ -53,7 +53,7 @@ export function Hall({ game }: { game: Game }) {
           <p>Then the rollup pays the winners on Solana, and the whole round is there for anyone to check.</p>
           <p>What leaving “usually pays” is a guess, from four million simulated rounds. The rest is real.</p>
           <p><a href={REPO}>Read the code</a></p>
-          <p><a href="/bank-run.mp4">Watch a real round, 73 seconds with sound</a></p>
+          <p><a href="/bank-run.mp4">Watch a real round, 60 seconds with sound</a></p>
         </section>
         <Plate who="crow" />
         <Credits />
@@ -111,7 +111,7 @@ const friends = (who: Who[]) => {
   const names = who.map(nameOf);
   if (names.length > 3) return "The others are your friends.";
   const list = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0];
-  return names.length ? `${cap(list)} ${names.length > 1 || many(who[0]) ? "are" : "is"} ${names.length > 1 ? "your friends" : "your friend"}.` : "";
+  return names.length ? `Your friend${names.length > 1 ? "s" : ""} came as ${list}.` : "";
 };
 
 /** Seats as people: the ones sitting are on stage, the rest are not here yet. */
