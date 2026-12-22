@@ -80,6 +80,7 @@ export class Game {
   #clock: { rtt: number; at: number; slot: number }[] = [];
   #seenSlot = 0;
   #hash: { value: string; at: number } | null = null;
+  #sent = Math.floor(Math.random() * 256);
   #ticked = 0;
   #run = 0;
   #version = 0;
@@ -343,9 +344,13 @@ export class Game {
     this.#hash = { value: this.#hash?.value ?? "", at: performance.now() };
     this.#hash = { value: await tee.blockhash(), at: performance.now() };
   }
-  /** Sign with a hash we already hold, so a press costs one trip, not two. */
+  /** Sign with a hash we already hold, so a press costs one trip, not two. The
+   *  same word shouted twice on one hash would be the same transaction, which
+   *  the rollup drops, so each one ends in a counter the program never reads. */
   async #fire(tee: bank.Rpc, ix: TransactionInstruction) {
     if (!this.#hash?.value) await this.#freshHash(tee);
+    this.#sent = (this.#sent + 1) % 256;
+    ix.data = Uint8Array.of(...ix.data, this.#sent) as Buffer;
     const tx = new Transaction({ feePayer: this.me.publicKey, recentBlockhash: this.#hash!.value }).add(ix);
     tx.sign(this.me);
     return tee.sendRaw(tx.serialize());
