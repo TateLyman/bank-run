@@ -8,7 +8,7 @@
 
 Six depositors put $100 each into a bank that is secretly running out of cash. There is one button: Withdraw. The longer you wait, the more you take. When the cash is gone the doors shut, and anyone still inside pays for everyone who got out.
 
-Nobody can see who has left. Every five seconds the bank admits how many. In between, anyone can shout "It's safe!" or "Run!", and anyone can lie. When it is over, the game reads the lies back.
+Nobody can see who has left. Every five seconds the bank admits how many. In between, anyone can shout "It's safe!" or "Run!", and anyone can lie. The NPCs will believe you. When it is over, the game reads the lies back.
 
 It runs on Solana devnet with play money, inside a MagicBlock Private Ephemeral Rollup. Without the private rollup there is no game: if the drawers or the withdrawals could be read, everyone would know when to leave.
 
