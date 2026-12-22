@@ -164,9 +164,9 @@ function Waiting({ game }: { game: Game }) {
       <div className="ink" data-below>
         {vault && seat < 0 && <button className="go" disabled={!!busy} onClick={() => { sound.wake(); sound.play("coins"); void game.join(game.id!); }}>Put in $100</button>}
         {vault && seat >= 0 && <button className="second" onClick={share}>{copied ? "Link copied" : "Send the link"}</button>}
-        {vault && seat === 0 && <button className="go" disabled={!!busy} onClick={() => { sound.wake(); void game.start(); }}>{busy ?? "Open the doors"}</button>}
-        {vault && seat === 0 && !busy && <p className="under">{empty ? `You start with ${NUMBER[empty].toLowerCase()} NPC${empty > 1 ? "s" : ""}.` : "Six people, no NPCs."}</p>}
-        {vault && seat >= 0 && !busy && <button className="peek" onClick={seat ? game.leave : game.close}>{seat ? "Leave, and lose your $100" : vault.seated > 1 ? "Close it and give the money back" : "Close it and take your $100 back"}</button>}
+        {vault && seat === 0 && <button className="go doorman" disabled={!!busy} onClick={() => { sound.wake(); void game.start(); }}>{busy ?? "Open the doors"}</button>}
+        {vault && seat === 0 && <p className="under">{empty ? `You start with ${NUMBER[empty].toLowerCase()} NPC${empty > 1 ? "s" : ""}.` : "Six people, no NPCs."}</p>}
+        {vault && seat >= 0 && <button className="peek" disabled={!!busy} onClick={seat ? game.leave : game.close}>{seat ? "Leave, and lose your $100" : vault.seated > 1 ? "Close it and give the money back" : "Close it and take your $100 back"}</button>}
         {!vault && <p className="under">Play money on Solana devnet.</p>}
       </div>
     </main>

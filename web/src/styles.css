@@ -49,6 +49,7 @@ h1.line { font-size: clamp(40px, 12.4vw, 92px); }
 .big-answer { min-height: 96px; }
 .big-answer b { font-size: clamp(72px, 21vw, 150px); }
 .peek { display: block; width: 100%; min-height: 48px; padding: 6px var(--pad); font-size: 17px; font-weight: 600; line-height: 1.2; text-align: left; text-decoration: underline; text-underline-offset: 0.18em; }
+.queue .peek:disabled { visibility: hidden; }
 .second { display: block; width: 100%; min-height: 60px; padding: 12px var(--pad); font-size: 25px; font-weight: 800; line-height: 1.1; letter-spacing: -0.015em; text-align: left; text-decoration: none; }
 .hero > .ink > .second { border-bottom: 3px solid var(--paper); min-height: 68px; }
 .hero > .ink > .under:first-child { padding-top: 14px; }
@@ -251,6 +252,8 @@ input[type="range"]::-moz-range-thumb { width: 16px; height: 34px; background: v
   .end .pair .second { font-size: 17px; padding-inline: 14px; }
   .end .pair .second:first-child { padding-left: var(--pad); }
 }
+/* "Open the doors" takes two lines here. "Hold on" keeps their height, so nothing jumps. */
+@media (max-width: 599px) and (max-aspect-ratio: 11/10) { .doorman { min-height: calc(2em + 20px); } }
 /* Tablets held upright: the small words grow with the sheet. */
 @media (min-width: 600px) and (max-aspect-ratio: 11/10) {
   :root { --pad: 32px; }
